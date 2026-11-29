@@ -1,0 +1,58 @@
+{
+  "broken_windows": 0.9,
+  "missing_roof": 0.45,
+  "replacements": [
+    {
+      "from": "minecraft:cobblestone",
+      "to": "minecraft:mossy_cobblestone",
+      "chance": 0.5
+    },
+    {
+      "from": "minecraft:stone_bricks",
+      "to": "minecraft:cracked_stone_bricks",
+      "chance": 0.4
+    },
+    {
+      "from": "minecraft:stone_bricks",
+      "to": "minecraft:mossy_stone_bricks",
+      "chance": 0.3
+    },
+    {
+      "from": "minecraft:white_terracotta",
+      "to": "minecraft:light_gray_terracotta",
+      "chance": 0.4
+    },
+    {
+      "from": "minecraft:bricks",
+      "to": "minecraft:mud_bricks",
+      "chance": 0.15
+    }
+  ],
+  "rubble": 0.1,
+  "rubble_blocks": [
+    {
+      "id": "minecraft:cobblestone_slab",
+      "properties": {
+        "type": "bottom"
+      }
+    },
+    {
+      "id": "minecraft:stone_brick_slab",
+      "properties": {
+        "type": "bottom"
+      }
+    },
+    {
+      "id": "minecraft:andesite_slab",
+      "properties": {
+        "type": "bottom"
+      }
+    },
+    "minecraft:cobweb"
+  ],
+  "vegetation": 0.08,
+  "vegetation_blocks": [
+    "minecraft:moss_carpet",
+    "minecraft:brown_mushroom"
+  ]
+}

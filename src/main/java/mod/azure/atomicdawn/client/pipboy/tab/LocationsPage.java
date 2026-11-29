@@ -72,7 +72,7 @@ final class LocationsPage {
         for (var r = 0; r < rows && first + r < locations.size(); r++) {
             var index = first + r;
             var location = locations.get(index);
-            var label = PipBoyNames.location(location.structure());
+            var label = PipBoyNames.location(location);
             var distance = distance(player, location);
             if (!distance.isEmpty()) {
                 label.append("  " + distance);
@@ -111,7 +111,7 @@ final class LocationsPage {
             13,
             sameDimension,
             () -> ClientPacketDistributor.sendToServer(
-                WaypointActionPayload.add(location.pos(), PipBoyNames.location(location.structure()).getString(), 1)
+                WaypointActionPayload.add(location.pos(), PipBoyNames.location(location).getString(), 1)
             )
         );
         if (!FastTravelService.enabled()) {
@@ -168,7 +168,7 @@ final class LocationsPage {
         var location = locations.get(selected);
         var x = detail.x();
         var y = detail.y() + 1;
-        screen.fitted(graphics, PipBoyNames.location(location.structure()), x, y, detail.width(), PipBoyTheme.text());
+        screen.fitted(graphics, PipBoyNames.location(location), x, y, detail.width(), PipBoyTheme.text());
         y += 12;
         screen.text(
             graphics,

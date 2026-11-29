@@ -1,0 +1,33 @@
+{
+  "min_size": 176,
+  "max_size": 208,
+  "min_buildings": 10,
+  "max_buildings": 25,
+  "biomes": "#atomicdawn:settlements/large_town",
+  "styles": [
+    {
+      "id": "atomicdawn:appalachian",
+      "weight": 10
+    },
+    {
+      "id": "atomicdawn:toxic_valley",
+      "weight": 6
+    }
+  ],
+  "road_width": 7,
+  "max_relief": 14,
+  "max_cut_fill": 4,
+  "max_water_fraction": 0.1,
+  "min_eligible_biome_fraction": 0.8,
+  "buffer": 24,
+  "required_landmarks": [
+    "commercial",
+    "medical"
+  ],
+  "max_cross_streets": 4,
+  "max_population": 16,
+  "max_active": 16,
+  "priority": 30,
+  "min_main_street": 96,
+  "max_workshops": 2
+}

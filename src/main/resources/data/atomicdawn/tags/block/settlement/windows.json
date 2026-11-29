@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:glass",
+    "minecraft:glass_pane",
+    "minecraft:white_stained_glass_pane",
+    "minecraft:white_stained_glass",
+    "minecraft:light_gray_stained_glass_pane",
+    "minecraft:tinted_glass"
+  ]
+}

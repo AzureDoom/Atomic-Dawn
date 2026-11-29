@@ -112,7 +112,7 @@ public final class FastTravelService {
             fail(player, "pipboy.atomicdawn.fast_travel.dimension");
             return;
         }
-        var name = PipBoyNames.location(location.structure());
+        var name = PipBoyNames.location(location);
         var landing = landing(level, location.pos());
         if (landing == null) {
             fail(player, "pipboy.atomicdawn.fast_travel.no_landing", name);

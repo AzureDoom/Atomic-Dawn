@@ -1,0 +1,19 @@
+{
+  "broken_windows": 0.1,
+  "replacements": [
+    {
+      "from": "minecraft:cobblestone",
+      "to": "minecraft:mossy_cobblestone",
+      "chance": 0.1
+    },
+    {
+      "from": "minecraft:stone_bricks",
+      "to": "minecraft:cracked_stone_bricks",
+      "chance": 0.05
+    }
+  ],
+  "vegetation": 0.01,
+  "vegetation_blocks": [
+    "minecraft:moss_carpet"
+  ]
+}

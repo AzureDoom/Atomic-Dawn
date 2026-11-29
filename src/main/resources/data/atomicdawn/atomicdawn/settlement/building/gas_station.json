@@ -1,0 +1,25 @@
+{
+  "template": "atomicdawn:settlements/commercial/gas_station",
+  "category": "commercial",
+  "size": [
+    17,
+    7,
+    15
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 8
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 1,
+  "loot_table": "atomicdawn:settlements/garage",
+  "max_per_settlement": 1,
+  "path": "minecraft:gray_concrete",
+  "workshop": true
+}

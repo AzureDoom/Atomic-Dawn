@@ -1,0 +1,68 @@
+{
+  "biomes": "#atomicdawn:settlements/style/skyline_valley",
+  "buildings": [
+    {
+      "id": "atomicdawn:research_lab",
+      "weight": 6
+    },
+    {
+      "id": "atomicdawn:cabin",
+      "weight": 8
+    },
+    {
+      "id": "atomicdawn:trailer_02",
+      "weight": 6
+    },
+    {
+      "id": "atomicdawn:house_02",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:rubble_lot",
+      "weight": 2
+    }
+  ],
+  "decay_profiles": [
+    {
+      "id": "atomicdawn:intact",
+      "weight": 30
+    },
+    {
+      "id": "atomicdawn:damaged",
+      "weight": 50
+    },
+    {
+      "id": "atomicdawn:ruined",
+      "weight": 20
+    }
+  ],
+  "occupations": [
+    {
+      "id": "atomicdawn:robot_security",
+      "weight": 60
+    },
+    {
+      "id": "atomicdawn:abandoned",
+      "weight": 40
+    }
+  ],
+  "road_palette": {
+    "surface": "minecraft:gray_concrete",
+    "cracks": [
+      "minecraft:andesite",
+      "minecraft:gravel",
+      "minecraft:cobblestone",
+      "minecraft:coarse_dirt"
+    ],
+    "crack_chance": 0.12,
+    "center_line": "minecraft:yellow_concrete",
+    "shoulder": "minecraft:light_gray_concrete",
+    "foundation": "minecraft:cobblestone",
+    "step": {
+      "id": "minecraft:smooth_stone_slab",
+      "properties": {
+        "type": "bottom"
+      }
+    }
+  }
+}

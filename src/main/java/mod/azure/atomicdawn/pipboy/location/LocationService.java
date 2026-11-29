@@ -50,7 +50,7 @@ public final class LocationService {
         }
     }
 
-    private static void discover(ServerPlayer player, DiscoveredLocation location) {
+    public static void discover(ServerPlayer player, DiscoveredLocation location) {
         var log = log(player);
         for (var existing : log.discovered()) {
             if (
@@ -68,7 +68,7 @@ public final class LocationService {
             player,
             PipBoyNotifications.Kind.LOCATION_DISCOVERED,
             0,
-            PipBoyNames.key("location", location.structure())
+            location.name().isEmpty() ? PipBoyNames.key("location", location.structure()) : location.name()
         );
         int xp = AtomicDawn.CONFIG.common.pipboy.locations.PIPBOY_DISCOVERY_XP;
         if (xp > 0) {

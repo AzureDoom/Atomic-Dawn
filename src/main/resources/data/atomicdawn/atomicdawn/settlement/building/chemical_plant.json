@@ -1,0 +1,24 @@
+{
+  "template": "atomicdawn:settlements/industrial/chemical_plant",
+  "category": "industrial",
+  "size": [
+    15,
+    10,
+    15
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 7
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 3,
+  "loot_table": "atomicdawn:settlements/industrial",
+  "max_per_settlement": 1,
+  "path": "minecraft:gray_concrete"
+}

@@ -1,0 +1,109 @@
+{
+  "buildings": [
+    {
+      "id": "atomicdawn:department_store",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:diner",
+      "weight": 5
+    },
+    {
+      "id": "atomicdawn:bank",
+      "weight": 2
+    },
+    {
+      "id": "atomicdawn:general_store",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:police_station",
+      "weight": 3
+    },
+    {
+      "id": "atomicdawn:hospital",
+      "weight": 2
+    },
+    {
+      "id": "atomicdawn:office_tower",
+      "weight": 3
+    },
+    {
+      "id": "atomicdawn:parking_lot",
+      "weight": 3
+    },
+    {
+      "id": "atomicdawn:ruined_shop",
+      "weight": 3
+    },
+    {
+      "id": "atomicdawn:garage",
+      "weight": 2
+    }
+  ],
+  "decay_profiles": [
+    {
+      "id": "atomicdawn:intact",
+      "weight": 15
+    },
+    {
+      "id": "atomicdawn:damaged",
+      "weight": 50
+    },
+    {
+      "id": "atomicdawn:ruined",
+      "weight": 35
+    }
+  ],
+  "occupations": [
+    {
+      "id": "atomicdawn:city_feral_horde",
+      "weight": 40
+    },
+    {
+      "id": "atomicdawn:city_robot_patrol",
+      "weight": 35
+    },
+    {
+      "id": "atomicdawn:city_mutant_stronghold",
+      "weight": 25
+    }
+  ],
+  "road_palette": {
+    "surface": "minecraft:gray_concrete",
+    "cracks": [
+      "minecraft:andesite",
+      "minecraft:gravel",
+      "minecraft:cobblestone",
+      "minecraft:coarse_dirt"
+    ],
+    "crack_chance": 0.15,
+    "center_line": "minecraft:yellow_concrete",
+    "shoulder": "minecraft:light_gray_concrete",
+    "foundation": "minecraft:cobblestone",
+    "step": {
+      "id": "minecraft:smooth_stone_slab",
+      "properties": {
+        "type": "bottom"
+      }
+    },
+    "debris": [
+      "minecraft:black_concrete",
+      "minecraft:iron_block",
+      {
+        "id": "minecraft:anvil",
+        "properties": {
+          "facing": "north"
+        }
+      },
+      {
+        "id": "minecraft:cobblestone_slab",
+        "properties": {
+          "type": "bottom"
+        }
+      },
+      "minecraft:cobweb"
+    ],
+    "debris_chance": 0.06
+  }
+}

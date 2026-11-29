@@ -15,15 +15,21 @@ public record DiscoveredLocation(
     Identifier structure,
     ResourceKey<Level> dimension,
     BlockPos pos,
-    long discoveredAt
+    long discoveredAt,
+    String name
 ) {
+
+    public DiscoveredLocation(Identifier structure, ResourceKey<Level> dimension, BlockPos pos, long discoveredAt) {
+        this(structure, dimension, pos, discoveredAt, "");
+    }
 
     public static final Codec<DiscoveredLocation> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
             Identifier.CODEC.fieldOf("structure").forGetter(DiscoveredLocation::structure),
             ResourceKey.codec(Registries.DIMENSION).fieldOf("dimension").forGetter(DiscoveredLocation::dimension),
             BlockPos.CODEC.fieldOf("pos").forGetter(DiscoveredLocation::pos),
-            Codec.LONG.optionalFieldOf("discovered_at", 0L).forGetter(DiscoveredLocation::discoveredAt)
+            Codec.LONG.optionalFieldOf("discovered_at", 0L).forGetter(DiscoveredLocation::discoveredAt),
+            Codec.STRING.optionalFieldOf("name", "").forGetter(DiscoveredLocation::name)
         ).apply(instance, DiscoveredLocation::new)
     );
 
@@ -36,6 +42,8 @@ public record DiscoveredLocation(
         DiscoveredLocation::pos,
         ByteBufCodecs.VAR_LONG,
         DiscoveredLocation::discoveredAt,
+        ByteBufCodecs.STRING_UTF8,
+        DiscoveredLocation::name,
         DiscoveredLocation::new
     );
 }

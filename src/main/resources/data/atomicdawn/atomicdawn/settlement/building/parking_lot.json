@@ -1,0 +1,23 @@
+{
+  "template": "atomicdawn:settlements/city/parking_lot",
+  "category": "lot",
+  "size": [
+    17,
+    3,
+    13
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 8
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 1,
+  "clearance": 1,
+  "loot_table": "atomicdawn:settlements/garage",
+  "path": "minecraft:gray_concrete"
+}

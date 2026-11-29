@@ -1,0 +1,96 @@
+{
+  "biomes": "#atomicdawn:settlements/style/toxic_valley",
+  "buildings": [
+    {
+      "id": "atomicdawn:house_01",
+      "weight": 8
+    },
+    {
+      "id": "atomicdawn:house_02",
+      "weight": 10
+    },
+    {
+      "id": "atomicdawn:trailer_01",
+      "weight": 8
+    },
+    {
+      "id": "atomicdawn:trailer_02",
+      "weight": 8
+    },
+    {
+      "id": "atomicdawn:general_store",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:gas_station",
+      "weight": 3
+    },
+    {
+      "id": "atomicdawn:clinic",
+      "weight": 2
+    },
+    {
+      "id": "atomicdawn:garage",
+      "weight": 3
+    },
+    {
+      "id": "atomicdawn:ruined_shop",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:rubble_lot",
+      "weight": 5
+    },
+    {
+      "id": "atomicdawn:worker_housing",
+      "weight": 4
+    }
+  ],
+  "decay_profiles": [
+    {
+      "id": "atomicdawn:damaged",
+      "weight": 40
+    },
+    {
+      "id": "atomicdawn:ruined",
+      "weight": 30
+    },
+    {
+      "id": "atomicdawn:polluted",
+      "weight": 30
+    }
+  ],
+  "occupations": [
+    {
+      "id": "atomicdawn:feral_infested",
+      "weight": 40
+    },
+    {
+      "id": "atomicdawn:radioactive_abandoned",
+      "weight": 35
+    },
+    {
+      "id": "atomicdawn:robot_security",
+      "weight": 25
+    }
+  ],
+  "road_palette": {
+    "surface": "minecraft:gray_concrete",
+    "cracks": [
+      "minecraft:andesite",
+      "minecraft:gravel",
+      "minecraft:green_concrete_powder",
+      "minecraft:coarse_dirt"
+    ],
+    "crack_chance": 0.2,
+    "center_line": "minecraft:yellow_concrete",
+    "shoulder": "minecraft:light_gray_concrete",
+    "foundation": "minecraft:cobblestone",
+    "step": {
+      "id": "minecraft:smooth_stone_slab",
+      "properties": {
+        "type": "bottom"
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "template": "atomicdawn:settlements/rural/barn",
+  "category": "farm",
+  "size": [
+    11,
+    12,
+    15
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 5
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 2,
+  "loot_table": "atomicdawn:settlements/farm",
+  "max_per_settlement": 1,
+  "path": "minecraft:coarse_dirt",
+  "workshop": true
+}

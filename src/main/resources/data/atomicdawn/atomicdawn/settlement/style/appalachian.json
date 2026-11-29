@@ -1,0 +1,108 @@
+{
+  "biomes": "#atomicdawn:settlements/style/appalachian",
+  "buildings": [
+    {
+      "id": "atomicdawn:house_01",
+      "weight": 10
+    },
+    {
+      "id": "atomicdawn:house_02",
+      "weight": 10
+    },
+    {
+      "id": "atomicdawn:house_03",
+      "weight": 6
+    },
+    {
+      "id": "atomicdawn:trailer_01",
+      "weight": 6
+    },
+    {
+      "id": "atomicdawn:trailer_02",
+      "weight": 5
+    },
+    {
+      "id": "atomicdawn:general_store",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:gas_station",
+      "weight": 3
+    },
+    {
+      "id": "atomicdawn:clinic",
+      "weight": 2
+    },
+    {
+      "id": "atomicdawn:garage",
+      "weight": 3
+    },
+    {
+      "id": "atomicdawn:church",
+      "weight": 2
+    },
+    {
+      "id": "atomicdawn:ruined_shop",
+      "weight": 3
+    },
+    {
+      "id": "atomicdawn:rubble_lot",
+      "weight": 3
+    },
+    {
+      "id": "atomicdawn:empty_lot",
+      "weight": 2
+    }
+  ],
+  "decay_profiles": [
+    {
+      "id": "atomicdawn:intact",
+      "weight": 20
+    },
+    {
+      "id": "atomicdawn:damaged",
+      "weight": 50
+    },
+    {
+      "id": "atomicdawn:ruined",
+      "weight": 30
+    }
+  ],
+  "occupations": [
+    {
+      "id": "atomicdawn:abandoned",
+      "weight": 40
+    },
+    {
+      "id": "atomicdawn:feral_infested",
+      "weight": 40
+    },
+    {
+      "id": "atomicdawn:robot_security",
+      "weight": 10
+    },
+    {
+      "id": "atomicdawn:super_mutant_occupied",
+      "weight": 10
+    }
+  ],
+  "road_palette": {
+    "surface": "minecraft:gray_concrete",
+    "cracks": [
+      "minecraft:andesite",
+      "minecraft:gravel",
+      "minecraft:cobblestone",
+      "minecraft:coarse_dirt"
+    ],
+    "crack_chance": 0.12,
+    "center_line": "minecraft:yellow_concrete",
+    "shoulder": "minecraft:light_gray_concrete",
+    "foundation": "minecraft:cobblestone",
+    "step": {
+      "id": "minecraft:smooth_stone_slab",
+      "properties": {
+        "type": "bottom"
+      }
+    }
+  }
+}

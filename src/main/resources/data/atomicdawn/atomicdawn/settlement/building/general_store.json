@@ -1,0 +1,23 @@
+{
+  "template": "atomicdawn:settlements/commercial/general_store",
+  "category": "commercial",
+  "size": [
+    13,
+    7,
+    15
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 6
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 2,
+  "loot_table": "atomicdawn:settlements/shelf",
+  "max_per_settlement": 2
+}

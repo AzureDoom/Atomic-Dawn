@@ -15,7 +15,8 @@ public enum ObjectiveType implements StringRepresentable {
     STUDY("study", true),
     TALK("talk", true),
     ESCORT("escort", true),
-    ACTION("action", true);
+    ACTION("action", true),
+    VISIT_LANDMARK("visit_landmark", true);
 
     public static final Codec<ObjectiveType> CODEC = StringRepresentable.fromEnum(ObjectiveType::values);
 

@@ -1,0 +1,40 @@
+{
+  "min_size": 96,
+  "max_size": 160,
+  "min_buildings": 3,
+  "max_buildings": 8,
+  "biomes": "#atomicdawn:settlements/small_town",
+  "styles": [
+    {
+      "id": "atomicdawn:appalachian",
+      "weight": 10
+    },
+    {
+      "id": "atomicdawn:toxic_valley",
+      "weight": 8
+    },
+    {
+      "id": "atomicdawn:savage_divide",
+      "weight": 6
+    },
+    {
+      "id": "atomicdawn:burning_springs",
+      "weight": 6
+    }
+  ],
+  "road_width": 7,
+  "max_relief": 12,
+  "max_cut_fill": 4,
+  "max_water_fraction": 0.1,
+  "min_eligible_biome_fraction": 0.8,
+  "buffer": 16,
+  "required_landmarks": [
+    "commercial"
+  ],
+  "max_cross_streets": 2,
+  "max_population": 8,
+  "max_active": 8,
+  "priority": 10,
+  "min_main_street": 48,
+  "max_workshops": 1
+}

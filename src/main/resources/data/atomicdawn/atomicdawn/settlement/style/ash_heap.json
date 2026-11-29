@@ -1,0 +1,84 @@
+{
+  "biomes": "#atomicdawn:settlements/style/ash_heap",
+  "buildings": [
+    {
+      "id": "atomicdawn:mine_entrance",
+      "weight": 6
+    },
+    {
+      "id": "atomicdawn:factory",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:warehouse",
+      "weight": 5
+    },
+    {
+      "id": "atomicdawn:worker_housing",
+      "weight": 8
+    },
+    {
+      "id": "atomicdawn:trailer_01",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:garage",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:rubble_lot",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:scrapyard",
+      "weight": 2
+    }
+  ],
+  "decay_profiles": [
+    {
+      "id": "atomicdawn:damaged",
+      "weight": 40
+    },
+    {
+      "id": "atomicdawn:ruined",
+      "weight": 20
+    },
+    {
+      "id": "atomicdawn:scorched",
+      "weight": 40
+    }
+  ],
+  "occupations": [
+    {
+      "id": "atomicdawn:robot_security",
+      "weight": 40
+    },
+    {
+      "id": "atomicdawn:radioactive_abandoned",
+      "weight": 30
+    },
+    {
+      "id": "atomicdawn:super_mutant_occupied",
+      "weight": 30
+    }
+  ],
+  "road_palette": {
+    "surface": "minecraft:tuff",
+    "cracks": [
+      "minecraft:gravel",
+      "minecraft:coal_block",
+      "minecraft:basalt",
+      "minecraft:coarse_dirt"
+    ],
+    "crack_chance": 0.25,
+    "center_line": "minecraft:tuff",
+    "shoulder": "minecraft:gravel",
+    "foundation": "minecraft:cobblestone",
+    "step": {
+      "id": "minecraft:tuff_slab",
+      "properties": {
+        "type": "bottom"
+      }
+    }
+  }
+}

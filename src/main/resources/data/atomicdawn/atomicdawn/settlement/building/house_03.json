@@ -1,0 +1,22 @@
+{
+  "template": "atomicdawn:settlements/houses/house_03",
+  "category": "residential",
+  "size": [
+    11,
+    14,
+    11
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 5
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 2,
+  "loot_table": "atomicdawn:settlements/residential"
+}

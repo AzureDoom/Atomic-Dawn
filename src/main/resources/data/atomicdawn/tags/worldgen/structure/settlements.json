@@ -1,0 +1,9 @@
+{
+  "values": [
+    "atomicdawn:settlements/rural",
+    "atomicdawn:settlements/small_town",
+    "atomicdawn:settlements/large_town",
+    "atomicdawn:settlements/industrial",
+    "atomicdawn:settlements/city_district"
+  ]
+}

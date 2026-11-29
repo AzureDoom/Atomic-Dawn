@@ -1,0 +1,19 @@
+{
+  "spawns": [
+    {
+      "entity": "atomicdawn:feral_ghoul",
+      "weight": 3,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "entity": "atomicdawn:mister_handy",
+      "weight": 1,
+      "min_count": 1,
+      "max_count": 1
+    }
+  ],
+  "building_chance": 0.4,
+  "street_markers": 1,
+  "hotspots": 4
+}

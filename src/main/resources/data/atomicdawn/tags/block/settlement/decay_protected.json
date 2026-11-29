@@ -1,0 +1,17 @@
+{
+  "values": [
+    "#minecraft:doors",
+    "#minecraft:beds",
+    "#minecraft:trapdoors",
+    "minecraft:chest",
+    "minecraft:trapped_chest",
+    "minecraft:barrel",
+    "minecraft:lectern",
+    "minecraft:bell",
+    "minecraft:ladder",
+    "minecraft:lantern",
+    "#minecraft:rails",
+    "minecraft:structure_block",
+    "minecraft:jigsaw"
+  ]
+}

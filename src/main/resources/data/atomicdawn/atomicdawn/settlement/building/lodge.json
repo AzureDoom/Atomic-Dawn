@@ -1,0 +1,23 @@
+{
+  "template": "atomicdawn:settlements/civic/lodge",
+  "category": "civic",
+  "size": [
+    15,
+    14,
+    11
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 7
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 3,
+  "loot_table": "atomicdawn:settlements/residential",
+  "max_per_settlement": 1
+}

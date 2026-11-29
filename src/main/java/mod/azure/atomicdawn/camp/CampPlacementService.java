@@ -20,6 +20,7 @@ import java.util.UUID;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.registry.ADBlocks;
+import mod.azure.atomicdawn.worldgen.settlement.integration.SettlementWorkshops;
 
 public final class CampPlacementService {
 
@@ -52,6 +53,10 @@ public final class CampPlacementService {
         var selected = selectedSlot(server, player.getUUID());
         if (CampManager.inSlot(server, player.getUUID(), selected).isEmpty() && owned.size() >= maxSlots()) {
             return Optional.of(Component.translatable("camp.atomicdawn.error.slots_full", maxSlots()));
+        }
+        var settlement = SettlementWorkshops.deployError(level, pos);
+        if (settlement.isPresent()) {
+            return settlement;
         }
         for (var other : CampManager.inDimension(server, level.dimension())) {
             if (CampClaim.tooClose(other.origin(), pos)) {

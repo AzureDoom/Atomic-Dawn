@@ -1,0 +1,147 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:tin_can",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:alarm_clock",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:desk_fan",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:toaster",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:telephone",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:hot_plate",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:typewriter",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:coffee_mug",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:wonderglue",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:duct_tape",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:teddy_bear",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:pre_war_money",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:circuit_board",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:vacuum_tube",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:light_bulb",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:baseball",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bread",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:glass_bottle",
+          "weight": 3,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:paper",
+          "weight": 3,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:candle",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.1
+      },
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "atomicdawn:structures/survivor"
+        }
+      ]
+    }
+  ]
+}

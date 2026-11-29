@@ -1,0 +1,25 @@
+{
+  "template": "atomicdawn:settlements/commercial/ruined_shop",
+  "category": "commercial",
+  "size": [
+    11,
+    6,
+    11
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 5
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 2,
+  "loot_table": "atomicdawn:settlements/commercial",
+  "allowed_decay": [
+    "atomicdawn:ruined"
+  ]
+}

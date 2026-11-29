@@ -52,6 +52,15 @@ public final class ADWorldgenUtil {
             .getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
     }
 
+    public static int generatorHeight(ServerLevel level, int x, int z, Heightmap.Types type) {
+        var source = level.getChunkSource();
+        return source.getGenerator().getFirstFreeHeight(x, z, type, level, source.randomState());
+    }
+
+    public static Holder<Biome> uncachedNoiseBiome(ServerLevel level, int x, int y, int z) {
+        return level.getUncachedNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
+    }
+
     public static List<StructureHit> structuresAt(ServerLevel level, BlockPos pos, TagKey<Structure> tag) {
         var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         var manager = level.structureManager();

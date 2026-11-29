@@ -1,0 +1,50 @@
+{
+  "biomes": "#atomicdawn:settlements/city",
+  "region_cells": 24,
+  "chance": 0.7,
+  "max_radius": 1,
+  "min_cells": 3,
+  "district_chunks": 12,
+  "street_spacing": 48,
+  "road_width": 7,
+  "max_relief": 16,
+  "max_cut_fill": 8,
+  "center": "atomicdawn:city_downtown",
+  "districts": [
+    {
+      "id": "atomicdawn:city_residential",
+      "weight": 5
+    },
+    {
+      "id": "atomicdawn:city_commercial",
+      "weight": 3
+    },
+    {
+      "id": "atomicdawn:city_industrial",
+      "weight": 2
+    }
+  ],
+  "priority": 50,
+  "buffer": 32,
+  "avoid_structure_sets": [
+    "minecraft:villages",
+    "minecraft:pillager_outposts",
+    "minecraft:ruined_portals",
+    "minecraft:desert_pyramids",
+    "minecraft:jungle_temples",
+    "minecraft:swamp_huts",
+    "minecraft:igloos",
+    "minecraft:trail_ruins",
+    "atomicdawn:super_mutant_camps",
+    "atomicdawn:mountain_vaults",
+    "atomicdawn:radiation_sites",
+    "atomicdawn:toxic_caves",
+    "atomicdawn:toxic_valley",
+    "atomicdawn:ash_heap",
+    "atomicdawn:burning_springs",
+    "atomicdawn:savage_divide",
+    "atomicdawn:skyline_valley",
+    "atomicdawn:capital_wasteland",
+    "atomicdawn:commonwealth_wasteland"
+  ]
+}

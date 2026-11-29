@@ -1,0 +1,25 @@
+{
+  "template": "atomicdawn:settlements/commercial/garage",
+  "category": "garage",
+  "size": [
+    11,
+    7,
+    13
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 5
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 2,
+  "loot_table": "atomicdawn:settlements/garage",
+  "max_per_settlement": 2,
+  "path": "minecraft:gray_concrete",
+  "workshop": true
+}

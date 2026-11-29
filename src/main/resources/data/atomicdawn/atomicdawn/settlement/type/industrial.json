@@ -1,0 +1,36 @@
+{
+  "min_size": 96,
+  "max_size": 176,
+  "min_buildings": 3,
+  "max_buildings": 12,
+  "biomes": "#atomicdawn:settlements/industrial",
+  "styles": [
+    {
+      "id": "atomicdawn:ash_heap",
+      "weight": 10
+    },
+    {
+      "id": "atomicdawn:toxic_valley_chemical",
+      "weight": 8
+    },
+    {
+      "id": "atomicdawn:burning_springs_scrapyard",
+      "weight": 5
+    }
+  ],
+  "road_width": 7,
+  "max_relief": 12,
+  "max_cut_fill": 4,
+  "max_water_fraction": 0.1,
+  "min_eligible_biome_fraction": 0.8,
+  "buffer": 20,
+  "required_landmarks": [
+    "industrial"
+  ],
+  "max_cross_streets": 2,
+  "max_population": 16,
+  "max_active": 12,
+  "priority": 20,
+  "min_main_street": 48,
+  "max_workshops": 1
+}

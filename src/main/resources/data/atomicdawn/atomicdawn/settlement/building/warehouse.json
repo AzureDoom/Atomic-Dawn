@@ -1,0 +1,25 @@
+{
+  "template": "atomicdawn:settlements/industrial/warehouse",
+  "category": "industrial",
+  "size": [
+    17,
+    9,
+    13
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 8
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 2,
+  "loot_table": "atomicdawn:settlements/crate",
+  "max_per_settlement": 2,
+  "path": "minecraft:gray_concrete",
+  "workshop": true
+}

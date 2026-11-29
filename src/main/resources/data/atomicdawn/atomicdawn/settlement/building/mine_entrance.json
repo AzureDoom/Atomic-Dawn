@@ -1,0 +1,25 @@
+{
+  "template": "atomicdawn:settlements/industrial/mine_entrance",
+  "category": "industrial",
+  "size": [
+    11,
+    9,
+    13
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 5
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 4,
+  "clearance": 2,
+  "loot_table": "atomicdawn:settlements/industrial",
+  "max_per_settlement": 1,
+  "path": "minecraft:gravel",
+  "workshop": true
+}

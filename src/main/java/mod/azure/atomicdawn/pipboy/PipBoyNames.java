@@ -6,6 +6,8 @@ import net.minecraft.resources.Identifier;
 
 import java.util.Locale;
 
+import mod.azure.atomicdawn.pipboy.location.DiscoveredLocation;
+
 public final class PipBoyNames {
 
     private PipBoyNames() {}
@@ -38,6 +40,10 @@ public final class PipBoyNames {
             return Component.empty();
         }
         return Component.translatableWithFallback(key, pretty(key));
+    }
+
+    public static MutableComponent location(DiscoveredLocation location) {
+        return location.name().isEmpty() ? location(location.structure()) : Component.literal(location.name());
     }
 
     public static MutableComponent location(Identifier structure) {

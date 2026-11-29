@@ -1,0 +1,25 @@
+{
+  "template": "atomicdawn:settlements/city/fire_station",
+  "category": "civic",
+  "size": [
+    15,
+    10,
+    13
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 8
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 2,
+  "loot_table": "atomicdawn:settlements/garage",
+  "max_per_settlement": 1,
+  "path": "minecraft:gray_concrete",
+  "workshop": true
+}

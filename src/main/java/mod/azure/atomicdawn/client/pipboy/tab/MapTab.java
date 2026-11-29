@@ -304,7 +304,7 @@ public final class MapTab implements PipBoyTab {
             var d = (lx - mouseX) * (lx - mouseX) + (lz - mouseY) * (lz - mouseY);
             if (d < hoveredDistance) {
                 hoveredDistance = d;
-                hovered = PipBoyNames.location(location.structure());
+                hovered = PipBoyNames.location(location);
             }
         }
 

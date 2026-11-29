@@ -1,0 +1,8 @@
+{
+  "type": "atomicdawn:settlement",
+  "biomes": "#atomicdawn:settlements/small_town",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "settlement_type": "atomicdawn:small_town"
+}

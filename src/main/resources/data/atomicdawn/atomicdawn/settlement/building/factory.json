@@ -1,0 +1,25 @@
+{
+  "template": "atomicdawn:settlements/industrial/factory",
+  "category": "industrial",
+  "size": [
+    19,
+    11,
+    19
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 9
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 3,
+  "loot_table": "atomicdawn:settlements/crate",
+  "max_per_settlement": 1,
+  "path": "minecraft:gray_concrete",
+  "workshop": true
+}

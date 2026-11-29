@@ -1,0 +1,22 @@
+{
+  "template": "atomicdawn:settlements/city/apartment_01",
+  "category": "residential",
+  "size": [
+    15,
+    18,
+    13
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 7
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 2,
+  "loot_table": "atomicdawn:settlements/city_apartment"
+}

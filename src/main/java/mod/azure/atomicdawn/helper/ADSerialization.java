@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
@@ -74,6 +75,15 @@ public final class ADSerialization {
 
     public static String getString(CompoundTag tag, String key, String fallback) {
         return tag.getStringOr(key, fallback);
+    }
+
+    public static <T> void store(CompoundTag tag, String key, Codec<T> codec, T value) {
+        codec.encodeStart(NbtOps.INSTANCE, value).result().ifPresent(encoded -> tag.put(key, encoded));
+    }
+
+    public static <T> Optional<T> read(CompoundTag tag, String key, Codec<T> codec) {
+        var value = tag.get(key);
+        return value == null ? Optional.empty() : codec.parse(NbtOps.INSTANCE, value).result();
     }
 
     public static int[] getIntArray(CompoundTag tag, String key, int[] fallback) {

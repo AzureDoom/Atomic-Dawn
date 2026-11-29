@@ -75,6 +75,7 @@ public record QuestObjective(
             case COLLECT -> spec.itemName();
             case DISCOVER -> spec.structureName();
             case VISIT_BIOME -> spec.biomeName();
+            case VISIT_LANDMARK -> PipBoyNames.named("landmark", spec.id());
             case HOLOTAPE -> PipBoyNames.holotape(spec.id());
             case TALK, ESCORT -> PipBoyNames.fromKey("npc." + spec.id().getNamespace() + "." + spec.id().getPath());
             default -> Component.empty();

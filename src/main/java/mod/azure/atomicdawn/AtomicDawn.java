@@ -53,6 +53,12 @@ import mod.azure.atomicdawn.weapon.legendary.LegendaryEffect;
 import mod.azure.atomicdawn.weapon.legendary.LegendaryHooks;
 import mod.azure.atomicdawn.weapon.modification.WeaponModification;
 import mod.azure.atomicdawn.worldgen.ADWorldgen;
+import mod.azure.atomicdawn.worldgen.settlement.data.BuildingDefinition;
+import mod.azure.atomicdawn.worldgen.settlement.data.CityDefinition;
+import mod.azure.atomicdawn.worldgen.settlement.data.DecayProfile;
+import mod.azure.atomicdawn.worldgen.settlement.data.OccupationProfile;
+import mod.azure.atomicdawn.worldgen.settlement.data.SettlementStyle;
+import mod.azure.atomicdawn.worldgen.settlement.data.SettlementType;
 
 @SuppressWarnings("unused")
 @Mod(AtomicDawn.MOD_ID)
@@ -77,6 +83,7 @@ public final class AtomicDawn {
         ADBlockEntities.REGISTER.register(modBus);
         ADStructureTypes.REGISTER.register(modBus);
         ADStructureTypes.PIECES.register(modBus);
+        ADStructureTypes.PROCESSORS.register(modBus);
         ADMenus.REGISTER.register(modBus);
         ADSounds.REGISTER.register(modBus);
         ADAttachments.REGISTER.register(modBus);
@@ -136,6 +143,12 @@ public final class AtomicDawn {
         event.worldRegistry(ADRegistries.SCRAP_RECIPE, ScrapRecipe.CODEC, ScrapRecipe.CODEC);
         event.worldRegistry(ADRegistries.FACTION, Faction.CODEC, Faction.CODEC);
         event.worldRegistry(ADRegistries.COMPANION, CompanionProfile.CODEC, CompanionProfile.CODEC);
+        event.worldRegistry(ADRegistries.SETTLEMENT_TYPE, SettlementType.CODEC, SettlementType.CODEC);
+        event.worldRegistry(ADRegistries.SETTLEMENT_STYLE, SettlementStyle.CODEC, SettlementStyle.CODEC);
+        event.worldRegistry(ADRegistries.SETTLEMENT_BUILDING, BuildingDefinition.CODEC, BuildingDefinition.CODEC);
+        event.worldRegistry(ADRegistries.SETTLEMENT_OCCUPATION, OccupationProfile.CODEC, OccupationProfile.CODEC);
+        event.worldRegistry(ADRegistries.SETTLEMENT_DECAY, DecayProfile.CODEC, DecayProfile.CODEC);
+        event.worldRegistry(ADRegistries.SETTLEMENT_CITY, CityDefinition.CODEC, CityDefinition.CODEC);
     }
 
     private static void commonSetup(FMLCommonSetupEvent event) {

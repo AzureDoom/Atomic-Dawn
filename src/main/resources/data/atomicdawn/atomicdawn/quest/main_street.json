@@ -1,0 +1,29 @@
+{
+  "category": "side",
+  "auto_start": true,
+  "sort": 40,
+  "objectives": [
+    {
+      "type": "discover",
+      "target": "#atomicdawn:settlements"
+    },
+    {
+      "type": "visit_landmark",
+      "target": "atomicdawn:medical"
+    },
+    {
+      "type": "collect",
+      "target": "atomicdawn:radaway",
+      "count": 1
+    }
+  ],
+  "rewards": {
+    "xp": 250,
+    "items": [
+      {
+        "item": "atomicdawn:stimpak",
+        "count": 2
+      }
+    ]
+  }
+}

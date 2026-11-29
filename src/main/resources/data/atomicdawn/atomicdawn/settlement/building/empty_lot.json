@@ -1,0 +1,23 @@
+{
+  "template": "atomicdawn:settlements/lots/empty_lot",
+  "category": "lot",
+  "size": [
+    9,
+    2,
+    9
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 4
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 1,
+  "clearance": 1,
+  "spawn_markers": false,
+  "path": "minecraft:coarse_dirt"
+}

@@ -1,12 +1,24 @@
 package mod.azure.atomicdawn.registry;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.worldgen.settlement.processor.ContainerLootProcessor;
+import mod.azure.atomicdawn.worldgen.settlement.processor.DecayProcessor;
+import mod.azure.atomicdawn.worldgen.settlement.processor.OvergrowthProcessor;
+import mod.azure.atomicdawn.worldgen.settlement.processor.RubbleProcessor;
+import mod.azure.atomicdawn.worldgen.settlement.structure.CityDistrictStructure;
+import mod.azure.atomicdawn.worldgen.settlement.structure.SettlementBuildingPiece;
+import mod.azure.atomicdawn.worldgen.settlement.structure.SettlementHotspotPiece;
+import mod.azure.atomicdawn.worldgen.settlement.structure.SettlementInfoPiece;
+import mod.azure.atomicdawn.worldgen.settlement.structure.SettlementRoadPiece;
+import mod.azure.atomicdawn.worldgen.settlement.structure.SettlementStructure;
 import mod.azure.atomicdawn.worldgen.structure.CanyonPiece;
 import mod.azure.atomicdawn.worldgen.structure.CanyonStructure;
 import mod.azure.atomicdawn.worldgen.structure.CraterPiece;
@@ -60,6 +72,12 @@ public final class ADStructureTypes {
         () -> () -> RoadStructure.CODEC
     );
 
+    public static final DeferredHolder<StructureType<?>, StructureType<SettlementStructure>> SETTLEMENT = REGISTER
+        .register("settlement", () -> () -> SettlementStructure.CODEC);
+
+    public static final DeferredHolder<StructureType<?>, StructureType<CityDistrictStructure>> CITY_DISTRICT = REGISTER
+        .register("city_district", () -> () -> CityDistrictStructure.CODEC);
+
     public static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(
         Registries.STRUCTURE_PIECE,
         AtomicDawn.MOD_ID
@@ -89,6 +107,37 @@ public final class ADStructureTypes {
         "toxic_cave",
         () -> (ignored, tag) -> new ToxicCavePiece(tag)
     );
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> SETTLEMENT_ROAD_PIECE = PIECES.register(
+        "settlement_road",
+        () -> (ignored, tag) -> new SettlementRoadPiece(tag)
+    );
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> SETTLEMENT_BUILDING_PIECE = PIECES
+        .register("settlement_building", () -> (ignored, tag) -> new SettlementBuildingPiece(tag));
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> SETTLEMENT_INFO_PIECE = PIECES.register(
+        "settlement_info",
+        () -> (ignored, tag) -> new SettlementInfoPiece(tag)
+    );
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> SETTLEMENT_HOTSPOT_PIECE = PIECES
+        .register("settlement_hotspot", () -> (ignored, tag) -> new SettlementHotspotPiece(tag));
+
+    public static final DeferredRegister<MapCodec<? extends StructureProcessor>> PROCESSORS =
+        DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, "atomicdawn");
+
+    public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<DecayProcessor>> SETTLEMENT_DECAY =
+        PROCESSORS.register("settlement_decay", () -> DecayProcessor.CODEC);
+
+    public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<RubbleProcessor>> SETTLEMENT_RUBBLE =
+        PROCESSORS.register("settlement_rubble", () -> RubbleProcessor.CODEC);
+
+    public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<OvergrowthProcessor>> SETTLEMENT_OVERGROWTH =
+        PROCESSORS.register("settlement_overgrowth", () -> OvergrowthProcessor.CODEC);
+
+    public static final DeferredHolder<MapCodec<? extends StructureProcessor>, MapCodec<ContainerLootProcessor>> SETTLEMENT_LOOT =
+        PROCESSORS.register("settlement_loot", () -> ContainerLootProcessor.CODEC);
 
     private ADStructureTypes() {}
 }

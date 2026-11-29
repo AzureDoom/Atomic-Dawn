@@ -29,6 +29,12 @@ import mod.azure.atomicdawn.story.Faction;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
 import mod.azure.atomicdawn.weapon.legendary.LegendaryEffect;
 import mod.azure.atomicdawn.weapon.modification.WeaponModification;
+import mod.azure.atomicdawn.worldgen.settlement.data.BuildingDefinition;
+import mod.azure.atomicdawn.worldgen.settlement.data.CityDefinition;
+import mod.azure.atomicdawn.worldgen.settlement.data.DecayProfile;
+import mod.azure.atomicdawn.worldgen.settlement.data.OccupationProfile;
+import mod.azure.atomicdawn.worldgen.settlement.data.SettlementStyle;
+import mod.azure.atomicdawn.worldgen.settlement.data.SettlementType;
 
 public final class ADRegistries {
 
@@ -125,6 +131,28 @@ public final class ADRegistries {
 
     public static final ResourceKey<Registry<CompanionProfile>> COMPANION = ResourceKey.createRegistryKey(
         AtomicDawn.id("companion")
+    );
+
+    public static final ResourceKey<Registry<SettlementType>> SETTLEMENT_TYPE = ResourceKey.createRegistryKey(
+        AtomicDawn.id("settlement/type")
+    );
+
+    public static final ResourceKey<Registry<SettlementStyle>> SETTLEMENT_STYLE = ResourceKey.createRegistryKey(
+        AtomicDawn.id("settlement/style")
+    );
+
+    public static final ResourceKey<Registry<BuildingDefinition>> SETTLEMENT_BUILDING = ResourceKey
+        .createRegistryKey(AtomicDawn.id("settlement/building"));
+
+    public static final ResourceKey<Registry<OccupationProfile>> SETTLEMENT_OCCUPATION = ResourceKey
+        .createRegistryKey(AtomicDawn.id("settlement/occupation"));
+
+    public static final ResourceKey<Registry<DecayProfile>> SETTLEMENT_DECAY = ResourceKey.createRegistryKey(
+        AtomicDawn.id("settlement/decay")
+    );
+
+    public static final ResourceKey<Registry<CityDefinition>> SETTLEMENT_CITY = ResourceKey.createRegistryKey(
+        AtomicDawn.id("settlement/city")
     );
 
     private ADRegistries() {}

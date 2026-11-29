@@ -1,0 +1,22 @@
+{
+  "template": "atomicdawn:settlements/rural/cabin",
+  "category": "residential",
+  "size": [
+    7,
+    8,
+    9
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 3
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 2,
+  "loot_table": "atomicdawn:settlements/residential"
+}

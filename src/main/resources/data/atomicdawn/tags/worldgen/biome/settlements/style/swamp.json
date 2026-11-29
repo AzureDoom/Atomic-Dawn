@@ -1,0 +1,11 @@
+{
+  "values": [
+    "atomicdawn:irradiated_mire",
+    "atomicdawn:crimson_bog",
+    "minecraft:swamp",
+    {
+      "id": "minecraft:mangrove_swamp",
+      "required": false
+    }
+  ]
+}

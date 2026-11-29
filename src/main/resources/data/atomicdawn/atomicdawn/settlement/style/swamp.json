@@ -1,0 +1,67 @@
+{
+  "biomes": "#atomicdawn:settlements/style/swamp",
+  "buildings": [
+    {
+      "id": "atomicdawn:cabin",
+      "weight": 10
+    },
+    {
+      "id": "atomicdawn:farmhouse",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:trailer_02",
+      "weight": 6
+    },
+    {
+      "id": "atomicdawn:house_02",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:empty_lot",
+      "weight": 2
+    }
+  ],
+  "decay_profiles": [
+    {
+      "id": "atomicdawn:damaged",
+      "weight": 40
+    },
+    {
+      "id": "atomicdawn:flooded",
+      "weight": 60
+    }
+  ],
+  "occupations": [
+    {
+      "id": "atomicdawn:feral_infested",
+      "weight": 70
+    },
+    {
+      "id": "atomicdawn:abandoned",
+      "weight": 30
+    }
+  ],
+  "road_palette": {
+    "surface": "minecraft:coarse_dirt",
+    "cracks": [
+      "minecraft:gravel",
+      "minecraft:dirt",
+      "minecraft:rooted_dirt"
+    ],
+    "crack_chance": 0.3,
+    "center_line": "minecraft:coarse_dirt",
+    "shoulder": "minecraft:gravel",
+    "foundation": "minecraft:dirt",
+    "step": {
+      "id": "minecraft:mud_brick_slab",
+      "properties": {
+        "type": "bottom"
+      }
+    }
+  },
+  "terrain": {
+    "max_water_fraction": 0.3,
+    "max_relief": 8
+  }
+}

@@ -2681,6 +2681,55 @@ public class ADConfig {
 
             }
 
+            @Configurable
+            public Settlements settlements = new Settlements();
+
+            public static class Settlements {
+
+                @Comment(
+                    "Generate abandoned Appalachian settlements in newly generated chunks. Existing chunks are never changed."
+                )
+                @Configurable
+                public boolean SETTLEMENTS_ENABLED = true;
+
+                @Comment("Spawn one-time encounters at settlement spawn markers when a player walks into a settlement.")
+                @Configurable
+                public boolean SETTLEMENT_POPULATION_ENABLED = true;
+
+                @Comment("Blocks from a player within which a settlement spawn marker activates.")
+                @Configurable
+                @Range(min = 8, max = 128)
+                public int SETTLEMENT_ACTIVATION_RADIUS = 40;
+
+                @Comment("Multiplier on each settlement type's max_active hostile cap.")
+                @Configurable
+                @DecimalRange(min = 0.0, max = 4.0)
+                public double SETTLEMENT_ACTIVE_CAP_MULTIPLIER = 1.0;
+
+                @Comment("Most settlement encounter mobs allowed alive within 64 blocks of a player.")
+                @Configurable
+                @Range(min = 0, max = 64)
+                public int SETTLEMENT_LOCAL_ACTIVE_CAP = 12;
+
+                @Comment("Record settlements in the Pip-Boy when a player walks into one.")
+                @Configurable
+                public boolean SETTLEMENT_DISCOVERY_ENABLED = true;
+
+                @Comment("Inside a settlement, C.A.M.P.s can only be deployed at an unclaimed workshop landmark.")
+                @Configurable
+                public boolean SETTLEMENT_CAMPS_AT_WORKSHOPS_ONLY = true;
+
+                @Comment("Blocks around a settlement workshop landmark where a C.A.M.P. may be deployed.")
+                @Configurable
+                @Range(min = 4, max = 64)
+                public int SETTLEMENT_WORKSHOP_RADIUS = 16;
+
+                @Comment("Log every accepted and rejected settlement candidate with its reason.")
+                @Configurable
+                public boolean SETTLEMENT_DEBUG_LOGGING = false;
+
+            }
+
         }
 
         public static class Entities {

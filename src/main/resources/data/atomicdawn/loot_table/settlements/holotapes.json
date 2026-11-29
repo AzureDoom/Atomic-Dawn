@@ -1,0 +1,101 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:holotape",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "atomicdawn:holotape": "atomicdawn:echoes_of_the_past"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:holotape",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "atomicdawn:holotape": "atomicdawn:last_shift"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:holotape",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "atomicdawn:holotape": "atomicdawn:little_things"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:holotape",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "atomicdawn:holotape": "atomicdawn:everything_must_go"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:holotape",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "atomicdawn:holotape": "atomicdawn:gone_fishing"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:holotape",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "atomicdawn:holotape": "atomicdawn:property_of_the_company"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "atomicdawn:holotape",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "atomicdawn:holotape": "atomicdawn:the_waters_fine"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "atomicdawn:settlements/city_district",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 12,
+    "separation": 11,
+    "salt": 18473331
+  }
+}

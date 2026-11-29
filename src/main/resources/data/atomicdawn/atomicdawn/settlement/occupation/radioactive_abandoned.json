@@ -1,0 +1,13 @@
+{
+  "spawns": [
+    {
+      "entity": "atomicdawn:feral_ghoul",
+      "weight": 1,
+      "min_count": 1,
+      "max_count": 1
+    }
+  ],
+  "building_chance": 0.2,
+  "street_markers": 0,
+  "hotspots": 3
+}

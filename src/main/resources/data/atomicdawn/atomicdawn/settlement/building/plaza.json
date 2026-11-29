@@ -1,0 +1,23 @@
+{
+  "template": "atomicdawn:settlements/city/plaza",
+  "category": "lot",
+  "size": [
+    15,
+    4,
+    15
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 7
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 1,
+  "clearance": 1,
+  "spawn_markers": false,
+  "path": "minecraft:stone_bricks"
+}

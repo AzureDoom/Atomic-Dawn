@@ -1,0 +1,94 @@
+{
+  "biomes": "#atomicdawn:settlements/style/burning_springs",
+  "buildings": [
+    {
+      "id": "atomicdawn:gas_station",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:general_store",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:trailer_01",
+      "weight": 8
+    },
+    {
+      "id": "atomicdawn:trailer_02",
+      "weight": 8
+    },
+    {
+      "id": "atomicdawn:garage",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:ruined_shop",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:scrapyard",
+      "weight": 3
+    },
+    {
+      "id": "atomicdawn:house_02",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:rubble_lot",
+      "weight": 4
+    }
+  ],
+  "decay_profiles": [
+    {
+      "id": "atomicdawn:damaged",
+      "weight": 40
+    },
+    {
+      "id": "atomicdawn:ruined",
+      "weight": 30
+    },
+    {
+      "id": "atomicdawn:scorched",
+      "weight": 30
+    }
+  ],
+  "occupations": [
+    {
+      "id": "atomicdawn:super_mutant_occupied",
+      "weight": 35
+    },
+    {
+      "id": "atomicdawn:feral_infested",
+      "weight": 30
+    },
+    {
+      "id": "atomicdawn:robot_security",
+      "weight": 15
+    },
+    {
+      "id": "atomicdawn:abandoned",
+      "weight": 20
+    }
+  ],
+  "road_palette": {
+    "surface": "minecraft:smooth_sandstone",
+    "cracks": [
+      "minecraft:sand",
+      "minecraft:red_sand",
+      "minecraft:sandstone"
+    ],
+    "crack_chance": 0.2,
+    "center_line": "minecraft:yellow_concrete",
+    "shoulder": "minecraft:cut_sandstone",
+    "foundation": "minecraft:sandstone",
+    "step": {
+      "id": "minecraft:smooth_sandstone_slab",
+      "properties": {
+        "type": "bottom"
+      }
+    }
+  },
+  "terrain": {
+    "max_relief": 14
+  }
+}

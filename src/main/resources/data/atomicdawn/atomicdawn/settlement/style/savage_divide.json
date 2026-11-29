@@ -1,0 +1,91 @@
+{
+  "biomes": "#atomicdawn:settlements/style/savage_divide",
+  "buildings": [
+    {
+      "id": "atomicdawn:cabin",
+      "weight": 10
+    },
+    {
+      "id": "atomicdawn:house_02",
+      "weight": 8
+    },
+    {
+      "id": "atomicdawn:lodge",
+      "weight": 3
+    },
+    {
+      "id": "atomicdawn:church",
+      "weight": 2
+    },
+    {
+      "id": "atomicdawn:general_store",
+      "weight": 3
+    },
+    {
+      "id": "atomicdawn:gas_station",
+      "weight": 2
+    },
+    {
+      "id": "atomicdawn:garage",
+      "weight": 2
+    },
+    {
+      "id": "atomicdawn:rubble_lot",
+      "weight": 2
+    },
+    {
+      "id": "atomicdawn:ruined_shop",
+      "weight": 2
+    }
+  ],
+  "decay_profiles": [
+    {
+      "id": "atomicdawn:intact",
+      "weight": 20
+    },
+    {
+      "id": "atomicdawn:damaged",
+      "weight": 50
+    },
+    {
+      "id": "atomicdawn:ruined",
+      "weight": 30
+    }
+  ],
+  "occupations": [
+    {
+      "id": "atomicdawn:super_mutant_occupied",
+      "weight": 40
+    },
+    {
+      "id": "atomicdawn:feral_infested",
+      "weight": 30
+    },
+    {
+      "id": "atomicdawn:abandoned",
+      "weight": 30
+    }
+  ],
+  "road_palette": {
+    "surface": "minecraft:coarse_dirt",
+    "cracks": [
+      "minecraft:gravel",
+      "minecraft:dirt",
+      "minecraft:rooted_dirt"
+    ],
+    "crack_chance": 0.3,
+    "center_line": "minecraft:coarse_dirt",
+    "shoulder": "minecraft:gravel",
+    "foundation": "minecraft:dirt",
+    "step": {
+      "id": "minecraft:mud_brick_slab",
+      "properties": {
+        "type": "bottom"
+      }
+    }
+  },
+  "terrain": {
+    "max_relief": 20,
+    "max_cut_fill": 5
+  }
+}

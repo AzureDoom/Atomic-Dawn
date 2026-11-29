@@ -1,0 +1,24 @@
+{
+  "template": "atomicdawn:settlements/city/office_tower",
+  "category": "office",
+  "size": [
+    17,
+    22,
+    15
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 8
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 2,
+  "loot_table": "atomicdawn:settlements/city_office",
+  "max_per_settlement": 2,
+  "path": "minecraft:light_gray_concrete"
+}

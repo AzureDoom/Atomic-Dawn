@@ -1,0 +1,25 @@
+{
+  "template": "atomicdawn:settlements/industrial/scrapyard",
+  "category": "industrial",
+  "size": [
+    15,
+    5,
+    15
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 7
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 1,
+  "clearance": 1,
+  "loot_table": "atomicdawn:settlements/garage",
+  "max_per_settlement": 1,
+  "path": "minecraft:coarse_dirt",
+  "workshop": true
+}

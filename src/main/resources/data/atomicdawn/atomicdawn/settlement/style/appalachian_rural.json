@@ -1,0 +1,83 @@
+{
+  "biomes": "#atomicdawn:settlements/style/appalachian",
+  "buildings": [
+    {
+      "id": "atomicdawn:farmhouse",
+      "weight": 10
+    },
+    {
+      "id": "atomicdawn:barn",
+      "weight": 6
+    },
+    {
+      "id": "atomicdawn:silo",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:cabin",
+      "weight": 8
+    },
+    {
+      "id": "atomicdawn:trailer_01",
+      "weight": 5
+    },
+    {
+      "id": "atomicdawn:trailer_02",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:empty_lot",
+      "weight": 3
+    },
+    {
+      "id": "atomicdawn:rubble_lot",
+      "weight": 2
+    }
+  ],
+  "decay_profiles": [
+    {
+      "id": "atomicdawn:intact",
+      "weight": 20
+    },
+    {
+      "id": "atomicdawn:damaged",
+      "weight": 50
+    },
+    {
+      "id": "atomicdawn:ruined",
+      "weight": 30
+    }
+  ],
+  "occupations": [
+    {
+      "id": "atomicdawn:abandoned",
+      "weight": 55
+    },
+    {
+      "id": "atomicdawn:feral_infested",
+      "weight": 30
+    },
+    {
+      "id": "atomicdawn:robot_security",
+      "weight": 15
+    }
+  ],
+  "road_palette": {
+    "surface": "minecraft:coarse_dirt",
+    "cracks": [
+      "minecraft:gravel",
+      "minecraft:dirt",
+      "minecraft:rooted_dirt"
+    ],
+    "crack_chance": 0.3,
+    "center_line": "minecraft:coarse_dirt",
+    "shoulder": "minecraft:gravel",
+    "foundation": "minecraft:dirt",
+    "step": {
+      "id": "minecraft:mud_brick_slab",
+      "properties": {
+        "type": "bottom"
+      }
+    }
+  }
+}

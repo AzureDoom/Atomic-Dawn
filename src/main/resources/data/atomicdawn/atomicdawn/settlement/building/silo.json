@@ -1,0 +1,24 @@
+{
+  "template": "atomicdawn:settlements/rural/silo",
+  "category": "farm",
+  "size": [
+    5,
+    12,
+    5
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 2
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 1,
+  "loot_table": "atomicdawn:settlements/farm",
+  "spawn_markers": false,
+  "max_per_settlement": 2
+}

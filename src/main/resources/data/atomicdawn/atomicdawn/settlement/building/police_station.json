@@ -1,0 +1,24 @@
+{
+  "template": "atomicdawn:settlements/city/police_station",
+  "category": "police",
+  "size": [
+    17,
+    10,
+    13
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 8
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 2,
+  "loot_table": "atomicdawn:settlements/city_police",
+  "max_per_settlement": 1,
+  "path": "minecraft:light_gray_concrete"
+}

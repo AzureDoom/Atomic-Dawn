@@ -1,0 +1,24 @@
+{
+  "template": "atomicdawn:settlements/city/city_hall",
+  "category": "civic",
+  "size": [
+    25,
+    18,
+    17
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 12
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 3,
+  "clearance": 3,
+  "loot_table": "atomicdawn:settlements/city_office",
+  "max_per_settlement": 1,
+  "path": "minecraft:polished_andesite"
+}

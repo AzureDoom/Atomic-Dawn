@@ -1,0 +1,26 @@
+{
+  "min_size": 192,
+  "max_size": 192,
+  "min_buildings": 16,
+  "max_buildings": 28,
+  "biomes": "#atomicdawn:settlements/city",
+  "styles": [
+    {
+      "id": "atomicdawn:city_residential",
+      "weight": 1
+    }
+  ],
+  "road_width": 7,
+  "max_relief": 16,
+  "max_cut_fill": 6,
+  "max_water_fraction": 0.1,
+  "min_eligible_biome_fraction": 0.8,
+  "buffer": 32,
+  "required_landmarks": [],
+  "max_cross_streets": 0,
+  "max_population": 12,
+  "max_active": 10,
+  "priority": 50,
+  "min_main_street": 48,
+  "max_workshops": 1
+}

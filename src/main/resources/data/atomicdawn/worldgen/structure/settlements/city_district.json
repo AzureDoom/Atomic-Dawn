@@ -1,0 +1,8 @@
+{
+  "type": "atomicdawn:city_district",
+  "biomes": "#atomicdawn:settlements/city",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "city": "atomicdawn:appalachian_city"
+}

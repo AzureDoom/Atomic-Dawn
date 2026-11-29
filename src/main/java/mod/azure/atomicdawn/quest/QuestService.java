@@ -20,6 +20,7 @@ import mod.azure.atomicdawn.pipboy.holotape.HolotapeService;
 import mod.azure.atomicdawn.registry.ADAttachments;
 import mod.azure.atomicdawn.special.SpecialService;
 import mod.azure.atomicdawn.story.StoryService;
+import mod.azure.atomicdawn.worldgen.settlement.integration.SettlementLandmarks;
 
 @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 public final class QuestService {
@@ -302,6 +303,7 @@ public final class QuestService {
             )
                 ? 1
                 : 0;
+            case VISIT_LANDMARK -> target != null && SettlementLandmarks.visiting(player, target.id()) ? 1 : 0;
             case REACH_LEVEL -> SpecialService.get(player).level();
             case ESCORT -> escorted(player, objective) ? 1 : 0;
             case HOLOTAPE -> target != null && HolotapeService.log(player).has(target.id()) ? 1 : 0;

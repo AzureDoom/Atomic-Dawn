@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "atomicdawn:settlements/large_town",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 140,
+    "separation": 90,
+    "salt": 18473311,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 10
+    }
+  }
+}

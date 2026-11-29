@@ -29,6 +29,7 @@ import mod.azure.atomicdawn.story.StoryState;
 import mod.azure.atomicdawn.thirst.Thirst;
 import mod.azure.atomicdawn.vats.ActionPoints;
 import mod.azure.atomicdawn.weapon.action.ShooterState;
+import mod.azure.atomicdawn.worldgen.settlement.integration.SettlementMarkers;
 
 @SuppressWarnings("unused")
 public final class ADAttachments {
@@ -215,6 +216,12 @@ public final class ADAttachments {
         "blast_zones",
         () -> AttachmentType.builder(() -> BlastZones.EMPTY).serialize(BlastZones.MAP_CODEC).build()
     );
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<SettlementMarkers>> SETTLEMENT_MARKERS =
+        REGISTER.register(
+            "settlement_markers",
+            () -> AttachmentType.builder(() -> SettlementMarkers.EMPTY).serialize(SettlementMarkers.MAP_CODEC).build()
+        );
 
     private ADAttachments() {}
 }

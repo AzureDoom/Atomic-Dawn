@@ -1,0 +1,24 @@
+{
+  "template": "atomicdawn:settlements/lots/rubble_lot",
+  "category": "lot",
+  "size": [
+    9,
+    3,
+    9
+  ],
+  "entrance": {
+    "side": "north",
+    "offset": 4
+  },
+  "rotations": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "foundation_depth": 1,
+  "clearance": 1,
+  "loot_table": "atomicdawn:settlements/residential",
+  "spawn_markers": false,
+  "path": "minecraft:coarse_dirt"
+}
