@@ -154,6 +154,7 @@ public final class CityDistrictPlanner {
         }
         var target = Math.max(allocator.placed().size(), random.range(type.minBuildings(), type.maxBuildings()));
         allocator.fill(target, frontages);
+        allocator.fillGaps(type.maxBuildings(), frontages);
         var buildings = new ArrayList<BuildingPlan>();
         for (var building : allocator.placed()) {
             var buildingSpec = request.buildings().get(building.buildingId());

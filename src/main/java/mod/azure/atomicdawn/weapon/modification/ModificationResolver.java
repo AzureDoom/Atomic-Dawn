@@ -257,7 +257,8 @@ public final class ModificationResolver {
                 accuracy.airborneMultiplier(),
                 nonNegative(WeaponStat.BLOOM_PER_SHOT, accuracy.bloomPerShot(), modifiers),
                 nonNegative(WeaponStat.MAX_BLOOM, accuracy.maxBloom(), modifiers),
-                accuracy.bloomRecoveryPerTick()
+                accuracy.bloomRecoveryPerTick(),
+                accuracy.adsEnabled()
             ),
             new WeaponDefinition.Recoil(
                 nonNegative(WeaponStat.RECOIL_VERTICAL, recoil.vertical(), modifiers),

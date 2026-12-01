@@ -78,7 +78,6 @@ public final class NpcPickerScreen extends ADScreen {
         return entries.stream().filter(entry -> entry.name().toLowerCase(Locale.ROOT).contains(filter)).toList();
     }
 
-    /** Server sent seconds at open time; count down locally so the list doesn't look frozen. */
     private int remaining(NpcPickerPayload.Entry entry) {
         var elapsed = (int) ((System.currentTimeMillis() - openedAt) / 1000L);
         return Math.max(0, entry.respawnSeconds() - elapsed);

@@ -5,17 +5,27 @@
   },
   "display": {
     "thirdperson_righthand": {
+      "rotation": [
+        -15,
+        0,
+        0
+      ],
       "translation": [
         0,
-        -1.25,
-        0.5
+        2.5,
+        3.5
       ]
     },
     "thirdperson_lefthand": {
+      "rotation": [
+        -15,
+        0,
+        0
+      ],
       "translation": [
         0,
-        -1.25,
-        0.5
+        2.5,
+        3.5
       ]
     },
     "firstperson_righthand": {
@@ -44,19 +54,19 @@
     },
     "gui": {
       "rotation": [
-        0,
-        -90,
+        39,
+        146,
         0
       ],
       "translation": [
-        0,
-        -1,
+        1.2,
+        -1.5,
         0
       ],
       "scale": [
-        0.8,
-        0.8,
-        0.8
+        0.83,
+        0.83,
+        0.83
       ]
     },
     "ground": {

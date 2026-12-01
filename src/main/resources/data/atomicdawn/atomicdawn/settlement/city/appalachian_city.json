@@ -1,7 +1,7 @@
 {
   "biomes": "#atomicdawn:settlements/city",
-  "region_cells": 24,
-  "chance": 0.7,
+  "region_cells": 8,
+  "chance": 0.9,
   "max_radius": 1,
   "min_cells": 3,
   "district_chunks": 12,
@@ -25,26 +25,8 @@
     }
   ],
   "priority": 50,
-  "buffer": 32,
+  "buffer": 16,
   "avoid_structure_sets": [
-    "minecraft:villages",
-    "minecraft:pillager_outposts",
-    "minecraft:ruined_portals",
-    "minecraft:desert_pyramids",
-    "minecraft:jungle_temples",
-    "minecraft:swamp_huts",
-    "minecraft:igloos",
-    "minecraft:trail_ruins",
-    "atomicdawn:super_mutant_camps",
-    "atomicdawn:mountain_vaults",
-    "atomicdawn:radiation_sites",
-    "atomicdawn:toxic_caves",
-    "atomicdawn:toxic_valley",
-    "atomicdawn:ash_heap",
-    "atomicdawn:burning_springs",
-    "atomicdawn:savage_divide",
-    "atomicdawn:skyline_valley",
-    "atomicdawn:capital_wasteland",
-    "atomicdawn:commonwealth_wasteland"
+    "minecraft:villages"
   ]
 }

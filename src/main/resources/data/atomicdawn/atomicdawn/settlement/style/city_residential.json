@@ -22,11 +22,11 @@
     },
     {
       "id": "atomicdawn:plaza",
-      "weight": 3
+      "weight": 1
     },
     {
       "id": "atomicdawn:parking_lot",
-      "weight": 2
+      "weight": 1
     },
     {
       "id": "atomicdawn:general_store",
@@ -34,7 +34,19 @@
     },
     {
       "id": "atomicdawn:rubble_lot",
-      "weight": 2
+      "weight": 1
+    },
+    {
+      "id": "atomicdawn:house_01",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:house_02",
+      "weight": 4
+    },
+    {
+      "id": "atomicdawn:garage",
+      "weight": 4
     }
   ],
   "decay_profiles": [

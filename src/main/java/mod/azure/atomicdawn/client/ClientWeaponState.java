@@ -21,6 +21,34 @@ public final class ClientWeaponState {
 
     private static int reloadDurationTicks;
 
+    private static double armShotTime = Double.NEGATIVE_INFINITY;
+
+    private static int armReloadPhase;
+
+    private static int armReloadTicks;
+
+    private static double armReloadStart;
+
+    public static void onReloadPhase(int totalTicks, int phase, int ticks) {
+        if (totalTicks >= 0)
+            onReloadStatus(totalTicks);
+        armReloadPhase = phase;
+        armReloadTicks = ticks;
+        armReloadStart = now();
+    }
+
+    public static int armReloadPhase() {
+        return isReloading() ? armReloadPhase : 0;
+    }
+
+    public static float armReloadProgress() {
+        return (float) Math.clamp((now() - armReloadStart) / Math.max(1, armReloadTicks), 0.0, 1.0);
+    }
+
+    public static float shotAgeSeconds() {
+        return (float) ((now() - armShotTime) / 20.0);
+    }
+
     private static boolean triggerDown;
 
     private static double triggerPressTime;
@@ -65,6 +93,7 @@ public final class ClientWeaponState {
         }
         if (predictedHit) {
             lastShotTime = now;
+            armShotTime = now;
             var accuracy = definition.accuracy();
             bloom = Math.min(accuracy.maxBloom(), bloom + accuracy.bloomPerShot());
         }
@@ -91,6 +120,8 @@ public final class ClientWeaponState {
         bufferedShotUntil = Double.NEGATIVE_INFINITY;
         reloadDurationTicks = 0;
         reloadStartTime = -1;
+        armReloadPhase = 0;
+        armShotTime = Double.NEGATIVE_INFINITY;
         triggerDown = false;
         burstKicksRemaining = 0;
     }
@@ -136,6 +167,8 @@ public final class ClientWeaponState {
     }
 
     public static void onReloadStatus(int durationTicks) {
+        if (durationTicks == 0)
+            armReloadPhase = 0;
         reloadDurationTicks = Math.max(0, durationTicks);
         reloadStartTime = durationTicks > 0 ? now() : -1;
         if (durationTicks == 0) {
@@ -146,6 +179,8 @@ public final class ClientWeaponState {
     public static void reset() {
         nextShotTime = Double.NEGATIVE_INFINITY;
         lastShotTime = Double.NEGATIVE_INFINITY;
+        armShotTime = Double.NEGATIVE_INFINITY;
+        armReloadPhase = 0;
         bufferedShotUntil = Double.NEGATIVE_INFINITY;
         drawReadyTime = Double.NEGATIVE_INFINITY;
         bloom = 0F;

@@ -4,14 +4,17 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.helper.ADRegistryUtil;
 import mod.azure.atomicdawn.registry.ADStructureTypes;
 import mod.azure.atomicdawn.worldgen.settlement.data.SettlementDefinitions;
 import mod.azure.atomicdawn.worldgen.settlement.planning.CityDistrictPlanner;
@@ -89,6 +92,12 @@ public class CityDistrictStructure extends Structure {
         if (!planned.contains(cellX, cellZ)) {
             return Optional.empty();
         }
+        if (conflicts(context, view, definition, spec, planned)) {
+            var rejected = PlanResult.rejected(RejectReason.CONFLICT, "near protected structure set");
+            SettlementMetrics.record(rejected.reason(), System.nanoTime() - started, 0);
+            log(city, cellX, cellZ, rejected);
+            return Optional.empty();
+        }
         var typeId = CityLayout.districtType(planned, spec, cellX, cellZ);
         var type = snapshot.type(typeId);
         if (type == null) {
@@ -131,6 +140,63 @@ public class CityDistrictStructure extends Structure {
                 builder -> SettlementPieces.add(builder, plan, snapshot)
             )
         );
+    }
+
+    private static boolean conflicts(
+        GenerationContext context,
+        SettlementGeneration.WorldView view,
+        mod.azure.atomicdawn.worldgen.settlement.data.CityDefinition definition,
+        mod.azure.atomicdawn.worldgen.settlement.planning.SettlementSpecs.CitySpec spec,
+        CityLayout.City city
+    ) {
+        if (definition.avoidStructureSets().isEmpty()) {
+            return false;
+        }
+        var sets = ADRegistryUtil.registry(context.registryAccess(), Registries.STRUCTURE_SET);
+        for (var holder : sets.listElements().toList()) {
+            if (!definition.avoidStructureSets().contains(holder.key().identifier())) {
+                continue;
+            }
+            var set = holder.value();
+            if (!(set.placement() instanceof RandomSpreadStructurePlacement spread)) {
+                continue;
+            }
+            var margin = spec.buffer();
+            var spacing = spread.spacing();
+            for (var key : city.cells()) {
+                var x0 = CityLayout.cellMinBlock((int) (key >> 32), spec);
+                var z0 = CityLayout.cellMinBlock((int) (long) key, spec);
+                var minX = x0 - margin;
+                var minZ = z0 - margin;
+                var maxX = x0 + spec.cellSize() - 1 + margin;
+                var maxZ = z0 + spec.cellSize() - 1 + margin;
+                for (
+                    var rx = Math.floorDiv(SectionPos.blockToSectionCoord(minX), spacing);
+                    rx <= Math.floorDiv(SectionPos.blockToSectionCoord(maxX), spacing); rx++
+                ) {
+                    for (
+                        var rz = Math.floorDiv(SectionPos.blockToSectionCoord(minZ), spacing);
+                        rz <= Math.floorDiv(SectionPos.blockToSectionCoord(maxZ), spacing); rz++
+                    ) {
+                        var chunk = spread.getPotentialStructureChunk(context.seed(), rx * spacing, rz * spacing);
+                        var x = chunk.getMiddleBlockX();
+                        var z = chunk.getMiddleBlockZ();
+                        if (x < minX || x > maxX || z < minZ || z > maxZ) {
+                            continue;
+                        }
+                        var biome = view.biome(x, view.surface(x, z), z);
+                        if (
+                            set.structures()
+                                .stream()
+                                .anyMatch(entry -> entry.structure().value().biomes().contains(biome))
+                        ) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private void log(CityLayout.City city, int cellX, int cellZ, PlanResult result) {

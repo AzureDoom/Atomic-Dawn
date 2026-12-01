@@ -15,6 +15,7 @@
     "interval_ticks": 40
   },
   "accuracy": {
+    "ads_enabled": false,
     "base_spread": 1.5,
     "ads_multiplier": 0.3,
     "moving_multiplier": 2.0,

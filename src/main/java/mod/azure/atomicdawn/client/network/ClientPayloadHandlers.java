@@ -47,7 +47,11 @@ public final class ClientPayloadHandlers {
     public static void register(RegisterClientPayloadHandlersEvent event) {
         event.register(
             ReloadStatusPayload.TYPE,
-            (payload, ignored) -> ClientWeaponState.onReloadStatus(payload.durationTicks())
+            (payload, ignored) -> ClientWeaponState.onReloadPhase(
+                payload.durationTicks(),
+                payload.phase(),
+                payload.phaseTicks()
+            )
         );
         event.register(VatsShotPayload.TYPE, (payload, ignored) -> VatsClient.onShot(payload));
         event.register(SpecialResultPayload.TYPE, (payload, ignored) -> PipBoyClient.onResult(payload));

@@ -27,6 +27,7 @@ import mod.azure.atomicdawn.special.SpecialStatResolver;
 import mod.azure.atomicdawn.weapon.action.ShooterState.ReloadPhase;
 import mod.azure.atomicdawn.weapon.combat.HitscanResolver;
 import mod.azure.atomicdawn.weapon.combat.MeleeResolver;
+import mod.azure.atomicdawn.weapon.combat.MuzzleFlashLight;
 import mod.azure.atomicdawn.weapon.combat.ProjectileLauncher;
 import mod.azure.atomicdawn.weapon.combat.SpreadModel;
 import mod.azure.atomicdawn.weapon.definition.FireMode;
@@ -41,10 +42,15 @@ public final class WeaponActions {
         return player.getData(ADAttachments.SHOOTER_STATE.get());
     }
 
+    public static boolean canAim(Player player, ItemStack stack) {
+        var definition = Weapons.baseDefinition(player.level(), stack);
+        return definition != null && !definition.isMelee() && definition.accuracy().adsEnabled();
+    }
+
     public static boolean isAiming(Player player, ItemStack stack) {
         return player.isUsingItem()
             && player.getUsedItemHand() == InteractionHand.MAIN_HAND
-            && Weapons.isWeapon(stack)
+            && canAim(player, stack)
             && player.getUseItem().is(stack.getItem());
     }
 
@@ -221,6 +227,7 @@ public final class WeaponActions {
         if (used) {
             if (!definition.isMelee()) {
                 SuperMutantDisturbances.gunfire(level, player);
+                MuzzleFlashLight.flash(level, player);
             }
             Weapons.wear(
                 stack,
@@ -290,7 +297,13 @@ public final class WeaponActions {
         var needed = Math.min(reserve, ammo.magazineSize() - state.loadedAmmo());
         ADNetwork.sendTo(
             player,
-            new ReloadStatusPayload(PerkHooks.scaleTicks(reload.estimateTicks(needed, empty), speed))
+            new ReloadStatusPayload(
+                PerkHooks.scaleTicks(reload.estimateTicks(needed, empty), speed),
+                reload.type().perRound()
+                    ? ReloadStatusPayload.START
+                    : (empty ? ReloadStatusPayload.EMPTY : ReloadStatusPayload.MAGAZINE),
+                PerkHooks.scaleTicks(reload.type().perRound() ? reload.ticks() : reload.ticksFor(empty), speed)
+            )
         );
     }
 
@@ -342,6 +355,13 @@ public final class WeaponActions {
                     state = state.withLoadedAmmo(state.loadedAmmo() + inserted);
                     Weapons.setState(stack, state);
                     WeaponAnimations.reloadInsert(player, stack);
+                    ADNetwork.sendTo(
+                        player,
+                        ReloadStatusPayload.phase(
+                            ReloadStatusPayload.INSERT,
+                            PerkHooks.scaleTicks(reload.perRoundTicks(), reloadSpeed(player, definition, stack))
+                        )
+                    );
                     definition.sounds().reloadInsert().ifPresent(sound -> playSound(player, sound, 1F));
                 }
                 var full = state.loadedAmmo() >= magazine;
@@ -356,6 +376,13 @@ public final class WeaponActions {
             }
             case END -> {
                 WeaponAnimations.reloadEnd(player, stack);
+                ADNetwork.sendTo(
+                    player,
+                    ReloadStatusPayload.phase(
+                        ReloadStatusPayload.END,
+                        PerkHooks.scaleTicks(reload.endTicks(), reloadSpeed(player, definition, stack))
+                    )
+                );
                 shooter.reloadPhase = ReloadPhase.FINISH;
                 shooter.reloadNextTick = now
                     + PerkHooks.scaleTicks(reload.endTicks(), reloadSpeed(player, definition, stack));
@@ -403,6 +430,7 @@ public final class WeaponActions {
 
     public static void setAiming(ServerPlayer player, ItemStack stack, boolean aiming) {
         var shooter = shooter(player);
+        aiming = aiming && canAim(player, stack);
         if (shooter.aiming == aiming) {
             return;
         }

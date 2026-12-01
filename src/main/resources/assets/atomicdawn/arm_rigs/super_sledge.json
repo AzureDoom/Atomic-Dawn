@@ -1,0 +1,122 @@
+{
+  "hip": {
+    "right": {
+      "hand": [
+        -1,
+        1.5,
+        2
+      ],
+      "shoulder": [
+        -4,
+        -2,
+        9
+      ],
+      "width": 0.85,
+      "roll": 0
+    },
+    "left": {
+      "hand": [
+        1,
+        1.5,
+        -2.5
+      ],
+      "shoulder": [
+        4,
+        -2,
+        5
+      ],
+      "width": 0.85,
+      "roll": 0
+    }
+  },
+  "ads": {
+    "right": {
+      "hand": [
+        -1,
+        1.5,
+        2
+      ],
+      "shoulder": [
+        -4.6,
+        -2.4,
+        9
+      ],
+      "width": 0.85,
+      "roll": 0
+    },
+    "left": {
+      "hand": [
+        1,
+        1.5,
+        -2.5
+      ],
+      "shoulder": [
+        4.6,
+        -2.4,
+        5
+      ],
+      "width": 0.85,
+      "roll": 0
+    }
+  },
+  "power_armor_hip": {
+    "right": {
+      "hand": [
+        -1,
+        1.5,
+        2
+      ],
+      "shoulder": [
+        -4,
+        -2,
+        9
+      ],
+      "width": 0.663,
+      "roll": 0
+    },
+    "left": {
+      "hand": [
+        1,
+        1.5,
+        -2.5
+      ],
+      "shoulder": [
+        4,
+        -2,
+        5
+      ],
+      "width": 0.663,
+      "roll": 0
+    }
+  },
+  "power_armor_ads": {
+    "right": {
+      "hand": [
+        -1,
+        1.5,
+        2
+      ],
+      "shoulder": [
+        -4.6,
+        -2.4,
+        9
+      ],
+      "width": 0.663,
+      "roll": 0
+    },
+    "left": {
+      "hand": [
+        1,
+        1.5,
+        -2.5
+      ],
+      "shoulder": [
+        4.6,
+        -2.4,
+        5
+      ],
+      "width": 0.663,
+      "roll": 0
+    }
+  }
+}

@@ -19,7 +19,6 @@ import org.jetbrains.annotations.NotNull;
 import mod.azure.atomicdawn.registry.ADDataComponents;
 import mod.azure.atomicdawn.weapon.action.WeaponActions;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
-import mod.azure.atomicdawn.weapon.instance.Weapons;
 import mod.azure.atomicdawn.weapon.legendary.LegendaryEffect;
 
 public class WeaponItem extends Item {
@@ -42,8 +41,7 @@ public class WeaponItem extends Item {
         if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
-        var definition = Weapons.definition(level, player.getItemInHand(hand));
-        if (definition != null && definition.isMelee()) {
+        if (!WeaponActions.canAim(player, player.getItemInHand(hand))) {
             return InteractionResult.PASS;
         }
         player.startUsingItem(hand);

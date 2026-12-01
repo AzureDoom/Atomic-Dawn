@@ -44,7 +44,6 @@ public final class WeaponModelParts {
     private WeaponModelParts() {}
 
     public static void applyVisibility(ItemStack stack, AzBakedModel model) {
-        PowerArmorArmBones.apply(model);
         var level = Minecraft.getInstance().level;
         if (level == null || !(stack.getItem() instanceof WeaponItem weapon)) {
             return;

@@ -64,7 +64,6 @@ public final class NpcService {
         ADNetwork.sendTo(player, new NpcEditorPayload(npc.getId(), npc.config()));
     }
 
-    /** Lists every NPC in edit range, including downed ones waiting to respawn (invisible and not pickable). */
     public static void openPicker(ServerPlayer player) {
         if (!requireEditor(player)) {
             return;

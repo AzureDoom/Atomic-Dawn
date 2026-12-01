@@ -223,10 +223,11 @@ public record WeaponDefinition(
         float airborneMultiplier,
         float bloomPerShot,
         float maxBloom,
-        float bloomRecoveryPerTick
+        float bloomRecoveryPerTick,
+        boolean adsEnabled
     ) {
 
-        public static final Accuracy DEFAULT = new Accuracy(2.5F, 0.35F, 0.8F, 1.6F, 2.5F, 0.6F, 4F, 0.25F);
+        public static final Accuracy DEFAULT = new Accuracy(2.5F, 0.35F, 0.8F, 1.6F, 2.5F, 0.6F, 4F, 0.25F, true);
 
         public static final Codec<Accuracy> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
@@ -251,7 +252,8 @@ public record WeaponDefinition(
                 Codec.floatRange(0, 45).optionalFieldOf("max_bloom", DEFAULT.maxBloom).forGetter(Accuracy::maxBloom),
                 Codec.floatRange(0, 45)
                     .optionalFieldOf("bloom_recovery_per_tick", DEFAULT.bloomRecoveryPerTick)
-                    .forGetter(Accuracy::bloomRecoveryPerTick)
+                    .forGetter(Accuracy::bloomRecoveryPerTick),
+                Codec.BOOL.optionalFieldOf("ads_enabled", true).forGetter(Accuracy::adsEnabled)
             ).apply(instance, Accuracy::new)
         );
     }

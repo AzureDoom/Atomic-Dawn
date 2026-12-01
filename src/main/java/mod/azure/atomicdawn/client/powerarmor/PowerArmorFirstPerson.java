@@ -18,7 +18,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Arrays;
 
 import mod.azure.atomicdawn.AtomicDawn;
-import mod.azure.atomicdawn.item.WeaponItem;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
 import mod.azure.atomicdawn.powerarmor.PowerArmorSlot;
 
@@ -32,11 +31,6 @@ public final class PowerArmorFirstPerson {
     private static PowerArmorEntity armor;
 
     private static final ModelPart[] SUPPRESSED = new ModelPart[4];
-
-    private static int weaponHands;
-
-    @Nullable
-    private static PowerArmorEntity weaponArmor;
 
     private PowerArmorFirstPerson() {}
 
@@ -105,33 +99,8 @@ public final class PowerArmorFirstPerson {
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onRenderHandWeapon(RenderHandEvent event) {
-        if (PowerArmorClient.current() != null && event.getItemStack().getItem() instanceof WeaponItem) {
-            weaponHands++;
-        }
-    }
-
-    @Nullable
-    public static PowerArmorEntity consumeWeaponHand() {
-        if (weaponHands <= 0) {
-            weaponArmor = null;
-            return null;
-        }
-        weaponHands--;
-        weaponArmor = PowerArmorClient.current();
-        return weaponArmor;
-    }
-
-    @Nullable
-    public static PowerArmorEntity weaponArmor() {
-        return weaponArmor;
-    }
-
     @SubscribeEvent
     public static void onFrame(RenderFrameEvent.Pre event) {
-        weaponHands = 0;
-        weaponArmor = null;
         depth = 0;
         end();
     }

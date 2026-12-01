@@ -9,6 +9,7 @@ import net.minecraft.world.entity.HumanoidArm;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.client.powerarmor.PowerArmorFirstPerson;
+import mod.azure.atomicdawn.client.render.FirstPersonArmLayer;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
 import mod.azure.atomicdawn.powerarmor.PowerArmorPieceItem;
 
@@ -35,6 +36,7 @@ public final class PowerArmorItemRenderers {
             super(
                 AzItemRendererConfig.builder(ignored -> FIST_MODEL, ignored -> currentTexture())
                     .disableAnimationInAllContexts()
+                    .addRenderLayer(new FirstPersonArmLayer(true))
                     .setPrerenderEntry(context -> {
                         applyVisibility(context.bakedModel());
                         return context;

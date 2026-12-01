@@ -26,7 +26,8 @@ public record CityDefinition(
     Identifier center,
     List<WeightedId> districts,
     int priority,
-    int buffer
+    int buffer,
+    List<Identifier> avoidStructureSets
 ) {
 
     public static final Codec<CityDefinition> CODEC = RecordCodecBuilder.<CityDefinition>create(
@@ -44,7 +45,10 @@ public record CityDefinition(
             Identifier.CODEC.fieldOf("center").forGetter(CityDefinition::center),
             WeightedId.CODEC.listOf().optionalFieldOf("districts", List.of()).forGetter(CityDefinition::districts),
             Codec.INT.optionalFieldOf("priority", 50).forGetter(CityDefinition::priority),
-            Codec.intRange(0, 128).optionalFieldOf("buffer", 32).forGetter(CityDefinition::buffer)
+            Codec.intRange(0, 128).optionalFieldOf("buffer", 32).forGetter(CityDefinition::buffer),
+            Identifier.CODEC.listOf()
+                .optionalFieldOf("avoid_structure_sets", List.of())
+                .forGetter(CityDefinition::avoidStructureSets)
         ).apply(instance, CityDefinition::new)
     ).validate(CityDefinition::validate);
 

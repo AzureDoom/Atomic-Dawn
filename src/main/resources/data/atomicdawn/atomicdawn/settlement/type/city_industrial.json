@@ -1,8 +1,8 @@
 {
   "min_size": 192,
   "max_size": 192,
-  "min_buildings": 10,
-  "max_buildings": 18,
+  "min_buildings": 22,
+  "max_buildings": 44,
   "biomes": "#atomicdawn:settlements/city",
   "styles": [
     {

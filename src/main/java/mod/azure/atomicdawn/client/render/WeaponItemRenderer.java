@@ -26,7 +26,7 @@ public class WeaponItemRenderer extends AzItemRenderer {
                 .setAnimatorProvider(() -> new WeaponAnimator(animations))
                 .useSeparateFirstPersonAnimator()
                 .disableAnimationInContexts(ItemDisplayContext.GUI, ItemDisplayContext.FIXED, ItemDisplayContext.GROUND)
-                .setBoneTextureOverrideProvider(PowerArmorArmBones::textureOverride)
+                .addRenderLayer(new FirstPersonArmLayer(false))
                 .setPrerenderEntry(context -> {
                     WeaponModelParts.applyVisibility(context.animatable(), context.bakedModel());
                     return context;

@@ -119,6 +119,33 @@ final class PlotAllocator {
         }
     }
 
+    void fillGaps(int target, List<RoadPlanner.Frontage> frontages) {
+        var candidates = style.buildings()
+            .stream()
+            .map(entry -> buildings.get(entry.id()))
+            .filter(java.util.Objects::nonNull)
+            .filter(spec -> !spec.category().equals("lot") && !spec.category().equals("plaza"))
+            .sorted(
+                java.util.Comparator.comparingInt((SettlementSpecs.BuildingSpec spec) -> spec.sizeX() * spec.sizeZ())
+                    .thenComparing(SettlementSpecs.BuildingSpec::id)
+            )
+            .toList();
+        for (var frontage : frontages) {
+            for (var along = frontage.from(); along <= frontage.to() && placed.size() < target; along++) {
+                for (var spec : candidates) {
+                    var plan = tryPlace(frontage, along, spec);
+                    if (plan != null) {
+                        commit(plan);
+                        break;
+                    }
+                }
+            }
+            if (placed.size() >= target) {
+                return;
+            }
+        }
+    }
+
     private void commit(BuildingPlan plan) {
         placed.add(plan);
         usage.merge(plan.buildingId(), 1, Integer::sum);
@@ -187,8 +214,13 @@ final class PlotAllocator {
             }
         }
         var padded = footprint.inflate(Math.max(1, spec.clearance()));
+        var reserved = footprint.union(path);
         for (var other : placed) {
-            if (padded.intersects(other.reserved()) || path.intersects(other.bounds().inflate(1))) {
+            if (
+                reserved.intersects(other.reserved()) || padded.intersects(other.reserved()) || path.intersects(
+                    other.bounds().inflate(1)
+                )
+            ) {
                 return null;
             }
         }

@@ -221,7 +221,7 @@
       }
     },
     "fire": {
-      "animation_length": 0.3,
+      "animation_length": 0.4,
       "bones": {
         "weapon": {
           "rotation": {
@@ -367,7 +367,7 @@
       }
     },
     "aim_fire": {
-      "animation_length": 0.3,
+      "animation_length": 0.4,
       "bones": {
         "weapon": {
           "rotation": {
