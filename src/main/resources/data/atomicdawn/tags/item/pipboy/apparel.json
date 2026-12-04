@@ -6,6 +6,12 @@
     "atomicdawn:t45_left_arm",
     "atomicdawn:t45_right_arm",
     "atomicdawn:t45_left_leg",
-    "atomicdawn:t45_right_leg"
+    "atomicdawn:t45_right_leg",
+    "atomicdawn:excavator_helmet",
+    "atomicdawn:excavator_torso",
+    "atomicdawn:excavator_left_arm",
+    "atomicdawn:excavator_right_arm",
+    "atomicdawn:excavator_left_leg",
+    "atomicdawn:excavator_right_leg"
   ]
 }

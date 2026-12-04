@@ -1,14 +1,14 @@
 package mod.azure.atomicdawn.client.powerarmor;
 
+import com.mojang.math.Axis;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -26,18 +26,20 @@ import org.jetbrains.annotations.Nullable;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.client.input.ADKeyMappings;
+import mod.azure.atomicdawn.client.render.powerarmor.PowerArmorArmMesh;
 import mod.azure.atomicdawn.client.render.powerarmor.PowerArmorTextures;
 import mod.azure.atomicdawn.network.PowerArmorActionPayload;
 import mod.azure.atomicdawn.network.PowerArmorLandingPayload;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
+import mod.azure.atomicdawn.powerarmor.PowerArmorPaint;
 import mod.azure.atomicdawn.powerarmor.PowerArmorPieceItem;
+import mod.azure.atomicdawn.powerarmor.PowerArmorSets;
 import mod.azure.atomicdawn.powerarmor.PowerCoreItem;
 import mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorBonuses;
 import mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorEffectType;
 import mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorLegendary;
 import mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorMod;
 import mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorUpgrades;
-import mod.azure.atomicdawn.registry.ADItems;
 import mod.azure.atomicdawn.weapon.action.VatsActions;
 
 @SuppressWarnings("unused")
@@ -61,12 +63,6 @@ public final class PowerArmorClient {
     private static boolean jumpWasDown;
 
     private static long lastJetPackTime = Long.MIN_VALUE / 2;
-
-    @Nullable
-    private static ItemStack fist;
-
-    private static final ItemStackRenderState FIST_RENDER_STATE =
-        new ItemStackRenderState();
 
     private PowerArmorClient() {}
 
@@ -244,8 +240,9 @@ public final class PowerArmorClient {
             return;
         }
         event.setCanceled(true);
-        if (fist == null) {
-            fist = new ItemStack(ADItems.POWER_ARMOR_FIST.get());
+        var armor = current();
+        if (armor == null) {
+            return;
         }
         var pose = event.getPoseStack();
         pose.pushPose();
@@ -257,21 +254,40 @@ public final class PowerArmorClient {
         var dy = 0.4F * Mth.sin(root * Mth.PI * 2F);
         var dz = -0.4F * Mth.sin(swing * Mth.PI);
         pose.translate(side * (dx + 0.56F), dy - 0.52F + event.getEquipProgress() * -0.6F, dz - 0.72F);
-        minecraft.getItemModelResolver()
-            .updateForLiving(
-                FIST_RENDER_STATE,
-                fist,
-                right ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
-                player
-            );
-
-        FIST_RENDER_STATE.submit(
+        var arm = player.getMainArm();
+        var light = event.getPackedLight();
+        var slot = PowerArmorFirstPerson.slot(arm);
+        var set = armor.getPiece(slot).getItem() instanceof PowerArmorPieceItem piece ? piece.set() : null;
+        pose.rotate(Axis.YP.rotationDegrees(side * -15F));
+        pose.rotate(Axis.XP.rotationDegrees(-70F));
+        pose.translate(0F, -PowerArmorArmMesh.HAND_OFFSET / 16F, 0F);
+        var collector = event.getSubmitNodeCollector();
+        collector.submitCustomGeometry(
             pose,
-            event.getSubmitNodeCollector(),
-            event.getPackedLight(),
-            OverlayTexture.NO_OVERLAY,
-            0
+            RenderTypes.entityTranslucent(PowerArmorTextures.texture(armor)),
+            (transform, consumer) -> PowerArmorArmMesh.renderFrame(
+                transform,
+                consumer,
+                arm,
+                light,
+                OverlayTexture.NO_OVERLAY
+            )
         );
+        if (PowerArmorArmMesh.hasSet(set)) {
+            var texture = PowerArmorTextures.texture(PowerArmorTextures.sheet(set), PowerArmorPaint.colors(armor));
+            collector.submitCustomGeometry(
+                pose,
+                RenderTypes.entityTranslucent(texture),
+                (transform, consumer) -> PowerArmorArmMesh.renderSet(
+                    transform,
+                    consumer,
+                    arm,
+                    set,
+                    light,
+                    OverlayTexture.NO_OVERLAY
+                )
+            );
+        }
         pose.popPose();
     }
 
@@ -312,6 +328,21 @@ public final class PowerArmorClient {
                             .withStyle(style -> style.withColor(paint))
                     );
             }
+            if (PowerArmorSets.EXCAVATOR.equals(PowerArmorSets.set(stack))) {
+                event.getToolTip()
+                    .add(
+                        Component.translatable("power_armor.atomicdawn.tooltip.set_bonus.excavator")
+                            .withStyle(ChatFormatting.GOLD)
+                    );
+            }
+            var trim = PowerArmorPieceItem.trim(stack);
+            if (trim != PowerArmorPieceItem.NO_PAINT) {
+                event.getToolTip()
+                    .add(
+                        Component.translatable("power_armor.atomicdawn.tooltip.trim_painted")
+                            .withStyle(style -> style.withColor(trim))
+                    );
+            }
         }
     }
 
@@ -345,7 +376,6 @@ public final class PowerArmorClient {
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         shakeTicks = 0;
-        fist = null;
         PowerArmorTextures.clear();
     }
 }

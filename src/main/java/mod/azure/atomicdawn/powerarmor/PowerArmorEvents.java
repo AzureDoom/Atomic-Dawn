@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -12,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
@@ -19,9 +21,11 @@ import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,6 +36,28 @@ import mod.azure.atomicdawn.registry.ADEntities;
 @SuppressWarnings("unused")
 @EventBusSubscriber(modid = AtomicDawn.MOD_ID)
 public final class PowerArmorEvents {
+
+    @SubscribeEvent
+    public static void onBlockDrops(BlockDropsEvent event) {
+        if (
+            !(event.getBreaker() instanceof ServerPlayer player)
+                || !(player.getVehicle() instanceof PowerArmorEntity armor)
+                || !PowerArmorSets.isFullSet(armor, PowerArmorSets.EXCAVATOR)
+                || !event.getState().is(Tags.Blocks.ORES)
+        ) {
+            return;
+        }
+        var block = event.getState().getBlock().asItem();
+        var extra = new ArrayList<ItemEntity>();
+        for (var drop : event.getDrops()) {
+            var stack = drop.getItem();
+            if (stack.isEmpty() || stack.is(block)) {
+                continue;
+            }
+            extra.add(new ItemEntity(event.getLevel(), drop.getX(), drop.getY(), drop.getZ(), stack.copy()));
+        }
+        event.getDrops().addAll(extra);
+    }
 
     private static final double FOLLOW_DISTANCE_SQR = 9.0;
 

@@ -1,6 +1,144 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "builtin/entity",
   "textures": {
-    "layer0": "atomicdawn:item/power_armor_chassis"
+    "particle": "atomicdawn:item/power_armor_chassis"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        20.0,
+        200.0,
+        0.0
+      ],
+      "translation": [
+        0.181,
+        -6.703,
+        -1.91
+      ],
+      "scale": [
+        0.4819,
+        0.4819,
+        0.4819
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0.0,
+        180.0,
+        0.0
+      ],
+      "translation": [
+        -0.0,
+        -6.604,
+        0.504
+      ],
+      "scale": [
+        0.4578,
+        0.4578,
+        0.4578
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "translation": [
+        -0.0,
+        -3.476,
+        -0.265
+      ],
+      "scale": [
+        0.241,
+        0.241,
+        0.241
+      ]
+    },
+    "head": {
+      "rotation": [
+        0.0,
+        180.0,
+        0.0
+      ],
+      "translation": [
+        -0.0,
+        -5.561,
+        0.424
+      ],
+      "scale": [
+        0.3855,
+        0.3855,
+        0.3855
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        10.0,
+        200.0,
+        0.0
+      ],
+      "translation": [
+        0.082,
+        -3.12,
+        -0.322
+      ],
+      "scale": [
+        0.2169,
+        0.2169,
+        0.2169
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        10.0,
+        160.0,
+        0.0
+      ],
+      "translation": [
+        -0.082,
+        -3.12,
+        -0.322
+      ],
+      "scale": [
+        0.2169,
+        0.2169,
+        0.2169
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0.0,
+        210.0,
+        0.0
+      ],
+      "translation": [
+        0.133,
+        -3.476,
+        0.23
+      ],
+      "scale": [
+        0.241,
+        0.241,
+        0.241
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0.0,
+        150.0,
+        0.0
+      ],
+      "translation": [
+        -0.133,
+        -3.476,
+        0.23
+      ],
+      "scale": [
+        0.241,
+        0.241,
+        0.241
+      ]
+    }
   }
 }

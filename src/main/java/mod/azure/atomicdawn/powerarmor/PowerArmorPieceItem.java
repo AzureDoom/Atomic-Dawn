@@ -3,8 +3,6 @@ package mod.azure.atomicdawn.powerarmor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import mod.azure.atomicdawn.registry.ADDataComponents;
-
 public class PowerArmorPieceItem extends Item {
 
     public static final int NO_PAINT = -1;
@@ -28,8 +26,11 @@ public class PowerArmorPieceItem extends Item {
     }
 
     public static int paint(ItemStack stack) {
-        var paint = stack.get(ADDataComponents.POWER_ARMOR_PAINT.get());
-        return paint == null ? NO_PAINT : paint;
+        return PowerArmorPaint.color(stack, PowerArmorPaint.Layer.PLATE);
+    }
+
+    public static int trim(ItemStack stack) {
+        return PowerArmorPaint.color(stack, PowerArmorPaint.Layer.TRIM);
     }
 
     public static float condition(ItemStack stack) {

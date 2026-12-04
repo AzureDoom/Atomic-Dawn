@@ -9,37 +9,43 @@ public final class PowerArmorAnimations {
 
     public static final String BASE = "base";
 
-    public static final String ACTION = "action";
-
     private static final AzCommand IDLE = AzCommand.create(BASE, "idle", AzPlayBehaviors.LOOP);
 
     private static final AzCommand WALK = AzCommand.create(BASE, "walk", AzPlayBehaviors.LOOP);
 
     private static final AzCommand EMPTY = AzCommand.create(BASE, "empty", AzPlayBehaviors.LOOP);
 
-    private static final AzCommand LANDING = AzCommand.controllerBuilder()
-        .cancel(ACTION)
-        .playSequence(ACTION, AzSequence.builder().play("landing").build())
-        .build();
+    private static final AzCommand FALL = AzCommand.create(BASE, "fall", AzPlayBehaviors.LOOP);
 
-    private static final AzCommand ENTER = AzCommand.controllerBuilder()
-        .cancel(ACTION)
-        .playSequence(ACTION, AzSequence.builder().play("enter").build())
-        .build();
+    private static final AzCommand JUMP = sequence("jump", "fall");
 
-    private static final AzCommand EXIT = AzCommand.controllerBuilder()
-        .cancel(ACTION)
-        .playSequence(ACTION, AzSequence.builder().play("exit").build())
-        .build();
+    private static final AzCommand LAND_SOFT = sequence("land_soft", "idle");
+
+    private static final AzCommand LANDING = sequence("landing", "idle");
+
+    private static final AzCommand ENTER = sequence("enter", "idle");
+
+    private static final AzCommand EXIT = sequence("exit", "empty");
+
+    private static final AzCommand CORE_INSERT = sequence("core_insert", "empty");
 
     private PowerArmorAnimations() {}
 
-    public static void enter(Entity entity) {
-        ENTER.sendForEntity(entity);
+    private static AzCommand sequence(String action, String loopAfter) {
+        return AzCommand.controllerBuilder()
+            .cancel(BASE)
+            .playSequence(BASE, AzSequence.builder().play(action).then(loopAfter, AzPlayBehaviors.LOOP).build())
+            .build();
     }
 
-    public static void exit(Entity entity) {
-        EXIT.sendForEntity(entity);
+    public static void play(Entity entity, PowerArmorTransition transition) {
+        switch (transition) {
+            case ENTERING -> ENTER.sendForEntity(entity);
+            case EXITING -> EXIT.sendForEntity(entity);
+            case CORE_INSERT -> CORE_INSERT.sendForEntity(entity);
+            case LANDING -> LANDING.sendForEntity(entity);
+            case NONE -> {}
+        }
     }
 
     public static void idle(Entity entity) {
@@ -54,7 +60,15 @@ public final class PowerArmorAnimations {
         EMPTY.sendForEntity(entity);
     }
 
-    public static void landing(Entity entity) {
-        LANDING.sendForEntity(entity);
+    public static void fall(Entity entity) {
+        FALL.sendForEntity(entity);
+    }
+
+    public static void jump(Entity entity) {
+        JUMP.sendForEntity(entity);
+    }
+
+    public static void landSoft(Entity entity) {
+        LAND_SOFT.sendForEntity(entity);
     }
 }

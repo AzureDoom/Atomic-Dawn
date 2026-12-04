@@ -2,7 +2,8 @@
   "slot": "arm",
   "group": "bracers",
   "sets": [
-    "t45"
+    "t45",
+    "excavator"
   ],
   "cost": [
     {

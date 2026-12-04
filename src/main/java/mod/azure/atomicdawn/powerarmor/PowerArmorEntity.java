@@ -66,15 +66,13 @@ public class PowerArmorEntity extends LivingEntity {
 
     public static final int SLOT_COUNT = PowerArmorSlot.COUNT + 1;
 
-    private static final float RIDER_FOOT_OFFSET = 0.2F;
+    public static final float RIDER_FOOT_OFFSET = 0.14F;
 
     public static final float WALK_SPEED = 0.11F;
 
     public static final double JUMP_VELOCITY = 0.42;
 
     public static final int JET_PACK_AP_DELAY = 6;
-
-    public static final int ENTER_TICKS = 20;
 
     private static final List<EntityDataAccessor<ItemStack>> ITEMS = new ArrayList<>();
 
@@ -104,6 +102,16 @@ public class PowerArmorEntity extends LivingEntity {
         EntityDataSerializers.BOOLEAN
     );
 
+    private static final EntityDataAccessor<Integer> TRANSITION = SynchedEntityData.defineId(
+        PowerArmorEntity.class,
+        EntityDataSerializers.INT
+    );
+
+    private static final EntityDataAccessor<Integer> FRAME_PAINT = SynchedEntityData.defineId(
+        PowerArmorEntity.class,
+        EntityDataSerializers.INT
+    );
+
     public static final float FLY_SPEED_MULTIPLIER = 2.5F;
 
     public static final int NO_CORE_INTERVAL = 40;
@@ -131,6 +139,8 @@ public class PowerArmorEntity extends LivingEntity {
 
     private int transitionTicks;
 
+    private int transitionAge;
+
     private double lastX;
 
     private double lastZ;
@@ -138,8 +148,6 @@ public class PowerArmorEntity extends LivingEntity {
     private double lastY;
 
     private boolean lastOnGround = true;
-
-    private boolean entering;
 
     private boolean quietDismount;
 
@@ -151,7 +159,31 @@ public class PowerArmorEntity extends LivingEntity {
 
     private int jetPackTicks;
 
+    private static final int STATE_EMPTY = 0;
+
+    private static final int STATE_IDLE = 1;
+
+    private static final int STATE_WALK = 2;
+
+    private static final int STATE_AIR = 3;
+
+    private static final int AIR_DELAY = 3;
+
+    private static final double JUMP_RISE = 0.12;
+
+    private static final double STEP_DOWN_PROBE = 1.1;
+
+    private static final int SOFT_LAND_TICKS = 11;
+
     private int animationState = -1;
+
+    private int airTicks;
+
+    private int softLandTicks;
+
+    private int seenTransition = -1;
+
+    private int transitionStartTick;
 
     private final Container container = new ArmorContainer();
 
@@ -188,6 +220,100 @@ public class PowerArmorEntity extends LivingEntity {
         builder.define(DOCK_YAW, 0F);
         builder.define(DRAIN_RATE, 0F);
         builder.define(FLYING, false);
+        builder.define(TRANSITION, PowerArmorTransition.NONE.ordinal());
+        builder.define(FRAME_PAINT, PowerArmorPaint.NONE);
+    }
+
+    public PowerArmorTransition transition() {
+        return PowerArmorTransition.byIndex(entityData.get(TRANSITION));
+    }
+
+    public boolean isTransitioning() {
+        return transition() != PowerArmorTransition.NONE;
+    }
+
+    public float transitionSeconds(float partialTick) {
+        return (tickCount - transitionStartTick + partialTick) / 20F;
+    }
+
+    public boolean isLocked() {
+        return transitionTicks > 0 || isTransitioning();
+    }
+
+    public int framePaint() {
+        return entityData.get(FRAME_PAINT);
+    }
+
+    public void setFramePaint(int color) {
+        entityData.set(FRAME_PAINT, color == PowerArmorPaint.NONE ? PowerArmorPaint.NONE : color & 0xFFFFFF);
+    }
+
+    private void startTransition(PowerArmorTransition transition) {
+        entityData.set(TRANSITION, transition.ordinal());
+        transitionTicks = transition.duration();
+        transitionAge = 0;
+    }
+
+    private void endTransition() {
+        entityData.set(TRANSITION, PowerArmorTransition.NONE.ordinal());
+        transitionTicks = 0;
+        transitionAge = 0;
+    }
+
+    private void tickTransition() {
+        if (transitionTicks <= 0) {
+            return;
+        }
+        transitionAge++;
+        var transition = transition();
+        switch (transition) {
+            case ENTERING -> {
+                if (getControllingPassenger() == null) {
+                    endTransition();
+                    return;
+                }
+                if (transitionAge == PowerArmorTransition.ENTER_SOUND_TICK) {
+                    playSound(ADSounds.POWER_ARMOR_ENTER.get(), 1F, 1F);
+                } else if (transitionAge == PowerArmorTransition.STEP_IN_SOUND_TICK) {
+                    playSound(ADSounds.POWER_ARMOR_STEP_IN.get(), 1F, 1F);
+                }
+            }
+            case EXITING -> {
+                if (transitionAge == PowerArmorTransition.EXIT_DISMOUNT_TICK) {
+                    releasePilot();
+                }
+            }
+            case CORE_INSERT -> {
+                if (transitionAge == PowerArmorTransition.CORE_SOUND_TICK) {
+                    playSound(ADSounds.POWER_ARMOR_CORE.get(), 1F, 1F);
+                }
+            }
+            default -> {}
+        }
+        transitionTicks--;
+        if (transitionTicks <= 0) {
+            if (transition == PowerArmorTransition.ENTERING) {
+                noCoreCooldown = NO_CORE_STEP_IN_DELAY;
+            }
+            endTransition();
+        }
+    }
+
+    private void releasePilot() {
+        var pilot = getControllingPassenger();
+        if (pilot == null) {
+            return;
+        }
+        quietDismount = true;
+        exitRequested = true;
+        try {
+            pilot.stopRiding();
+        } finally {
+            exitRequested = false;
+        }
+        if (pilot.isPassenger()) {
+            quietDismount = false;
+        }
     }
 
     public ItemStack getSlotItem(int slot) {
@@ -228,7 +354,7 @@ public class PowerArmorEntity extends LivingEntity {
     }
 
     public boolean canMove() {
-        return isFunctioning() && landingTicks <= 0 && transitionTicks <= 0 && !isDocked();
+        return isFunctioning() && landingTicks <= 0 && !isLocked() && !isDocked();
     }
 
     private boolean exitRequested;
@@ -238,15 +364,14 @@ public class PowerArmorEntity extends LivingEntity {
     }
 
     public void exit(Player pilot) {
-        if (!hasPassenger(pilot) || transitionTicks > 0) {
+        if (!hasPassenger(pilot) || transitionTicks > 0 || level().isClientSide()) {
             return;
         }
-        exitRequested = true;
-        try {
-            pilot.stopRiding();
-        } finally {
-            exitRequested = false;
-        }
+        entityData.set(FLYING, false);
+        pilot.setInvisible(pilot.hasEffect(MobEffects.INVISIBILITY));
+        startTransition(PowerArmorTransition.EXITING);
+        playSound(ADSounds.POWER_ARMOR_OPENING_HISS.get(), 1F, 1F);
+        playSound(ADSounds.POWER_ARMOR_EXIT.get(), 1F, 1F);
     }
 
     public boolean isFlying() {
@@ -268,7 +393,7 @@ public class PowerArmorEntity extends LivingEntity {
     }
 
     public boolean canSteer() {
-        return canMove() || (isFlying() && transitionTicks <= 0 && !isDocked());
+        return canMove() || (isFlying() && !isLocked() && !isDocked());
     }
 
     @Override
@@ -422,7 +547,9 @@ public class PowerArmorEntity extends LivingEntity {
         }
         if (passenger instanceof Player player && !level().isClientSide()) {
             player.setInvisible(player.hasEffect(MobEffects.INVISIBILITY));
-            entering = false;
+            if (transition() == PowerArmorTransition.ENTERING) {
+                endTransition();
+            }
             if (quietDismount) {
                 quietDismount = false;
             } else {
@@ -450,12 +577,16 @@ public class PowerArmorEntity extends LivingEntity {
             return InteractionResult.SUCCESS;
         }
 
+        if (transitionTicks > 0) {
+            return InteractionResult.PASS;
+        }
+
         var held = player.getItemInHand(hand);
 
         if (held.getItem() instanceof PowerCoreItem && getCore().isEmpty()) {
             setSlotItem(CORE_SLOT, held.copyWithCount(1));
             held.consume(1, player);
-            playSound(ADSounds.POWER_ARMOR_CORE.get(), 1F, 1F);
+            startTransition(PowerArmorTransition.CORE_INSERT);
             return InteractionResult.SUCCESS_SERVER;
         }
 
@@ -491,7 +622,7 @@ public class PowerArmorEntity extends LivingEntity {
     }
 
     public boolean enter(Player player) {
-        if (!getPassengers().isEmpty()) {
+        if (!getPassengers().isEmpty() || transitionTicks > 0) {
             return false;
         }
         if (isDocked()) {
@@ -510,13 +641,10 @@ public class PowerArmorEntity extends LivingEntity {
                 true
             );
         }
+        startTransition(PowerArmorTransition.ENTERING);
         playSound(ADSounds.POWER_ARMOR_OPENING_HISS.get(), 1F, 1F);
-        playSound(ADSounds.POWER_ARMOR_ENTER.get(), 1F, 1F);
-        transitionTicks = ENTER_TICKS;
-        entering = true;
         noCoreCooldown = 0;
         lowCoreTicks = 0;
-        PowerArmorAnimations.enter(this);
         return true;
     }
 
@@ -525,9 +653,12 @@ public class PowerArmorEntity extends LivingEntity {
     }
 
     public void playExitEffects() {
+        if (level().isClientSide() || transitionTicks > 0) {
+            return;
+        }
+        startTransition(PowerArmorTransition.EXITING);
+        playSound(ADSounds.POWER_ARMOR_OPENING_HISS.get(), 1F, 1F);
         playSound(ADSounds.POWER_ARMOR_EXIT.get(), 1F, 1F);
-        transitionTicks = ENTER_TICKS;
-        PowerArmorAnimations.exit(this);
     }
 
     @Override
@@ -576,18 +707,9 @@ public class PowerArmorEntity extends LivingEntity {
         if (landingTicks > 0) {
             landingTicks--;
         }
-        if (transitionTicks > 0) {
-            transitionTicks--;
-        }
+        tickTransition();
         if (noCoreCooldown > 0) {
             noCoreCooldown--;
-        }
-        if (entering && transitionTicks <= 0) {
-            entering = false;
-            if (getControllingPassenger() != null) {
-                playSound(ADSounds.POWER_ARMOR_STEP_IN.get(), 1F, 1F);
-                noCoreCooldown = NO_CORE_STEP_IN_DELAY;
-            }
         }
         if (isDocked()) {
             setDeltaMovement(Vec3.ZERO);
@@ -609,7 +731,7 @@ public class PowerArmorEntity extends LivingEntity {
             }
         }
         if (rider instanceof ServerPlayer player) {
-            var hide = hasAllPieces() || player.hasEffect(MobEffects.INVISIBILITY);
+            var hide = (hasAllPieces() && transitionTicks <= 0) || player.hasEffect(MobEffects.INVISIBILITY);
             if (player.isInvisible() != hide) {
                 player.setInvisible(hide);
             }
@@ -690,16 +812,69 @@ public class PowerArmorEntity extends LivingEntity {
         var dx = getX() - xo;
         var dz = getZ() - zo;
         riderWalk.update((float) Math.min(1.0, Math.sqrt(dx * dx + dz * dz) * 4.0), 0.4F, 1F);
-        var state = getPassengers().isEmpty() ? 0 : dx * dx + dz * dz > 0.0004 ? 2 : 1;
+        var transition = transition();
+        if (transition.ordinal() != seenTransition) {
+            seenTransition = transition.ordinal();
+            transitionStartTick = tickCount;
+            animationState = -1;
+            PowerArmorAnimations.play(this, transition);
+        }
+        var occupied = !getPassengers().isEmpty();
+        airTicks = onGround() || isFlying() || !occupied ? 0 : airTicks + 1;
+        if (transition != PowerArmorTransition.NONE) {
+            softLandTicks = 0;
+            return;
+        }
+        if (softLandTicks > 0) {
+            softLandTicks--;
+            if (softLandTicks == 0) {
+                animationState = -1;
+            } else if (airTicks == 0) {
+                return;
+            }
+        }
+        var rising = getY() - yo > JUMP_RISE;
+        var grounded = animationState == STATE_IDLE || animationState == STATE_WALK;
+        var airborne = animationState == STATE_AIR
+            || (rising && grounded)
+            || (airTicks >= AIR_DELAY && farFromGround());
+        int state;
+        if (!occupied) {
+            state = STATE_EMPTY;
+        } else if (airTicks > 0 && airborne) {
+            state = STATE_AIR;
+        } else {
+            state = dx * dx + dz * dz > 0.0004 ? STATE_WALK : STATE_IDLE;
+        }
         if (state == animationState) {
             return;
         }
+        var previous = animationState;
         animationState = state;
         switch (state) {
-            case 0 -> PowerArmorAnimations.empty(this);
-            case 2 -> PowerArmorAnimations.walk(this);
-            default -> PowerArmorAnimations.idle(this);
+            case STATE_EMPTY -> PowerArmorAnimations.empty(this);
+            case STATE_AIR -> {
+                if (rising && (previous == STATE_IDLE || previous == STATE_WALK)) {
+                    PowerArmorAnimations.jump(this);
+                } else {
+                    PowerArmorAnimations.fall(this);
+                }
+            }
+            default -> {
+                if (previous == STATE_AIR) {
+                    PowerArmorAnimations.landSoft(this);
+                    softLandTicks = SOFT_LAND_TICKS;
+                } else if (state == STATE_WALK) {
+                    PowerArmorAnimations.walk(this);
+                } else {
+                    PowerArmorAnimations.idle(this);
+                }
+            }
         }
+    }
+
+    private boolean farFromGround() {
+        return level().noCollision(this, getBoundingBox().move(0, -STEP_DOWN_PROBE, 0));
     }
 
     public void drain(float amount) {
@@ -874,7 +1049,9 @@ public class PowerArmorEntity extends LivingEntity {
                 0.25
             );
         }
-        PowerArmorAnimations.landing(this);
+        if (transitionTicks <= 0) {
+            startTransition(PowerArmorTransition.LANDING);
+        }
         if (getControllingPassenger() instanceof ServerPlayer player) {
             ADNetwork.sendTo(player, new PowerArmorLandingPayload(intensity, landingTicks));
         }
@@ -928,6 +1105,7 @@ public class PowerArmorEntity extends LivingEntity {
         ADSerialization.store(output, "PowerArmorItems", ItemStack.OPTIONAL_CODEC.listOf(), items);
         output.putBoolean("Docked", isDocked());
         output.putFloat("DockYaw", entityData.get(DOCK_YAW));
+        output.putInt("FramePaint", framePaint());
         if (stationPos != null) {
             ADSerialization.store(output, "Station", BlockPos.CODEC, stationPos);
         }
@@ -943,6 +1121,7 @@ public class PowerArmorEntity extends LivingEntity {
         });
         entityData.set(DOCKED, ADSerialization.getBoolean(input, "Docked", false));
         entityData.set(DOCK_YAW, ADSerialization.getFloat(input, "DockYaw", getYRot()));
+        setFramePaint(ADSerialization.getInt(input, "FramePaint", PowerArmorPaint.NONE));
         stationPos = ADSerialization.read(input, "Station", BlockPos.CODEC).orElse(null);
     }
 

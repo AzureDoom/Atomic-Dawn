@@ -2,7 +2,8 @@
   "slot": "helmet",
   "group": "lamp",
   "sets": [
-    "t45"
+    "t45",
+    "excavator"
   ],
   "cost": [
     {

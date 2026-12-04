@@ -110,6 +110,12 @@ public final class AtomicDawnClient {
         );
         event.enqueueWork(
             () -> AzItemRendererRegistry.register(
+                ADItems.POWER_ARMOR_CHASSIS.get(),
+                PowerArmorItemRenderers.Armor::new
+            )
+        );
+        event.enqueueWork(
+            () -> AzItemRendererRegistry.register(
                 ADItems.AMMO_10MM.get(),
                 () -> new AmmoRenderer(AtomicDawn.id("ammo_10mm"))
             )

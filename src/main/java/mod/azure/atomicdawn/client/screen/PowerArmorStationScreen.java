@@ -25,6 +25,7 @@ import mod.azure.atomicdawn.client.pipboy.PipBoyTheme;
 import mod.azure.atomicdawn.crafting.WorkbenchService;
 import mod.azure.atomicdawn.network.PowerArmorActionPayload;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
+import mod.azure.atomicdawn.powerarmor.PowerArmorPaint;
 import mod.azure.atomicdawn.powerarmor.PowerArmorPieceItem;
 import mod.azure.atomicdawn.powerarmor.PowerArmorRecipe;
 import mod.azure.atomicdawn.powerarmor.PowerArmorService;
@@ -109,6 +110,8 @@ public class PowerArmorStationScreen extends ADContainerScreen<PowerArmorStation
     private static Identifier selectedLegendary;
 
     private final List<ItemStack> lastItems = new ArrayList<>();
+
+    private int lastFramePaint = PowerArmorPaint.NONE;
 
     public PowerArmorStationScreen(PowerArmorStationMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, PowerArmorStationMenu.WIDTH, PowerArmorStationMenu.HEIGHT);
@@ -300,25 +303,61 @@ public class PowerArmorStationScreen extends ADContainerScreen<PowerArmorStation
         }
     }
 
+    private static final int PAINT_ROWS = PowerArmorSlot.COUNT + 1;
+
+    private static final int PAINT_LABEL_W = 48;
+
+    private static final int PAINT_PLATE_SWATCH = 50;
+
+    private static final int PAINT_PLATE_BUTTON = 62;
+
+    private static final int PAINT_TRIM_SWATCH = 100;
+
+    private static final int PAINT_TRIM_BUTTON = 112;
+
+    private static final int PAINT_CLEAR_BUTTON = 144;
+
     private void initPaint(PowerArmorEntity armor) {
         var hasDye = !menu.dyeStack().isEmpty();
+        var clearTooltip = Tooltip.create(Component.translatable("power_armor.atomicdawn.station.clear_tooltip"));
         for (var slot : PowerArmorSlot.all()) {
             var piece = armor.getPiece(slot);
-            var index = slot.ordinal();
-            var y = topPos + CONTENT_Y + index * ROW_H;
-            var paint = Button.builder(
-                Component.translatable("power_armor.atomicdawn.station.paint_button"),
-                ignored -> send(PowerArmorActionPayload.Action.PAINT, index)
-            ).pos(leftPos + PANEL_X + PANEL_W - 86, y).size(42, 14).build();
-            paint.active = !piece.isEmpty() && hasDye;
-            addRenderableWidget(paint);
-            var clear = Button.builder(
-                Component.translatable("power_armor.atomicdawn.station.clear_button"),
-                ignored -> send(PowerArmorActionPayload.Action.CLEAR_PAINT, index)
-            ).pos(leftPos + PANEL_X + PANEL_W - 42, y).size(42, 14).build();
-            clear.active = !piece.isEmpty() && PowerArmorPieceItem.paint(piece) != PowerArmorPieceItem.NO_PAINT;
+            var y = topPos + CONTENT_Y + slot.ordinal() * ROW_H;
+            var plateZone = PowerArmorPaint.zone(slot, PowerArmorPaint.Layer.PLATE);
+            var trimZone = PowerArmorPaint.zone(slot, PowerArmorPaint.Layer.TRIM);
+            var plate = Button.builder(
+                Component.translatable("power_armor.atomicdawn.station.paint_plate"),
+                ignored -> send(PowerArmorActionPayload.Action.PAINT, plateZone)
+            ).pos(leftPos + PANEL_X + PAINT_PLATE_BUTTON, y).size(36, 14).build();
+            plate.active = !piece.isEmpty() && hasDye;
+            addRenderableWidget(plate);
+            var trim = Button.builder(
+                Component.translatable("power_armor.atomicdawn.station.paint_trim"),
+                ignored -> send(PowerArmorActionPayload.Action.PAINT, trimZone)
+            ).pos(leftPos + PANEL_X + PAINT_TRIM_BUTTON, y).size(30, 14).build();
+            trim.active = !piece.isEmpty() && hasDye;
+            addRenderableWidget(trim);
+            var clear = Button.builder(Component.literal("✕"), ignored -> {
+                send(PowerArmorActionPayload.Action.CLEAR_PAINT, plateZone);
+                send(PowerArmorActionPayload.Action.CLEAR_PAINT, trimZone);
+            }).pos(leftPos + PANEL_X + PAINT_CLEAR_BUTTON, y).size(14, 14).tooltip(clearTooltip).build();
+            clear.active = PowerArmorPaint.has(piece, PowerArmorPaint.Layer.PLATE)
+                || PowerArmorPaint.has(piece, PowerArmorPaint.Layer.TRIM);
             addRenderableWidget(clear);
         }
+        var frameY = topPos + CONTENT_Y + PowerArmorSlot.COUNT * ROW_H;
+        var frame = Button.builder(
+            Component.translatable("power_armor.atomicdawn.station.paint_button"),
+            ignored -> send(PowerArmorActionPayload.Action.PAINT, PowerArmorPaint.FRAME_ZONE)
+        ).pos(leftPos + PANEL_X + PAINT_PLATE_BUTTON, frameY).size(36, 14).build();
+        frame.active = hasDye;
+        addRenderableWidget(frame);
+        var clearFrame = Button.builder(
+            Component.literal("✕"),
+            ignored -> send(PowerArmorActionPayload.Action.CLEAR_PAINT, PowerArmorPaint.FRAME_ZONE)
+        ).pos(leftPos + PANEL_X + PAINT_CLEAR_BUTTON, frameY).size(14, 14).tooltip(clearTooltip).build();
+        clearFrame.active = armor.framePaint() != PowerArmorPaint.NONE;
+        addRenderableWidget(clearFrame);
     }
 
     private void initScrap(PowerArmorEntity armor) {
@@ -642,7 +681,9 @@ public class PowerArmorStationScreen extends ADContainerScreen<PowerArmorStation
                 current.add(armor.getSlotItem(i));
             }
         }
-        var changed = current.size() != lastItems.size();
+        var framePaint = armor == null ? PowerArmorPaint.NONE : armor.framePaint();
+        var changed = current.size() != lastItems.size() || framePaint != lastFramePaint;
+        lastFramePaint = framePaint;
         for (var i = 0; !changed && i < current.size(); i++) {
             changed = !ItemStack.matches(current.get(i), lastItems.get(i));
         }
@@ -884,29 +925,34 @@ public class PowerArmorStationScreen extends ADContainerScreen<PowerArmorStation
         for (var slot : PowerArmorSlot.all()) {
             var rowY = topPos + CONTENT_Y + slot.ordinal() * ROW_H;
             var piece = armor.getPiece(slot);
-            graphics.text(
-                font,
-                Component.translatable(slot.translationKey()),
-                x,
-                rowY + 3,
-                piece.isEmpty() ? PipBoyTheme.faint() : PipBoyTheme.text(),
-                false
-            );
+            paintLabel(graphics, Component.translatable(slot.translationKey()), x, rowY, !piece.isEmpty());
             if (piece.isEmpty()) {
                 continue;
             }
-            var paint = PowerArmorPieceItem.paint(piece);
-            var swatchX = x + 56;
-            graphics.fill(swatchX, rowY + 2, swatchX + 12, rowY + 12, PipBoyTheme.faint());
-            if (paint != PowerArmorPieceItem.NO_PAINT) {
-                graphics.fill(swatchX + 1, rowY + 3, swatchX + 11, rowY + 11, 0xFF000000 | paint);
-            }
+            swatch(graphics, x + PAINT_PLATE_SWATCH, rowY, PowerArmorPaint.color(piece, PowerArmorPaint.Layer.PLATE));
+            swatch(graphics, x + PAINT_TRIM_SWATCH, rowY, PowerArmorPaint.color(piece, PowerArmorPaint.Layer.TRIM));
         }
+        var frameY = topPos + CONTENT_Y + PowerArmorSlot.COUNT * ROW_H;
+        paintLabel(graphics, Component.translatable("power_armor.atomicdawn.paint.frame"), x, frameY, true);
+        swatch(graphics, x + PAINT_PLATE_SWATCH, frameY, armor.framePaint());
         var dye = menu.dyeStack();
         var info = dye.isEmpty()
             ? Component.translatable("power_armor.atomicdawn.station.paint_hint")
             : Component.translatable("power_armor.atomicdawn.station.paint_using", dye.getHoverName());
-        wrapped(graphics, info, x, topPos + CONTENT_Y + LIST_ROWS * ROW_H + 2, 2);
+        wrapped(graphics, info, x, topPos + CONTENT_Y + PAINT_ROWS * ROW_H + 2, 1);
+    }
+
+    private void paintLabel(ADGuiGraphics graphics, Component label, int x, int rowY, boolean present) {
+        var text = font.plainSubstrByWidth(label.getString(), PAINT_LABEL_W);
+        var color = present ? PipBoyTheme.text() : PipBoyTheme.faint();
+        graphics.text(font, Component.literal(text), x, rowY + 3, color, false);
+    }
+
+    private void swatch(ADGuiGraphics graphics, int x, int rowY, int color) {
+        graphics.fill(x, rowY + 2, x + 10, rowY + 12, PipBoyTheme.faint());
+        if (color != PowerArmorPaint.NONE) {
+            graphics.fill(x + 1, rowY + 3, x + 9, rowY + 11, 0xFF000000 | color);
+        }
     }
 
     private void renderScrap(ADGuiGraphics graphics) {

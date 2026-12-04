@@ -2,7 +2,8 @@
   "slot": "leg",
   "group": "servos",
   "sets": [
-    "t45"
+    "t45",
+    "excavator"
   ],
   "cost": [
     {

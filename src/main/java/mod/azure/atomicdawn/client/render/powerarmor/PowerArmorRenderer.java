@@ -9,8 +9,15 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.UUID;
+
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
+import mod.azure.atomicdawn.powerarmor.PowerArmorPaint;
+import mod.azure.atomicdawn.powerarmor.PowerArmorPieceItem;
+import mod.azure.atomicdawn.powerarmor.PowerArmorSlot;
 
 public class PowerArmorRenderer extends AzEntityRenderer<PowerArmorEntity> {
 
@@ -18,21 +25,39 @@ public class PowerArmorRenderer extends AzEntityRenderer<PowerArmorEntity> {
 
     public PowerArmorRenderer(EntityRendererProvider.Context context) {
         super(
-            AzEntityRendererConfig.builder(ignored -> MODEL, PowerArmorTextures::texture)
+            AzEntityRendererConfig.<PowerArmorEntity>builder(
+                ignored -> MODEL,
+                PowerArmorTextures::texture
+            )
                 .setAnimatorProvider(PowerArmorAnimator::new)
                 .setPrerenderEntry(render -> {
-                    PowerArmorModelParts.apply(render.animatable(), render.bakedModel());
+                    PowerArmorModelParts.apply(
+                        render.animatable(),
+                        render.bakedModel()
+                    );
                     return render;
                 })
+                .addRenderLayer(
+                    new PowerArmorSetLayer<UUID, PowerArmorEntity>(
+                        PowerArmorRenderer::sets,
+                        PowerArmorPaint::colors
+                    )
+                )
+                .addRenderLayer(new PowerArmorRiderLayer())
+                .addRenderLayer(new PowerArmorRiderItemLayer())
                 .build(),
             context
         );
     }
 
-    public PowerArmorRiderPose sampleRiderPose(PowerArmorEntity armor, float partialTick) {
-        poseOffscreen(armor, partialTick);
-        var model = provider.provideBakedModel(armor, armor);
-        return model == null ? null : PowerArmorRiderPose.capture(model);
+    private static Collection<String> sets(PowerArmorEntity armor) {
+        var sets = new LinkedHashSet<String>();
+        for (var slot : PowerArmorSlot.all()) {
+            if (armor.getPiece(slot).getItem() instanceof PowerArmorPieceItem piece) {
+                sets.add(piece.set());
+            }
+        }
+        return sets;
     }
 
     @Override

@@ -1,0 +1,27 @@
+{
+  "result": "atomicdawn:excavator_torso",
+  "count": 1,
+  "cost": [
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 14
+    },
+    {
+      "ingredient": "minecraft:leather",
+      "count": 4
+    },
+    {
+      "ingredient": "minecraft:redstone",
+      "count": 6
+    },
+    {
+      "ingredient": "minecraft:copper_ingot",
+      "count": 10
+    },
+    {
+      "ingredient": "minecraft:gold_ingot",
+      "count": 4
+    }
+  ],
+  "order": 7
+}

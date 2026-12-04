@@ -46,6 +46,7 @@ import mod.azure.atomicdawn.mutation.Mutation;
 import mod.azure.atomicdawn.npc.NpcWandItem;
 import mod.azure.atomicdawn.powerarmor.PowerArmorChassisItem;
 import mod.azure.atomicdawn.powerarmor.PowerArmorPieceItem;
+import mod.azure.atomicdawn.powerarmor.PowerArmorSets;
 import mod.azure.atomicdawn.powerarmor.PowerArmorSlot;
 import mod.azure.atomicdawn.powerarmor.PowerCoreItem;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
@@ -361,32 +362,88 @@ public final class ADItems {
         properties -> properties.stacksTo(1)
     );
 
-    public static final DeferredItem<PowerArmorPieceItem> T45_HELMET = piece("t45_helmet", PowerArmorSlot.HELMET, 400);
+    public static final DeferredItem<PowerArmorPieceItem> T45_HELMET = piece(
+        "t45_helmet",
+        PowerArmorSlot.HELMET,
+        PowerArmorSets.T45,
+        400
+    );
 
-    public static final DeferredItem<PowerArmorPieceItem> T45_TORSO = piece("t45_torso", PowerArmorSlot.TORSO, 600);
+    public static final DeferredItem<PowerArmorPieceItem> T45_TORSO = piece(
+        "t45_torso",
+        PowerArmorSlot.TORSO,
+        PowerArmorSets.T45,
+        600
+    );
 
     public static final DeferredItem<PowerArmorPieceItem> T45_LEFT_ARM = piece(
         "t45_left_arm",
         PowerArmorSlot.LEFT_ARM,
+        PowerArmorSets.T45,
         350
     );
 
     public static final DeferredItem<PowerArmorPieceItem> T45_RIGHT_ARM = piece(
         "t45_right_arm",
         PowerArmorSlot.RIGHT_ARM,
+        PowerArmorSets.T45,
         350
     );
 
     public static final DeferredItem<PowerArmorPieceItem> T45_LEFT_LEG = piece(
         "t45_left_leg",
         PowerArmorSlot.LEFT_LEG,
+        PowerArmorSets.T45,
         350
     );
 
     public static final DeferredItem<PowerArmorPieceItem> T45_RIGHT_LEG = piece(
         "t45_right_leg",
         PowerArmorSlot.RIGHT_LEG,
+        PowerArmorSets.T45,
         350
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> EXCAVATOR_HELMET = piece(
+        "excavator_helmet",
+        PowerArmorSlot.HELMET,
+        PowerArmorSets.EXCAVATOR,
+        320
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> EXCAVATOR_TORSO = piece(
+        "excavator_torso",
+        PowerArmorSlot.TORSO,
+        PowerArmorSets.EXCAVATOR,
+        480
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> EXCAVATOR_LEFT_ARM = piece(
+        "excavator_left_arm",
+        PowerArmorSlot.LEFT_ARM,
+        PowerArmorSets.EXCAVATOR,
+        280
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> EXCAVATOR_RIGHT_ARM = piece(
+        "excavator_right_arm",
+        PowerArmorSlot.RIGHT_ARM,
+        PowerArmorSets.EXCAVATOR,
+        280
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> EXCAVATOR_LEFT_LEG = piece(
+        "excavator_left_leg",
+        PowerArmorSlot.LEFT_LEG,
+        PowerArmorSets.EXCAVATOR,
+        280
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> EXCAVATOR_RIGHT_LEG = piece(
+        "excavator_right_leg",
+        PowerArmorSlot.RIGHT_LEG,
+        PowerArmorSets.EXCAVATOR,
+        280
     );
 
     private ADItems() {}
@@ -483,16 +540,34 @@ public final class ADItems {
         return Stream.concat(AMMO.stream().map(DeferredHolder::get), Stream.of(MINI_NUKE.get()));
     }
 
-    private static DeferredItem<PowerArmorPieceItem> piece(String name, PowerArmorSlot slot, int durability) {
+    private static DeferredItem<PowerArmorPieceItem> piece(
+        String name,
+        PowerArmorSlot slot,
+        String set,
+        int durability
+    ) {
         return REGISTER.registerItem(
             name,
-            properties -> new PowerArmorPieceItem(properties, slot, "t45"),
+            properties -> new PowerArmorPieceItem(properties, slot, set),
             properties -> properties.durability(durability).rarity(Rarity.UNCOMMON)
         );
     }
 
     public static Stream<DeferredItem<PowerArmorPieceItem>> powerArmorPieces() {
-        return Stream.of(T45_HELMET, T45_TORSO, T45_LEFT_ARM, T45_RIGHT_ARM, T45_LEFT_LEG, T45_RIGHT_LEG);
+        return Stream.of(
+            T45_HELMET,
+            T45_TORSO,
+            T45_LEFT_ARM,
+            T45_RIGHT_ARM,
+            T45_LEFT_LEG,
+            T45_RIGHT_LEG,
+            EXCAVATOR_HELMET,
+            EXCAVATOR_TORSO,
+            EXCAVATOR_LEFT_ARM,
+            EXCAVATOR_RIGHT_ARM,
+            EXCAVATOR_LEFT_LEG,
+            EXCAVATOR_RIGHT_LEG
+        );
     }
 
     private static DeferredItem<WeaponItem> weapon(String name, ResourceKey<WeaponDefinition> definition) {

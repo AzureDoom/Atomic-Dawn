@@ -94,6 +94,12 @@ public final class ADDataComponents {
             builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT)
         );
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> POWER_ARMOR_TRIM_PAINT =
+        REGISTER.registerComponentType(
+            "power_armor_trim_paint",
+            builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT)
+        );
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PowerArmorUpgrades>> POWER_ARMOR_UPGRADES =
         REGISTER.registerComponentType(
             "power_armor_upgrades",

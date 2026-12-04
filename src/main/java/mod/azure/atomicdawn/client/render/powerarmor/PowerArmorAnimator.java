@@ -22,7 +22,6 @@ public class PowerArmorAnimator extends AzEntityAnimator<PowerArmorEntity> {
     @Override
     public void registerControllers(AzAnimationControllerContainer<PowerArmorEntity> container) {
         container.add(AzAnimationController.builder(this, PowerArmorAnimations.BASE).setTransitionLength(4).build());
-        container.add(AzAnimationController.builder(this, PowerArmorAnimations.ACTION).setTransitionLength(2).build());
     }
 
     @Override

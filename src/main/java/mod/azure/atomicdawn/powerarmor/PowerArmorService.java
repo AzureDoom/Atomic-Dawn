@@ -172,55 +172,52 @@ public final class PowerArmorService {
         return false;
     }
 
-    private static void paint(ServerPlayer player, PowerArmorEntity armor, PowerArmorStationMenu menu, int slot) {
-        if (!validSlot(slot)) {
+    private static void paint(ServerPlayer player, PowerArmorEntity armor, PowerArmorStationMenu menu, int zone) {
+        if (!PowerArmorPaint.isValidZone(zone)) {
             return;
         }
-
-        var piece = armor.getSlotItem(slot);
         var dye = menu.dyeStack();
-
-        if (piece.isEmpty() || !(dye.getItem() instanceof DyeItem)) {
+        if (!(dye.getItem() instanceof DyeItem)) {
             return;
         }
-
         DyeColor color = DyeColor.getColor(dye);
         if (color == null) {
             return;
         }
-
-        var copy = piece.copy();
-        copy.set(
-            ADDataComponents.POWER_ARMOR_PAINT.get(),
-            color.getTextureDiffuseColor() & 0xFFFFFF
-        );
-
-        armor.setSlotItem(slot, copy);
+        var rgb = color.getTextureDiffuseColor() & 0xFFFFFF;
+        if (PowerArmorPaint.color(armor, zone) == rgb) {
+            return;
+        }
+        if (zone == PowerArmorPaint.FRAME_ZONE) {
+            armor.setFramePaint(rgb);
+        } else {
+            var slot = PowerArmorPaint.slot(zone);
+            var piece = armor.getPiece(slot);
+            if (piece.isEmpty()) {
+                return;
+            }
+            armor.setSlotItem(slot.ordinal(), PowerArmorPaint.with(piece, PowerArmorPaint.layer(zone), rgb));
+        }
         menu.consumeDye(player);
         menu.broadcastChanges();
-
-        player.level()
-            .playSound(
-                null,
-                armor.blockPosition(),
-                SoundEvents.DYE_USE,
-                SoundSource.BLOCKS,
-                1F,
-                1F
-            );
+        player.level().playSound(null, armor.blockPosition(), SoundEvents.DYE_USE, SoundSource.BLOCKS, 1F, 1F);
     }
 
-    private static void clearPaint(PowerArmorEntity armor, int slot) {
-        if (!validSlot(slot)) {
+    private static void clearPaint(PowerArmorEntity armor, int zone) {
+        if (!PowerArmorPaint.isValidZone(zone)) {
             return;
         }
-        var piece = armor.getSlotItem(slot);
-        if (piece.isEmpty() || !piece.has(ADDataComponents.POWER_ARMOR_PAINT.get())) {
+        if (zone == PowerArmorPaint.FRAME_ZONE) {
+            armor.setFramePaint(PowerArmorPaint.NONE);
             return;
         }
-        var copy = piece.copy();
-        copy.remove(ADDataComponents.POWER_ARMOR_PAINT.get());
-        armor.setSlotItem(slot, copy);
+        var slot = PowerArmorPaint.slot(zone);
+        var layer = PowerArmorPaint.layer(zone);
+        var piece = armor.getPiece(slot);
+        if (!PowerArmorPaint.has(piece, layer)) {
+            return;
+        }
+        armor.setSlotItem(slot.ordinal(), PowerArmorPaint.with(piece, layer, PowerArmorPaint.NONE));
     }
 
     private static void installMod(ServerPlayer player, PowerArmorEntity armor, int slot, Identifier id) {

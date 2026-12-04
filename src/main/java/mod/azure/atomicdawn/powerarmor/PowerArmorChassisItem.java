@@ -14,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 
 import mod.azure.atomicdawn.helper.ADEntityUtil;
+import mod.azure.atomicdawn.registry.ADDataComponents;
 import mod.azure.atomicdawn.registry.ADEntities;
 import mod.azure.atomicdawn.registry.ADItems;
 
@@ -37,6 +38,9 @@ public class PowerArmorChassisItem extends Item {
         if (entity.hasCustomName()) {
             stack.set(DataComponents.CUSTOM_NAME, entity.getCustomName());
         }
+        if (entity.framePaint() != PowerArmorPaint.NONE) {
+            stack.set(ADDataComponents.POWER_ARMOR_PAINT.get(), entity.framePaint());
+        }
         return stack;
     }
 
@@ -54,6 +58,8 @@ public class PowerArmorChassisItem extends Item {
         if (stack.has(DataComponents.CUSTOM_NAME)) {
             entity.setCustomName(stack.get(DataComponents.CUSTOM_NAME));
         }
+        var framePaint = stack.get(ADDataComponents.POWER_ARMOR_PAINT.get());
+        entity.setFramePaint(framePaint == null ? PowerArmorPaint.NONE : framePaint);
     }
 
     public static PowerArmorEntity create(ServerLevel level, ItemStack stack) {

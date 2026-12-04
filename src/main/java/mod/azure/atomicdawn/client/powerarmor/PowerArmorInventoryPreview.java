@@ -29,28 +29,21 @@ public final class PowerArmorInventoryPreview {
             return false;
         }
         rendering = true;
+        var bodyRot = armor.yBodyRot;
+        var bodyRotO = armor.yBodyRotO;
+        var yRot = armor.getYRot();
+        var yRotO = armor.yRotO;
         try {
             var pilotHeight = pilot.getBbHeight();
             var armorHeight = Math.max(pilotHeight, armor.getBbHeight());
-            var lift = (float) (pilot.getY() - armor.getY());
             var fitted = Math.max(1, Math.round(scale * pilotHeight / armorHeight));
             var angleX = (float) Math.atan(((x0 + x1) / 2F - mouseX) / 40F);
             var angleY = (float) Math.atan(((y0 + y1) / 2F - mouseY) / 40F);
-            var pilotOffset = (armor.getBbHeight() / 2F - lift - pilotHeight / 2F) / pilot.getScale() + yOffset;
-            if (!pilot.isInvisible()) {
-                InventoryScreen.renderEntityInInventoryFollowsAngle(
-                    graphics,
-                    x0,
-                    y0,
-                    x1,
-                    y1,
-                    fitted,
-                    pilotOffset,
-                    angleX,
-                    angleY,
-                    pilot
-                );
-            }
+            var previewYaw = 180F + angleX * 20F;
+            armor.yBodyRot = previewYaw;
+            armor.yBodyRotO = previewYaw;
+            armor.setYRot(previewYaw);
+            armor.yRotO = previewYaw;
             InventoryScreen.renderEntityInInventoryFollowsAngle(
                 graphics,
                 x0,
@@ -65,6 +58,10 @@ public final class PowerArmorInventoryPreview {
             );
             return true;
         } finally {
+            armor.yBodyRot = bodyRot;
+            armor.yBodyRotO = bodyRotO;
+            armor.setYRot(yRot);
+            armor.yRotO = yRotO;
             rendering = false;
         }
     }

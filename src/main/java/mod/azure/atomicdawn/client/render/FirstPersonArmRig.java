@@ -291,7 +291,7 @@ public final class FirstPersonArmRig {
 
             pose.rotate(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), direction.normalize()));
             pose.rotate(Axis.YP.rotationDegrees(roll));
-            pose.scale(width, length / (armor ? 13F : 10F), width);
+            pose.scale(width, length / (armor ? 9.35F : 10F), width);
             return true;
         }
 
