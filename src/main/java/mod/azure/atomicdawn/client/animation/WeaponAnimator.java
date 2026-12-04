@@ -23,7 +23,7 @@ public class WeaponAnimator extends AzItemAnimator {
     public void registerControllers(AzAnimationControllerContainer<ItemStack> container) {
         container.add(
             AzAnimationController.builder(this, WeaponAnimations.CONTROLLER)
-                .setTransitionLength(2)
+                .setTransitionLength(animationLocation.getPath().endsWith("/fat_man.animation.json") ? 0 : 2)
                 .build()
         );
     }
