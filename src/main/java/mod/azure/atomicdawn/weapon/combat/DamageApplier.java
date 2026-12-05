@@ -51,6 +51,7 @@ public final class DamageApplier {
         var perkBonus = SpecialStatResolver.resolve(attacker).damageBonus(category, automatic, melee);
         var total = amount * (float) AtomicDawn.CONFIG.common.combat.weapons.DAMAGE_MULTIPLIER * (1F + perkBonus)
             * PerkCombat.outgoingMultiplier(attacker, target, category, automatic, vats);
+        total *= mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment.outgoing(attacker, melee);
         var penetration = PerkCombat.armorPenetration(attacker, category, automatic);
         for (var behavior : behaviors) {
             total *= behavior.damageMultiplier(context);
@@ -66,16 +67,22 @@ public final class DamageApplier {
         }
 
         var wasAlive = target instanceof LivingEntity living && living.isAlive();
+        var fractures = mod.azure.atomicdawn.weapon.legendary.FourthStarCombat.has(level, weapon, "fracturers");
+        var before = fractures ? mod.azure.atomicdawn.weapon.legendary.FourthStarCombat.crippleMask(target) : 0;
+        boolean accepted;
         resetInvulnerability(target);
         PerkCombat.beginWeaponHit();
         LimbHits.begin(target, vats ? shooter.vatsPart() : null, hitPosition);
         try {
-            hurt(level, attacker, definition, target, total, penetration);
+            accepted = hurt(level, attacker, definition, target, total, penetration);
         } finally {
             LimbHits.end();
             PerkCombat.endWeaponHit();
         }
 
+        if (!accepted) {
+            return 0F;
+        }
         for (var behavior : behaviors) {
             behavior.onHit(context, total);
         }
@@ -85,11 +92,14 @@ public final class DamageApplier {
                 behavior.onKill(context, total);
             }
         }
+        if (fractures) {
+            mod.azure.atomicdawn.weapon.legendary.FourthStarCombat.fracture(context, before);
+        }
         PerkCombat.onHit(level, attacker, target, category, automatic, vats, total, hitPosition);
         return total;
     }
 
-    private static void hurt(
+    private static boolean hurt(
         ServerLevel level,
         ServerPlayer attacker,
         WeaponDefinition definition,
@@ -100,21 +110,22 @@ public final class DamageApplier {
         var type = ADDamageTypes.forTarget(definition.damage().type(), target);
         if (penetration > 0F) {
             var piercing = total * penetration;
-            ADEntityUtil.hurt(
+            var normal = ADEntityUtil.hurt(
                 target,
                 level,
                 ADDamageTypes.source(level, type, attacker),
                 total - piercing
             );
             resetInvulnerability(target);
-            ADEntityUtil.hurt(
+            var pierced = ADEntityUtil.hurt(
                 target,
                 level,
                 ADDamageTypes.source(level, ADDamageTypes.ARMOR_PIERCING, attacker),
                 piercing
             );
+            return normal || pierced;
         } else {
-            ADEntityUtil.hurt(target, level, ADDamageTypes.source(level, type, attacker), total);
+            return ADEntityUtil.hurt(target, level, ADDamageTypes.source(level, type, attacker), total);
         }
     }
 

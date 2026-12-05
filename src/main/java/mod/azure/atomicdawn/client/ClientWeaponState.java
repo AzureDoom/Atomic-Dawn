@@ -87,7 +87,11 @@ public final class ClientWeaponState {
     }
 
     public static void onShotRequested(double now, WeaponDefinition definition, boolean predictedHit) {
-        nextShotTime = Math.max(nextShotTime, now) + definition.firing().intervalTicks();
+        var player = Minecraft.getInstance().player;
+        var bonus = player == null || !definition.isMelee()
+            ? 0F
+            : mod.azure.atomicdawn.weapon.legendary.FourthStarCombat.speed(player, player.getMainHandItem());
+        nextShotTime = Math.max(nextShotTime, now) + definition.firing().intervalTicks() / (1F + bonus);
         if (isReloading()) {
             onReloadStatus(0);
         }

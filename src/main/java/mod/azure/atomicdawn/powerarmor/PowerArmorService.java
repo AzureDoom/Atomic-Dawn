@@ -286,6 +286,12 @@ public final class PowerArmorService {
         }
         var upgrades = PowerArmorUpgrades.of(piece);
         var star = legendary.value().star();
+        if (
+            star == 4 && java.util.stream.IntStream.rangeClosed(1, 3)
+                .anyMatch(tier -> upgrades.legendary(access, tier) == null)
+        ) {
+            return;
+        }
         if (id.equals(upgrades.legendary(access, star))) {
             return;
         }

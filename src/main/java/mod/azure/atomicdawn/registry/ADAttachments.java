@@ -42,6 +42,14 @@ public final class ADAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ShooterState>> SHOOTER_STATE = REGISTER
         .register("shooter_state", () -> AttachmentType.builder(ShooterState::new).build());
 
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> FOURTH_STAR_SPEED = REGISTER
+        .register(
+            "fourth_star_speed",
+            () -> AttachmentType.builder(() -> 0F)
+                .sync((holder, to) -> holder == to, ByteBufCodecs.FLOAT)
+                .build()
+        );
+
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<KnownMods>> KNOWN_MODS = REGISTER.register(
         "known_mods",
         () -> AttachmentType.builder(() -> KnownMods.EMPTY)

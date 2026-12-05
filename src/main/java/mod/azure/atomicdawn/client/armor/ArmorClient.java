@@ -86,7 +86,7 @@ public final class ArmorClient {
             return;
         }
         var access = level.registryAccess();
-        for (var star = 1; star <= 3; star++) {
+        for (var star = 1; star <= 4; star++) {
             var id = upgrades.legendary(access, star);
             if (id != null) {
                 tooltip.add(

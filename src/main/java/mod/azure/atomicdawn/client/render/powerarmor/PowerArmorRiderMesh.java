@@ -152,9 +152,22 @@ public final class PowerArmorRiderMesh {
         int light,
         int overlayCoords
     ) {
+        emit(pose, consumer, segment, overlay, slim, light, overlayCoords, overlay ? segment.part().inflate : 0F, -1);
+    }
+
+    public static void emit(
+        PoseStack.Pose pose,
+        VertexConsumer consumer,
+        Segment segment,
+        boolean overlay,
+        boolean slim,
+        int light,
+        int overlayCoords,
+        float grow,
+        int color
+    ) {
         var part = segment.part();
         var width = part.arm && slim ? 3 : part.width;
-        var grow = overlay ? part.inflate : 0F;
         var minX = segment.minX();
         var maxX = segment.maxX();
         if (part.arm && slim) {
@@ -207,7 +220,7 @@ public final class PowerArmorRiderMesh {
             for (var i = 0; i < 4; i++) {
                 var c = corners[FACES[face][i]];
                 consumer.addVertex(pose, c[0], c[1], c[2])
-                    .setColor(255, 255, 255, 255)
+                    .setColor((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >>> 24) & 255)
                     .setUv(corner[i][0] / 64F, corner[i][1] / 64F)
                     .setOverlay(overlayCoords)
                     .setLight(light)

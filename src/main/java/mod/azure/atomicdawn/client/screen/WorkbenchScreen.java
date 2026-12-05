@@ -380,7 +380,7 @@ public class WorkbenchScreen extends ADContainerScreen<WorkbenchMenu> {
         if (weaponItem() == null) {
             return;
         }
-        for (var star = 1; star <= 3; star++) {
+        for (var star = 1; star <= 4; star++) {
             var s = star;
             var button = Button.builder(Component.literal("★".repeat(star)), ignored -> {
                 selectedStar = s;

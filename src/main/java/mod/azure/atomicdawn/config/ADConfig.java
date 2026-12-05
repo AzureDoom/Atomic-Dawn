@@ -2129,6 +2129,11 @@ public class ADConfig {
                 @Range(min = 0, max = 64)
                 public int LEGENDARY_MODULES_PER_STAR = 2;
 
+                @Configurable
+                @Configurable.Synchronized
+                @Range(min = 0, max = 4096)
+                public int FOURTH_STAR_MODULE_COST = 120;
+
                 @Comment("Chance a hostile mob killed by a player drops a legendary module.")
                 @Configurable
                 @Configurable.Synchronized

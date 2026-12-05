@@ -1,0 +1,9 @@
+{
+  "star": 4,
+  "effects": [
+    {
+      "type": "fourth_choo_choo",
+      "amount": 0.1
+    }
+  ]
+}

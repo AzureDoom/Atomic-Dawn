@@ -109,7 +109,25 @@ public enum PowerArmorEffectType implements StringRepresentable {
 
     ITEM_MAGNET,
 
-    HASTE;
+    HASTE,
+    FOURTH_MELEE_DAMAGE,
+    FOURTH_RANGED_DAMAGE,
+    SAWBONES,
+    FOURTH_CRITICAL_COST,
+    FOURTH_VATS_ACCURACY,
+    FOURTH_SPRINT_COST,
+    FOURTH_RAGING,
+    FOURTH_TANKYS,
+    FOURTH_BATTLE_LOADERS,
+    FOURTH_MIASMA,
+    FOURTH_VATS_COST,
+    FOURTH_SPEED,
+    FOURTH_DURABILITY,
+    FOURTH_REFLECTIVE,
+    FOURTH_RADIOACTIVE,
+    FOURTH_AEGIS,
+    FOURTH_REJUVENATOR,
+    FOURTH_CHOO_CHOO;
 
     public static final Codec<PowerArmorEffectType> CODEC = StringRepresentable.fromEnum(PowerArmorEffectType::values);
 

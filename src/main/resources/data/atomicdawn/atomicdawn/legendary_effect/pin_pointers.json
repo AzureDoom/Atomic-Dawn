@@ -1,0 +1,17 @@
+{
+  "star": 4,
+  "categories": [
+    "pistol",
+    "rifle",
+    "shotgun",
+    "heavy",
+    "energy",
+    "explosive",
+    "bow"
+  ],
+  "behavior": {
+    "type": "atomicdawn:conditional_bonus",
+    "condition": "weak_point",
+    "bonus": 0.2
+  }
+}

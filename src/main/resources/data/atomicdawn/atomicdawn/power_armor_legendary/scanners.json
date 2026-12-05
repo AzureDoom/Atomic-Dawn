@@ -1,0 +1,9 @@
+{
+  "star": 4,
+  "effects": [
+    {
+      "type": "fourth_vats_cost",
+      "amount": 0.05
+    }
+  ]
+}

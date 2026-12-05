@@ -162,7 +162,9 @@ public final class WorkbenchService {
     }
 
     public static int legendaryCost(int star) {
-        return star * AtomicDawn.CONFIG.common.equipment.workbenches.LEGENDARY_MODULES_PER_STAR;
+        return star == 4
+            ? AtomicDawn.CONFIG.common.equipment.workbenches.FOURTH_STAR_MODULE_COST
+            : star * AtomicDawn.CONFIG.common.equipment.workbenches.LEGENDARY_MODULES_PER_STAR;
     }
 
     public static Result applyLegendary(ServerPlayer player, ItemStack weapon, ResourceKey<LegendaryEffect> effectKey) {
@@ -175,6 +177,15 @@ public final class WorkbenchService {
         }
         var star = effect.get().value().star();
         var current = ModificationResolver.legendaryKeys(weapon);
+        if (
+            star == 4 && !ModificationResolver.legendary(level.registryAccess(), weapon)
+                .stream()
+                .map(holder -> holder.value().star())
+                .collect(java.util.stream.Collectors.toSet())
+                .containsAll(java.util.Set.of(1, 2, 3))
+        ) {
+            return Result.LEGENDARY_NOT_ALLOWED;
+        }
         if (current.effects().contains(effectKey)) {
             return Result.NO_CHANGE;
         }

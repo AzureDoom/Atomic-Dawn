@@ -1,0 +1,9 @@
+{
+  "star": 4,
+  "effects": [
+    {
+      "type": "fourth_aegis",
+      "amount": 0.05
+    }
+  ]
+}

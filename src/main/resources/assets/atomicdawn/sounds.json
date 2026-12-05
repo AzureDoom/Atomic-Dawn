@@ -393,6 +393,16 @@
       }
     ]
   },
+  "power_armor.jetpack": {
+    "subtitle": "subtitles.atomicdawn.power_armor.jetpack",
+    "sounds": [
+      {
+        "name": "atomicdawn:power_armor/jetpack",
+        "attenuation_distance": 32,
+        "stream": false
+      }
+    ]
+  },
   "holotape.start": {
     "subtitle": "subtitles.atomicdawn.holotape.start",
     "sounds": [

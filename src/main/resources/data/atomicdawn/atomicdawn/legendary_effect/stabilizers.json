@@ -1,0 +1,29 @@
+{
+  "star": 4,
+  "categories": [
+    "pistol",
+    "rifle",
+    "shotgun",
+    "heavy",
+    "energy",
+    "explosive",
+    "bow"
+  ],
+  "modifiers": [
+    {
+      "stat": "recoil_vertical",
+      "operation": "add_percent",
+      "amount": -0.35
+    },
+    {
+      "stat": "recoil_horizontal",
+      "operation": "add_percent",
+      "amount": -0.35
+    },
+    {
+      "stat": "base_spread",
+      "operation": "add_percent",
+      "amount": -0.2
+    }
+  ]
+}

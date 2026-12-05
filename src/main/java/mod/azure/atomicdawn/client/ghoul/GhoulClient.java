@@ -67,7 +67,10 @@ public final class GhoulClient {
         return appearance(player);
     }
 
-    private static @Nullable GhoulAppearance appearance(Player player) {
+    public static @Nullable GhoulAppearance appearance(Player player) {
+        if (!GhoulService.enabled() || !AtomicDawn.CONFIG.client.effects.ghoul.GHOUL_COSMETICS) {
+            return null;
+        }
         var appearance = player.getData(ADAttachments.GHOUL_APPEARANCE.get());
         if (player == Minecraft.getInstance().player) {
             var state = GhoulService.state(player);

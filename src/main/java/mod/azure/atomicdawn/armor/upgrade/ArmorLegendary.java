@@ -20,7 +20,7 @@ public record ArmorLegendary(
 
     public static final Codec<ArmorLegendary> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-            Codec.intRange(1, 3).fieldOf("star").forGetter(ArmorLegendary::star),
+            Codec.intRange(1, 4).fieldOf("star").forGetter(ArmorLegendary::star),
             ArmorEffect.CODEC.listOf().fieldOf("effects").forGetter(ArmorLegendary::effects)
         ).apply(instance, ArmorLegendary::new)
     );

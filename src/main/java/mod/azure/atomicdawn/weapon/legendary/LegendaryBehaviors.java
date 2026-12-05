@@ -93,6 +93,9 @@ public final class LegendaryBehaviors {
     public static final DeferredHolder<MapCodec<? extends LegendaryBehavior>, MapCodec<SimpleBehaviors.CriticalCharge>> CRITICAL_CHARGE =
         REGISTER.register("critical_charge", () -> SimpleBehaviors.CriticalCharge.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends LegendaryBehavior>, MapCodec<mod.azure.atomicdawn.weapon.legendary.behavior.FourthStarBehavior>> FOURTH_STAR =
+        REGISTER.register("fourth_star", () -> mod.azure.atomicdawn.weapon.legendary.behavior.FourthStarBehavior.CODEC);
+
     private LegendaryBehaviors() {}
 
     public static void registerRegistry(NewRegistryEvent event) {

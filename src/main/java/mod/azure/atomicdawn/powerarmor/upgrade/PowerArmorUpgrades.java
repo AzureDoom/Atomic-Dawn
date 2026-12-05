@@ -35,14 +35,14 @@ public record PowerArmorUpgrades(
     public static final StreamCodec<ByteBuf, PowerArmorUpgrades> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.map(LinkedHashMap::new, ByteBufCodecs.STRING_UTF8, Identifier.STREAM_CODEC, 16),
         PowerArmorUpgrades::mods,
-        Identifier.STREAM_CODEC.apply(ByteBufCodecs.list(3)),
+        Identifier.STREAM_CODEC.apply(ByteBufCodecs.list(4)),
         PowerArmorUpgrades::legendary,
         PowerArmorUpgrades::new
     );
 
     public PowerArmorUpgrades {
         mods = Map.copyOf(mods);
-        legendary = List.copyOf(legendary.size() > 3 ? legendary.subList(0, 3) : legendary);
+        legendary = List.copyOf(legendary.size() > 4 ? legendary.subList(0, 4) : legendary);
     }
 
     public static PowerArmorUpgrades of(ItemStack stack) {

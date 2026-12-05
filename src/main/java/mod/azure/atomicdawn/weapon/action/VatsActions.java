@@ -58,7 +58,11 @@ public final class VatsActions {
     public static float apCost(Player player, WeaponDefinition definition) {
         return definition.vats().apCost() * SpecialStatResolver.resolve(player).apCostMultiplier
             * PowerArmorUpgradeEvents.apCostMultiplier(player, definition.category())
-            * ArmorEvents.apCostMultiplier(player);
+            * ArmorEvents.apCostMultiplier(player)
+            * (1F - mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment.powered(
+                player,
+                PowerArmorEffectType.FOURTH_VATS_COST
+            ));
     }
 
     public static float apCharge(Player player, WeaponDefinition definition) {
@@ -97,9 +101,25 @@ public final class VatsActions {
         }
     }
 
+    public static float criticalCost(Player player) {
+        return ActionPoints.CRITICAL_FULL * (1F - Math.clamp(
+            mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment.shared(
+                player,
+                mod.azure.atomicdawn.armor.upgrade.ArmorEffectType.FOURTH_CRITICAL_COST,
+                PowerArmorEffectType.FOURTH_CRITICAL_COST
+            ),
+            0F,
+            0.5F
+        ));
+    }
+
+    public static boolean criticalReady(Player player, ActionPoints ap) {
+        return ap.critical() >= criticalCost(player);
+    }
+
     public static void armCritical(ServerPlayer player) {
         var shooter = WeaponActions.shooter(player);
-        if (actionPoints(player).criticalReady() || player.hasInfiniteMaterials()) {
+        if (criticalReady(player, actionPoints(player)) || player.hasInfiniteMaterials()) {
             shooter.criticalArmed = !shooter.criticalArmed;
         }
     }
@@ -196,12 +216,12 @@ public final class VatsActions {
         var part = shot.part();
         var chance = VatsTargeting.hitChance(player, target, definition, part);
         var stats = SpecialStatResolver.resolve(player);
-        var critical = shooter.criticalArmed && (ap.criticalReady() || player.hasInfiniteMaterials());
+        var critical = shooter.criticalArmed && (criticalReady(player, ap) || player.hasInfiniteMaterials());
         var hit = critical || player.getRandom().nextFloat() < chance;
 
         if (critical) {
             shooter.criticalArmed = false;
-            ap = ap.withCritical(0F);
+            ap = ap.withCritical(ap.critical() - criticalCost(player));
         }
 
         if (hit) {
@@ -215,7 +235,27 @@ public final class VatsActions {
                     ? definition.vats().critMultiplier() * (1F + stats.criticalDamageBonus
                         + MutationService.criticalDamageBonus(player) + ArmorEvents.criticalDamageBonus(player))
                     : 1F);
-            DamageApplier.apply(level, player, weapon, definition, shooter, target, part.position(), amount);
+            var dealt = DamageApplier.apply(
+                level,
+                player,
+                weapon,
+                definition,
+                shooter,
+                target,
+                part.position(),
+                amount
+            );
+            if (dealt > 0F) {
+                if (
+                    !player.hasInfiniteMaterials() && mod.azure.atomicdawn.weapon.legendary.FourthStarCombat
+                        .comboBreaker(player, weapon, definition)
+                ) {
+                    ap = ap.withPoints(ap.points() + apCharge(player, definition), maxActionPoints(player));
+                }
+                if (critical && mod.azure.atomicdawn.weapon.legendary.FourthStarCombat.conductor(player, weapon)) {
+                    ap = ap.withPoints(ap.points() + maxActionPoints(player) * 0.05F, maxActionPoints(player));
+                }
+            }
             if (!critical) {
                 var gain = (float) AtomicDawn.CONFIG.common.combat.vats.CRITICAL_GAIN_PER_HIT
                     * stats.criticalGainMultiplier

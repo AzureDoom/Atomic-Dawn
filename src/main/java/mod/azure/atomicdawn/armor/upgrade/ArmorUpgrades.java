@@ -37,13 +37,13 @@ public record ArmorUpgrades(
         ArmorUpgrades::material,
         ByteBufCodecs.optional(Identifier.STREAM_CODEC),
         ArmorUpgrades::misc,
-        Identifier.STREAM_CODEC.apply(ByteBufCodecs.list(3)),
+        Identifier.STREAM_CODEC.apply(ByteBufCodecs.list(4)),
         ArmorUpgrades::legendary,
         ArmorUpgrades::new
     );
 
     public ArmorUpgrades {
-        legendary = List.copyOf(legendary.size() > 3 ? legendary.subList(0, 3) : legendary);
+        legendary = List.copyOf(legendary.size() > 4 ? legendary.subList(0, 4) : legendary);
     }
 
     public static ArmorUpgrades of(ItemStack stack) {

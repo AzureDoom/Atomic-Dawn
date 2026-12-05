@@ -15,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
+import mod.azure.atomicdawn.client.ghoul.GhoulClient;
 import mod.azure.atomicdawn.client.helper.ADPlayerRenderUtil;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
 
@@ -57,7 +58,8 @@ public final class PowerArmorRiderLayer implements AzRenderLayer<UUID, PowerArmo
         var sealed = PowerArmorRiderParts.sealed(armor, partialTick);
         var skin = ADPlayerRenderUtil.skinTexture(pilot);
         var slim = ADPlayerRenderUtil.isSlim(pilot);
-        var buffer = context.multiBufferSource().getBuffer(RenderTypes.entityTranslucent(skin));
+        var appearance = GhoulClient.appearance(pilot);
+        var skinType = RenderTypes.entityTranslucent(skin);
         var light = context.packedLight();
         var pose = context.poseStack();
         pose.pushPose();
@@ -77,11 +79,51 @@ public final class PowerArmorRiderLayer implements AzRenderLayer<UUID, PowerArmo
                 if (sealed && !armor.getPiece(part.slot()).isEmpty()) {
                     continue;
                 }
+                var buffer = context.multiBufferSource().getBuffer(skinType);
                 PowerArmorRiderMesh.emit(pose.last(), buffer, segment, false, slim, light, OverlayTexture.NO_OVERLAY);
+                if (appearance != null) {
+                    var ghoulBuffer = context.multiBufferSource()
+                        .getBuffer(
+                            RenderTypes.entityTranslucent(GhoulClient.skin(appearance.variant()))
+                        );
+                    PowerArmorRiderMesh.emit(
+                        pose.last(),
+                        ghoulBuffer,
+                        segment,
+                        false,
+                        slim,
+                        light,
+                        OverlayTexture.NO_OVERLAY,
+                        0.02F,
+                        -1
+                    );
+                    if (appearance.fullGlow()) {
+                        var glowBuffer = context.multiBufferSource()
+                            .getBuffer(
+                                RenderTypes.entityTranslucent(GhoulClient.GLOW_TEXTURE)
+                            );
+                        var pulse = 0.75F + 0.25F * Mth.sin((pilot.tickCount + partialTick) * 0.15F);
+                        var green = Math.round(255 * pulse);
+                        var color = 0xFF000000 | (Math.round(green * 0.55F) << 16) | (green << 8) | Math.round(
+                            green * 0.35F
+                        );
+                        PowerArmorRiderMesh.emit(
+                            pose.last(),
+                            glowBuffer,
+                            segment,
+                            false,
+                            slim,
+                            0xF000F0,
+                            OverlayTexture.NO_OVERLAY,
+                            0.06F,
+                            color
+                        );
+                    }
+                }
                 if (pilot.isModelPartShown(part.overlay())) {
                     PowerArmorRiderMesh.emit(
                         pose.last(),
-                        buffer,
+                        context.multiBufferSource().getBuffer(skinType),
                         segment,
                         true,
                         slim,

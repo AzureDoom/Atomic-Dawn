@@ -1,0 +1,9 @@
+{
+  "star": 4,
+  "effects": [
+    {
+      "type": "fourth_critical_cost",
+      "amount": 0.1
+    }
+  ]
+}

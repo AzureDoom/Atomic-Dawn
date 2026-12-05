@@ -1,0 +1,9 @@
+{
+  "star": 4,
+  "effects": [
+    {
+      "type": "fourth_melee_damage",
+      "amount": 0.05
+    }
+  ]
+}

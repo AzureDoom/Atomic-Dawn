@@ -1,0 +1,8 @@
+{
+  "star": 4,
+  "categories": [],
+  "behavior": {
+    "type": "atomicdawn:fourth_star",
+    "effect": "satiated"
+  }
+}

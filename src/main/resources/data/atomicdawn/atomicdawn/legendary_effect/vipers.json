@@ -1,0 +1,9 @@
+{
+  "star": 4,
+  "categories": [],
+  "behavior": {
+    "type": "atomicdawn:conditional_bonus",
+    "condition": "poisoned",
+    "bonus": 0.5
+  }
+}

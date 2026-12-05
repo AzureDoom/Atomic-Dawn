@@ -1,0 +1,9 @@
+{
+  "star": 4,
+  "effects": [
+    {
+      "type": "fourth_battle_loaders",
+      "amount": 0.15
+    }
+  ]
+}

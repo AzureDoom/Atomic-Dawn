@@ -303,14 +303,14 @@ public class ArmorBenchScreen extends ADContainerScreen<ArmorBenchMenu> {
     }
 
     private void initLegendary() {
-        for (var star = 1; star <= 3; star++) {
+        for (var star = 1; star <= 4; star++) {
             var s = star;
             var button = Button.builder(Component.literal("★".repeat(star)), ignored -> {
                 legendaryStar = s;
                 selectedLegendary = null;
                 legendaryScroll = 0;
                 rebuildWidgets();
-            }).pos(leftPos + PANEL_X + (star - 1) * 32, topPos + CONTENT_Y).size(30, 12).build();
+            }).pos(leftPos + PANEL_X + (star - 1) * 36, topPos + CONTENT_Y).size(34, 12).build();
             button.active = star != legendaryStar;
             addRenderableWidget(PipBoyStyle.tab(button));
         }

@@ -136,7 +136,7 @@ public final class VatsHud implements ADHudLayer {
         }
 
         var critY = apY + font.lineHeight + 1;
-        var ready = ap.criticalReady();
+        var ready = mod.azure.atomicdawn.weapon.action.VatsActions.criticalReady(player, ap);
         var critColor = ready ? critical() : dim();
         graphics.text(font, Component.literal("CRIT"), x + 4, critY, critColor, true);
         var critFill = Math.round(48 * ap.critical() / ActionPoints.CRITICAL_FULL);
@@ -258,7 +258,9 @@ public final class VatsHud implements ADHudLayer {
         if (VatsClient.isCriticalArmed()) {
             critLine = Component.translatable("hud.atomicdawn.vats_critical_armed");
             critColor = critical();
-        } else if (ap.criticalReady() || player.hasInfiniteMaterials()) {
+        } else if (
+            mod.azure.atomicdawn.weapon.action.VatsActions.criticalReady(player, ap) || player.hasInfiniteMaterials()
+        ) {
             critLine = Component.translatable("hud.atomicdawn.vats_critical_ready");
             critColor = critical();
         } else {

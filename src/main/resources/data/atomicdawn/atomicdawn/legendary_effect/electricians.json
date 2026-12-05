@@ -1,0 +1,16 @@
+{
+  "star": 4,
+  "categories": [
+    "pistol",
+    "rifle",
+    "shotgun",
+    "heavy",
+    "energy",
+    "explosive",
+    "bow"
+  ],
+  "behavior": {
+    "type": "atomicdawn:fourth_star",
+    "effect": "electricians"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "star": 4,
+  "effects": [
+    {
+      "type": "fourth_radioactive",
+      "amount": 2
+    }
+  ]
+}

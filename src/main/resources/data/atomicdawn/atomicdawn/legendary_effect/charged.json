@@ -1,0 +1,11 @@
+{
+  "star": 4,
+  "categories": [
+    "melee",
+    "unarmed"
+  ],
+  "behavior": {
+    "type": "atomicdawn:fourth_star",
+    "effect": "charged"
+  }
+}

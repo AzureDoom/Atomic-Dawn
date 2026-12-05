@@ -54,7 +54,11 @@ public record ConditionalBonusBehavior(
         LIMB("limb"),
         LAST_ROUND("last_round"),
         LONG_RANGE("long_range"),
-        LOW_HEALTH_TARGET("low_health_target");
+        LOW_HEALTH_TARGET("low_health_target"),
+        BURNING("burning"),
+        POISONED("poisoned"),
+        BLEEDING("bleeding"),
+        WEAK_POINT("weak_point");
 
         public static final Codec<Condition> CODEC = StringRepresentable.fromEnum(Condition::values);
 
@@ -73,6 +77,18 @@ public record ConditionalBonusBehavior(
             var attacker = context.attacker();
             var shooter = context.shooter();
             return switch (this) {
+                case BURNING -> context.target().isOnFire();
+                case POISONED -> context.target() instanceof LivingEntity living
+                    && living.hasEffect(net.minecraft.world.effect.MobEffects.POISON);
+                case BLEEDING -> context.target() instanceof LivingEntity living
+                    && living.hasEffect(mod.azure.atomicdawn.registry.ADMobEffects.BLEEDING);
+                case WEAK_POINT -> context.target() instanceof LivingEntity living
+                    && (shooter.vatsActive()
+                        ? shooter.vatsPart() == BodyPart.HEAD
+                        : mod.azure.atomicdawn.limb.LimbService.resolve(
+                            living,
+                            context.hitPosition()
+                        ) == BodyPart.HEAD);
                 case AIMING -> shooter.aimingDownSights();
                 case STATIONARY -> {
                     var dx = attacker.getX() - attacker.xo;

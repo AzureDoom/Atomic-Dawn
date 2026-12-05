@@ -111,7 +111,12 @@ public final class PowerArmorUpgradeEvents {
     }
 
     public static float speedMultiplier(Player pilot, PowerArmorEntity armor) {
-        return 1F + Math.clamp(PowerArmorBonuses.of(armor).get(PowerArmorEffectType.SPEED), -0.5F, 1F);
+        return 1F + Math.clamp(
+            PowerArmorBonuses.of(armor).get(PowerArmorEffectType.SPEED)
+                + (armor.isFunctioning() ? PowerArmorBonuses.of(armor).get(PowerArmorEffectType.FOURTH_SPEED) : 0F),
+            -0.5F,
+            1F
+        );
     }
 
     public static int headlamp(Player player) {
@@ -350,7 +355,10 @@ public final class PowerArmorUpgradeEvents {
         if (bonuses.has(PowerArmorEffectType.WARMING)) {
             player.setTicksFrozen(0);
         }
-        var exhaustion = bonuses.get(PowerArmorEffectType.EXHAUSTION);
+        var exhaustion = bonuses.get(PowerArmorEffectType.EXHAUSTION)
+            + (armor.isSprinting() && armor.isFunctioning()
+                ? bonuses.get(PowerArmorEffectType.FOURTH_SPRINT_COST)
+                : 0F);
         var food = player.getFoodData();
         FoodDataAccessor accessor = (FoodDataAccessor) food;
 

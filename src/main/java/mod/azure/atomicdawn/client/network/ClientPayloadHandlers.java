@@ -6,6 +6,7 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 import mod.azure.atomicdawn.client.ClientWeaponState;
 import mod.azure.atomicdawn.client.camp.CampClientState;
 import mod.azure.atomicdawn.client.camp.CampRestoreClient;
+import mod.azure.atomicdawn.client.effect.LaserBeamRenderer;
 import mod.azure.atomicdawn.client.effect.NukeEffects;
 import mod.azure.atomicdawn.client.ghoul.GhoulClient;
 import mod.azure.atomicdawn.client.lock.LockpickClient;
@@ -24,6 +25,7 @@ import mod.azure.atomicdawn.network.CampSyncPayload;
 import mod.azure.atomicdawn.network.GhoulPromptPayload;
 import mod.azure.atomicdawn.network.HealthClampPayload;
 import mod.azure.atomicdawn.network.HolotapePlayPayload;
+import mod.azure.atomicdawn.network.LaserBeamPayload;
 import mod.azure.atomicdawn.network.LockpickOpenPayload;
 import mod.azure.atomicdawn.network.LockpickStatePayload;
 import mod.azure.atomicdawn.network.NpcDialoguePayload;
@@ -59,6 +61,7 @@ public final class ClientPayloadHandlers {
         event.register(PowerArmorLandingPayload.TYPE, (payload, ignored) -> PowerArmorClient.onLanding(payload));
         event.register(PipBoyStatsPayload.TYPE, (payload, ignored) -> PipBoyClient.onStats(payload));
         event.register(PipBoyNotificationPayload.TYPE, (payload, ignored) -> PipBoyClient.onNotification(payload));
+        event.register(LaserBeamPayload.TYPE, (payload, ignored) -> LaserBeamRenderer.add(payload));
         event.register(NukeExplosionPayload.TYPE, (payload, ignored) -> NukeEffects.onDetonation(payload));
         event.register(PartySyncPayload.TYPE, (payload, ignored) -> PartyClient.onSync(payload));
         event.register(GhoulPromptPayload.TYPE, (payload, ignored) -> GhoulClient.onPrompt(payload));

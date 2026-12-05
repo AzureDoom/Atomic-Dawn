@@ -77,6 +77,7 @@ public final class PowerArmorBonuses {
 
     private static PowerArmorBonuses compute(RegistryAccess access, ItemStack[] pieces) {
         var result = new PowerArmorBonuses();
+        var fourthStarCounts = new java.util.HashMap<net.minecraft.resources.Identifier, Integer>();
         for (var slot : PowerArmorSlot.all()) {
             var stack = pieces[slot.ordinal()];
             if (
@@ -109,8 +110,11 @@ public final class PowerArmorBonuses {
                 }
             }
             for (var id : upgrades.legendary()) {
-                PowerArmorLegendary.get(access, id)
-                    .ifPresent(legendary -> legendary.value().effects().forEach(result::add));
+                PowerArmorLegendary.get(access, id).ifPresent(legendary -> {
+                    if (legendary.value().star() != 4 || fourthStarCounts.merge(id, 1, Integer::sum) <= 5) {
+                        legendary.value().effects().forEach(result::add);
+                    }
+                });
             }
         }
         return result;

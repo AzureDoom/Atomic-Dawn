@@ -316,7 +316,9 @@ public final class PowerArmorGauges implements ADHudLayer {
             true
         );
         if (definition != null && ap.critical() > 0F) {
-            var critical = ap.criticalReady() ? CRITICAL : FalloutHud.scale(CRITICAL, 0.55F, 0xFF);
+            var critical = VatsActions.criticalReady(player, ap)
+                ? CRITICAL
+                : FalloutHud.scale(CRITICAL, 0.55F, 0xFF);
             arc(graphics, apX, apY, BIG - 11, ap.critical() / ActionPoints.CRITICAL_FULL, critical);
         }
         if (definition != null && definition.usesAmmo()) {

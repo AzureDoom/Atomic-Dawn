@@ -143,6 +143,8 @@ public final class ADSounds {
         "power_armor.opening_hiss"
     );
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> POWER_ARMOR_JETPACK = register("power_armor.jetpack");
+
     public static final DeferredHolder<SoundEvent, SoundEvent> FERAL_GHOUL_ATTACK = register("feral_ghoul.attack");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> FERAL_GHOUL_DEATH = register("feral_ghoul.death");

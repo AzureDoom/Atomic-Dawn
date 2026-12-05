@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.UUID;
 
 import mod.azure.atomicdawn.client.ClientWeaponState;
+import mod.azure.atomicdawn.client.ghoul.GhoulClient;
 import mod.azure.atomicdawn.client.helper.ADPlayerRenderUtil;
 import mod.azure.atomicdawn.client.powerarmor.PowerArmorClient;
 import mod.azure.atomicdawn.client.powerarmor.PowerArmorFirstPerson;
@@ -338,6 +339,35 @@ public final class FirstPersonArmLayer implements AzRenderLayer<UUID, ItemStack>
                 light,
                 OverlayTexture.NO_OVERLAY
             );
+
+            var appearance = GhoulClient.appearance(player);
+            if (appearance != null) {
+                pose.pushPose();
+                try {
+                    pose.scale(1.005F, 1.005F, 1.005F);
+                    arm.render(
+                        pose,
+                        buffers.getBuffer(
+                            RenderTypes.entityTranslucent(
+                                GhoulClient.skin(appearance.variant())
+                            )
+                        ),
+                        light,
+                        OverlayTexture.NO_OVERLAY
+                    );
+                    if (appearance.fullGlow()) {
+                        pose.scale(1.005F, 1.005F, 1.005F);
+                        arm.render(
+                            pose,
+                            buffers.getBuffer(RenderTypes.entityTranslucent(GhoulClient.GLOW_TEXTURE)),
+                            0xF000F0,
+                            OverlayTexture.NO_OVERLAY
+                        );
+                    }
+                } finally {
+                    pose.popPose();
+                }
+            }
 
             if (ADPlayerRenderUtil.sleeveShown(player, side)) {
                 sleeve.visible = true;

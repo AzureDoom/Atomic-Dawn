@@ -135,7 +135,8 @@ public final class VatsClient {
         while (ADKeyMappings.CRITICAL.consumeClick()) {
             if (
                 inGame && active && definition != null
-                    && (actionPoints(player).criticalReady() || player.hasInfiniteMaterials())
+                    && (mod.azure.atomicdawn.weapon.action.VatsActions.criticalReady(player, actionPoints(player))
+                        || player.hasInfiniteMaterials())
             ) {
                 criticalArmed = !criticalArmed;
                 player.playSound(ADSounds.VATS_SELECT_PART.get(), 1.0F, 1.0F);

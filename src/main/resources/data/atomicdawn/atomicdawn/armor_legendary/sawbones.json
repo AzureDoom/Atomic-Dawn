@@ -1,0 +1,9 @@
+{
+  "star": 4,
+  "effects": [
+    {
+      "type": "sawbones",
+      "amount": 0.25
+    }
+  ]
+}

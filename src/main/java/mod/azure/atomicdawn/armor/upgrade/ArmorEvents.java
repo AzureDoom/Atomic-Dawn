@@ -195,6 +195,17 @@ public final class ArmorEvents {
             return;
         }
         player.resetFallDistance();
+        if (player.tickCount % 6 == 0) {
+            player.level()
+                .playSound(
+                    null,
+                    player.blockPosition(),
+                    SoundEvents.FIRE_EXTINGUISH,
+                    SoundSource.PLAYERS,
+                    0.35F,
+                    0.85F
+                );
+        }
     }
 
     private static boolean isMelee(DamageSource source, LivingEntity victim) {
@@ -528,7 +539,12 @@ public final class ArmorEvents {
         if (bonuses.has(ArmorEffectType.WARMING)) {
             player.setTicksFrozen(0);
         }
-        tickExhaustion(player, state, bonuses.get(ArmorEffectType.EXHAUSTION));
+        tickExhaustion(
+            player,
+            state,
+            bonuses.get(ArmorEffectType.EXHAUSTION)
+                + (player.isSprinting() ? bonuses.get(ArmorEffectType.FOURTH_SPRINT_COST) : 0F)
+        );
 
         var magnet = bonuses.get(ArmorEffectType.ITEM_MAGNET);
         if (magnet > 0F && now % 5 == 0) {

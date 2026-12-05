@@ -195,11 +195,14 @@ public final class WeaponActions {
             }
         }
 
-        shooter.nextShotTick = Math.max(shooter.nextShotTick, now) + definition.firing().intervalTicks();
+        var fourthStarSpeed = mod.azure.atomicdawn.weapon.legendary.FourthStarCombat.speed(player, stack);
+        shooter.nextShotTick = Math.max(shooter.nextShotTick, now) + definition.firing().intervalTicks()
+            / (definition.isMelee() ? 1F + fourthStarSpeed : 1F);
         shooter.lastShotTick = now;
 
         var aiming = isAiming(player, stack);
-        var damageMultiplier = multiplier * condition.damageMultiplier();
+        var damageMultiplier = multiplier * condition.damageMultiplier()
+            * mod.azure.atomicdawn.weapon.legendary.FourthStarCombat.heavyBonus(player, stack, multiplier);
         boolean used;
         if (definition.isProjectile()) {
             var accuracy = definition.accuracy();
@@ -292,6 +295,7 @@ public final class WeaponActions {
             );
             WeaponAnimations.reload(player, stack, empty);
         }
+        mod.azure.atomicdawn.weapon.legendary.FourthStarCombat.onReload(player, stack);
         definition.sounds().reload().ifPresent(sound -> playSound(player, sound, 1F));
 
         var needed = Math.min(reserve, ammo.magazineSize() - state.loadedAmmo());
@@ -309,7 +313,8 @@ public final class WeaponActions {
 
     private static float reloadSpeed(ServerPlayer player, WeaponDefinition definition, ItemStack stack) {
         var automatic = Weapons.state(stack, definition).fireMode().repeatsWhileHeld();
-        return PerkHooks.reloadMultiplier(player, definition.category(), automatic);
+        return PerkHooks.reloadMultiplier(player, definition.category(), automatic)
+            * (1F + mod.azure.atomicdawn.weapon.legendary.FourthStarCombat.speed(player, stack));
     }
 
     private static void tickReload(ServerPlayer player, ShooterState shooter, long now) {

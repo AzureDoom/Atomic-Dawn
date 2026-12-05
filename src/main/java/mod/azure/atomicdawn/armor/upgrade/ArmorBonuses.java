@@ -72,7 +72,7 @@ public final class ArmorBonuses {
         var result = new ArmorBonuses();
         for (var piece : ArmorPiece.all()) {
             var stack = pieces[piece.ordinal()];
-            if (stack.isEmpty() || ArmorPiece.of(stack) != piece) {
+            if (stack.isEmpty() || ArmorPiece.of(stack) != piece || ArmorPieceItem.condition(stack) <= 0F) {
                 continue;
             }
             var upgrades = ArmorUpgrades.of(stack);

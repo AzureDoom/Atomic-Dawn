@@ -79,7 +79,17 @@ public enum ArmorEffectType implements StringRepresentable {
     DISSIPATE,
     HEALING_RECEIVED,
     ITEM_MAGNET,
-    HASTE;
+    HASTE,
+    FOURTH_MELEE_DAMAGE,
+    FOURTH_RANGED_DAMAGE,
+    SAWBONES,
+    FOURTH_CRITICAL_COST,
+    FOURTH_VATS_ACCURACY,
+    FOURTH_SPRINT_COST,
+    FOURTH_RAGING,
+    FOURTH_TANKYS,
+    FOURTH_BATTLE_LOADERS,
+    FOURTH_MIASMA;
 
     public static final Codec<ArmorEffectType> CODEC = StringRepresentable.fromEnum(ArmorEffectType::values);
 

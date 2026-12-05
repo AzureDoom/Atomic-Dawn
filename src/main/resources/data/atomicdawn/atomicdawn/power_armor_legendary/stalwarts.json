@@ -1,0 +1,9 @@
+{
+  "star": 4,
+  "effects": [
+    {
+      "type": "fourth_durability",
+      "amount": 0.05
+    }
+  ]
+}

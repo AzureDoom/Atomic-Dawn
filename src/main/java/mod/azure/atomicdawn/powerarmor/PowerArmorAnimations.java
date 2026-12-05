@@ -13,6 +13,12 @@ public final class PowerArmorAnimations {
 
     private static final AzCommand WALK = AzCommand.create(BASE, "walk", AzPlayBehaviors.LOOP);
 
+    private static final AzCommand RUN = AzCommand.create(BASE, "run", AzPlayBehaviors.LOOP);
+
+    private static final AzCommand CROUCH_IDLE = AzCommand.create(BASE, "crouch_idle", AzPlayBehaviors.LOOP);
+
+    private static final AzCommand CROUCH_WALK = AzCommand.create(BASE, "crouch_walk", AzPlayBehaviors.LOOP);
+
     private static final AzCommand EMPTY = AzCommand.create(BASE, "empty", AzPlayBehaviors.LOOP);
 
     private static final AzCommand FALL = AzCommand.create(BASE, "fall", AzPlayBehaviors.LOOP);
@@ -54,6 +60,18 @@ public final class PowerArmorAnimations {
 
     public static void walk(Entity entity) {
         WALK.sendForEntity(entity);
+    }
+
+    public static void run(Entity entity) {
+        RUN.sendForEntity(entity);
+    }
+
+    public static void crouchIdle(Entity entity) {
+        CROUCH_IDLE.sendForEntity(entity);
+    }
+
+    public static void crouchWalk(Entity entity) {
+        CROUCH_WALK.sendForEntity(entity);
     }
 
     public static void empty(Entity entity) {

@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -106,6 +107,11 @@ public final class PowerArmorClient {
             jumpWasDown = false;
             return;
         }
+        armor.updateRiderMovement(
+            minecraft.options.keyShift.isDown(),
+            minecraft.options.keyUp.isDown(),
+            minecraft.options.keySprint.isDown()
+        );
         var jumpDown = minecraft.options.keyJump.isDown();
         var jumpPressed = jumpDown && !jumpWasDown;
         jumpWasDown = jumpDown;
@@ -117,8 +123,8 @@ public final class PowerArmorClient {
             jumpDown && !armor.onGround() && jumpCooldown <= JUMP_COOLDOWN - PowerArmorEntity.JET_PACK_AP_DELAY
                 && armor.canJetPack()
         ) {
-            lastJetPackTime = armor.level().getGameTime();
             if (hasJetPackAp(minecraft)) {
+                lastJetPackTime = armor.level().getGameTime();
                 var motion = armor.getDeltaMovement();
                 var thrust = PowerArmorBonuses.of(armor).get(PowerArmorEffectType.JET_PACK);
                 armor.setDeltaMovement(motion.x, Math.min(JET_PACK_MAX_RISE, motion.y + thrust), motion.z);
@@ -129,7 +135,10 @@ public final class PowerArmorClient {
         if (jumpCooldown > 0) {
             return;
         }
-        if (jumpDown && armor.onGround() && armor.canMove()) {
+        if (
+            jumpDown && armor.onGround() && armor.canMove()
+                && armor.getPose() != Pose.CROUCHING
+        ) {
             var motion = armor.getDeltaMovement();
             var boost = (float) Math.sqrt(1F + PowerArmorBonuses.of(armor).get(PowerArmorEffectType.JUMP));
             armor.setDeltaMovement(motion.x, PowerArmorEntity.JUMP_VELOCITY * boost, motion.z);
@@ -354,7 +363,7 @@ public final class PowerArmorClient {
         }
         var access = level.registryAccess();
         var tooltip = event.getToolTip();
-        for (var star = 1; star <= 3; star++) {
+        for (var star = 1; star <= 4; star++) {
             var id = upgrades.legendary(access, star);
             if (id != null) {
                 tooltip.add(

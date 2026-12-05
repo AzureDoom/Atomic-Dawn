@@ -183,7 +183,16 @@ public final class VatsTargeting {
         var movementFactor = 1F - (float) Math.min(0.3, speed * 1.5);
         var chance = 0.95F * distanceFactor * accuracyFactor * sizeFactor * movementFactor
             * part.hitChanceMultiplier() * definition.vats().hitChanceMultiplier();
-        return withPerception(shooter, Mth.clamp(chance, 0F, cap), cap);
+        var result = withPerception(shooter, Mth.clamp(chance, 0F, cap), cap);
+        if (distance >= 16) {
+            var bonus = mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment.shared(
+                shooter,
+                mod.azure.atomicdawn.armor.upgrade.ArmorEffectType.FOURTH_VATS_ACCURACY,
+                mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorEffectType.FOURTH_VATS_ACCURACY
+            );
+            result = Math.min(Math.min(cap, 0.95F), result + bonus);
+        }
+        return result;
     }
 
     private static float withPerception(Player shooter, float chance, float cap) {
