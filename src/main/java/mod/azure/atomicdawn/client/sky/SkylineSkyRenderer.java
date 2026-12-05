@@ -13,6 +13,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 import mod.azure.atomicdawn.AtomicDawn;
@@ -68,6 +69,16 @@ public final class SkylineSkyRenderer {
     }
 
     @SubscribeEvent
+    public static void onExtractSky(ExtractLevelRenderStateEvent event) {
+        var partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        var fade = Mth.clamp(Mth.lerp(partialTick, previousStrength, strength), 0F, 1F);
+        var state = event.getRenderState();
+        var color = state.cloudColor;
+        var alpha = Math.round((color >>> 24) * (1F - fade));
+        state.cloudColor = alpha == 0 ? 0 : (color & 0x00FFFFFF) | (alpha << 24);
+    }
+
+    @SubscribeEvent
     public static void onSubmitSky(SubmitCustomGeometryEvent event) {
         var minecraft = Minecraft.getInstance();
         var level = minecraft.level;
@@ -81,8 +92,11 @@ public final class SkylineSkyRenderer {
             return;
         }
 
-        var radius = 72F;
-        var height = 48F;
+        var radius = Math.min(
+            Math.max(192F, minecraft.options.getEffectiveRenderDistance() * 24F),
+            event.getLevelRenderState().cameraRenderState.depthFar * 0.8F
+        );
+        var height = 48F * (float) Math.sqrt(radius / 72F);
         var time = (level.getGameTime() + partialTick)
             * AtomicDawn.CONFIG.client.effects.skyline.SKYLINE_SKY_SPIN;
 
@@ -154,7 +168,7 @@ public final class SkylineSkyRenderer {
             collector.submitCustomGeometry(
                 pose,
                 type(SkylineVortexTextures.HAZE),
-                (transform, consumer) -> drawLightning(consumer, transform, lightningTime, strikeAlpha)
+                (transform, consumer) -> drawLightning(consumer, transform, lightningTime, strikeAlpha, radius / 72F)
             );
         }
 
@@ -228,16 +242,22 @@ public final class SkylineSkyRenderer {
         }
     }
 
-    private static void drawLightning(VertexConsumer consumer, PoseStack.Pose pose, float time, float alpha) {
+    private static void drawLightning(
+        VertexConsumer consumer,
+        PoseStack.Pose pose,
+        float time,
+        float alpha,
+        float scale
+    ) {
         var cycle = (int) (time / 109F);
         var angle = cycle * 2.39996F;
-        var startRadius = 15F + (cycle & 3) * 3F;
-        var endRadius = startRadius + 25F;
+        var startRadius = (15F + (cycle & 3) * 3F) * scale;
+        var endRadius = startRadius + 25F * scale;
         var x0 = Mth.cos(angle) * startRadius;
         var z0 = Mth.sin(angle) * startRadius;
         var x1 = Mth.cos(angle + 0.45F) * endRadius;
         var z1 = Mth.sin(angle + 0.45F) * endRadius;
-        var y = 36F;
+        var y = 36F * (float) Math.sqrt(scale);
         lightningPath(consumer, pose, x0, z0, x1, z1, y, 2.4F, 107, 65, 210, alpha * 0.38F, cycle);
         lightningPath(consumer, pose, x0, z0, x1, z1, y - 0.06F, 0.68F, 217, 174, 255, alpha, cycle);
         var bx = (x0 + x1) * 0.5F;
@@ -247,8 +267,8 @@ public final class SkylineSkyRenderer {
             pose,
             bx,
             bz,
-            bx + Mth.cos(angle + 1.3F) * 15F,
-            bz + Mth.sin(angle + 1.3F) * 15F,
+            bx + Mth.cos(angle + 1.3F) * 15F * scale,
+            bz + Mth.sin(angle + 1.3F) * 15F * scale,
             y - 0.12F,
             0.48F,
             177,
