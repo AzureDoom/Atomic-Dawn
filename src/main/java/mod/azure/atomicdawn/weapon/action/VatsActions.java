@@ -33,7 +33,9 @@ import mod.azure.atomicdawn.vats.BodyPart;
 import mod.azure.atomicdawn.vats.PartPoint;
 import mod.azure.atomicdawn.vats.VatsTargeting;
 import mod.azure.atomicdawn.weapon.combat.DamageApplier;
+import mod.azure.atomicdawn.weapon.combat.LaserBeams;
 import mod.azure.atomicdawn.weapon.combat.Muzzle;
+import mod.azure.atomicdawn.weapon.definition.WeaponCategory;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
 import mod.azure.atomicdawn.weapon.legendary.LegendaryHooks;
 
@@ -247,7 +249,18 @@ public final class VatsActions {
             level.sendParticles(ParticleTypes.SMOKE, miss.x, miss.y, miss.z, 3, 0.05, 0.05, 0.05, 0.01);
         }
 
-        definition.tracer().ifPresent(tracer -> beam(level, player, part.position(), tracer, hit));
+        definition.tracer().ifPresent(tracer -> {
+            if (definition.category() == WeaponCategory.ENERGY) {
+                LaserBeams.send(
+                    level,
+                    Muzzle.position(player),
+                    hit ? part.position() : part.position().add(0.3, 0.2, 0.3),
+                    tracer
+                );
+            } else {
+                beam(level, player, part.position(), tracer, hit);
+            }
+        });
         player.setData(ADAttachments.ACTION_POINTS.get(), ap);
         PipBoyService.recordVats(player, hit, critical);
         ADNetwork.sendTo(player, new VatsShotPayload(hit, critical, part.part(), Math.round(chance * 100F)));

@@ -26,6 +26,7 @@ import mod.azure.atomicdawn.helper.ADEntityUtil;
 import mod.azure.atomicdawn.limb.LimbHits;
 import mod.azure.atomicdawn.registry.ADDamageTypes;
 import mod.azure.atomicdawn.weapon.action.WeaponAnimations;
+import mod.azure.atomicdawn.weapon.definition.WeaponCategory;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
 import mod.azure.atomicdawn.weapon.instance.Weapons;
 
@@ -192,6 +193,10 @@ public final class MobGunfire {
     }
 
     private static void tracer(ServerLevel level, WeaponDefinition definition, Vec3 from, Vec3 to) {
+        if (definition.category() == WeaponCategory.ENERGY && definition.tracer().isPresent()) {
+            LaserBeams.send(level, from, to, definition.tracer().get());
+            return;
+        }
         var delta = to.subtract(from);
         var length = delta.length();
         if (length < 1.0) {

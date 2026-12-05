@@ -22,6 +22,7 @@ import java.util.Map;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.weapon.action.ShooterState;
+import mod.azure.atomicdawn.weapon.definition.WeaponCategory;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
 
 public final class HitscanResolver {
@@ -86,7 +87,13 @@ public final class HitscanResolver {
             }
 
             var beamEnd = tracerEnd;
-            definition.tracer().ifPresent(tracer -> drawTracer(level, shooter, beamEnd, tracer));
+            definition.tracer().ifPresent(tracer -> {
+                if (definition.category() == WeaponCategory.ENERGY) {
+                    LaserBeams.send(level, Muzzle.position(shooter), beamEnd, tracer);
+                } else {
+                    drawTracer(level, shooter, beamEnd, tracer);
+                }
+            });
         }
 
         for (var entry : pending.object2FloatEntrySet()) {
