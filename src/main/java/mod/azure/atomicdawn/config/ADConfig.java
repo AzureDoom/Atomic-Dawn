@@ -3204,12 +3204,12 @@ public class ADConfig {
                         @Comment("Damage of each buzz saw hit. The saw hits four times per attack.")
                         @Configurable
                         @DecimalRange(min = 0.0, max = 128.0)
-                        public double SAW_DAMAGE = 3.5;
+                        public double SAW_DAMAGE = 1.5;
 
                         @Comment("Damage of the claw strike, which also briefly slows the target.")
                         @Configurable
                         @DecimalRange(min = 0.0, max = 128.0)
-                        public double CLAW_DAMAGE = 7.0;
+                        public double CLAW_DAMAGE = 4.0;
 
                         @Comment("Range in blocks of the flamer.")
                         @Configurable
@@ -3224,12 +3224,12 @@ public class ADConfig {
                         @Comment("Damage dealt every 4 ticks to anything inside the flamer's cone.")
                         @Configurable
                         @DecimalRange(min = 0.0, max = 64.0)
-                        public double FLAMER_DAMAGE = 2.0;
+                        public double FLAMER_DAMAGE = 1.0;
 
                         @Comment("Seconds the flamer sets targets on fire for.")
                         @Configurable
                         @DecimalRange(min = 0.0, max = 30.0)
-                        public double FLAMER_BURN_SECONDS = 4.0;
+                        public double FLAMER_BURN_SECONDS = 2.0;
 
                         @Comment("Ticks between flamer bursts.")
                         @Configurable
