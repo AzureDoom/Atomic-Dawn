@@ -1074,5 +1074,38 @@
         "volume": 0.8
       }
     ]
+  },
+  "weapon.bash": {
+    "subtitle": "subtitles.atomicdawn.weapon.bash",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.6
+      }
+    ]
+  },
+  "weapon.bash_impact": {
+    "subtitle": "subtitles.atomicdawn.weapon.bash_impact",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.strong",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendary.activate": {
+    "subtitle": "subtitles.atomicdawn.legendary.activate",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.power_select",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 1.0
+      }
+    ]
   }
 }

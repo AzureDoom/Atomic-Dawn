@@ -23,6 +23,7 @@ import java.util.function.Predicate;
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.entity.supermutant.SuperMutantDisturbances;
 import mod.azure.atomicdawn.helper.ADEntityUtil;
+import mod.azure.atomicdawn.legendary.LegendaryAbility;
 import mod.azure.atomicdawn.limb.LimbHits;
 import mod.azure.atomicdawn.registry.ADDamageTypes;
 import mod.azure.atomicdawn.weapon.action.WeaponAnimations;
@@ -101,7 +102,7 @@ public final class MobGunfire {
         var eye = shooter.getEyePosition();
         var aim = target.getBoundingBox().getCenter().add(0, target.getBbHeight() * 0.15, 0);
         var forward = aim.subtract(eye).normalize();
-        var cone = definition.accuracy().baseSpread() + extraSpread;
+        var cone = (definition.accuracy().baseSpread() + extraSpread) * LegendaryAbility.spreadMultiplier(shooter);
         var random = shooter.getRandom();
         var pending = new Object2FloatLinkedOpenHashMap<Entity>();
         Map<Entity, Vec3> hitPositions = new HashMap<>();

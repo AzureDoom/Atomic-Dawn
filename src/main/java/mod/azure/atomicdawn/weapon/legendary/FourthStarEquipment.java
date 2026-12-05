@@ -163,12 +163,6 @@ public final class FourthStarEquipment {
         if (source.is(DamageTypes.THORNS) || source.is(ADDamageTypes.LEGENDARY_EXPLOSION)) {
             return;
         }
-        if (
-            source.getEntity() instanceof ServerPlayer attacker && source.is(DamageTypes.PLAYER_ATTACK)
-                && !mod.azure.atomicdawn.perks.PerkCombat.inWeaponHit()
-        ) {
-            battleLoad(attacker);
-        }
         if (!(event.getEntity() instanceof ServerPlayer victim) || !victim.isAlive()) {
             return;
         }
@@ -204,14 +198,19 @@ public final class FourthStarEquipment {
         }
     }
 
-    private static void battleLoad(ServerPlayer player) {
+    public static void onBash(ServerPlayer player) {
         var chance = shared(player, ArmorEffectType.FOURTH_BATTLE_LOADERS, PowerArmorEffectType.FOURTH_BATTLE_LOADERS);
         if (chance <= 0F || player.getRandom().nextFloat() >= chance || WeaponActions.shooter(player).isReloading()) {
             return;
         }
         var stack = player.getMainHandItem();
         var definition = Weapons.definition(player.level(), stack);
-        if (definition == null || !definition.usesAmmo() || Weapons.condition(stack, definition).isBroken()) {
+        if (
+            definition == null || !definition.canBash() || !definition.usesAmmo() || Weapons.condition(
+                stack,
+                definition
+            ).isBroken()
+        ) {
             return;
         }
         var state = Weapons.ensureState(stack, definition);

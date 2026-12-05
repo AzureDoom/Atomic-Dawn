@@ -2,6 +2,7 @@ package mod.azure.atomicdawn.client;
 
 import net.minecraft.client.Minecraft;
 
+import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
 
 @SuppressWarnings("unused")
@@ -16,6 +17,10 @@ public final class ClientWeaponState {
     private static double bufferedShotUntil = Double.NEGATIVE_INFINITY;
 
     private static double drawReadyTime = Double.NEGATIVE_INFINITY;
+
+    private static double nextBashTime = Double.NEGATIVE_INFINITY;
+
+    private static double bashRecoveryTime = Double.NEGATIVE_INFINITY;
 
     private static double reloadStartTime = -1;
 
@@ -72,6 +77,20 @@ public final class ClientWeaponState {
 
     public static boolean canShootAt(double now) {
         return canShootAt(now, false);
+    }
+
+    public static boolean canBash(double now) {
+        return now >= nextBashTime && now >= drawReadyTime;
+    }
+
+    public static void onBash(double now, WeaponDefinition.Bash bash) {
+        nextBashTime = now + bash.cooldownTicks();
+        bashRecoveryTime = now + bash.recoveryTicks();
+        nextShotTime = Math.max(nextShotTime, bashRecoveryTime);
+        bufferedShotUntil = Double.NEGATIVE_INFINITY;
+        if (isReloading() && AtomicDawn.CONFIG.common.combat.bash.BASH_INTERRUPTS_RELOAD) {
+            onReloadStatus(0);
+        }
     }
 
     public static void bufferShot(double now) {
@@ -176,7 +195,7 @@ public final class ClientWeaponState {
         reloadDurationTicks = Math.max(0, durationTicks);
         reloadStartTime = durationTicks > 0 ? now() : -1;
         if (durationTicks == 0) {
-            nextShotTime = Math.min(nextShotTime, now());
+            nextShotTime = Math.min(nextShotTime, Math.max(now(), bashRecoveryTime));
         }
     }
 
@@ -187,6 +206,8 @@ public final class ClientWeaponState {
         armReloadPhase = 0;
         bufferedShotUntil = Double.NEGATIVE_INFINITY;
         drawReadyTime = Double.NEGATIVE_INFINITY;
+        nextBashTime = Double.NEGATIVE_INFINITY;
+        bashRecoveryTime = Double.NEGATIVE_INFINITY;
         bloom = 0F;
         reloadStartTime = -1;
         reloadDurationTicks = 0;

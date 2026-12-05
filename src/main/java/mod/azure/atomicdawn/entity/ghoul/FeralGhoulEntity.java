@@ -266,7 +266,8 @@ public class FeralGhoulEntity extends Monster implements AzHitboxHolder {
         if (hit && target instanceof LivingEntity living) {
             RadiationService.expose(
                 living,
-                (float) AtomicDawn.CONFIG.server.entities.mutants.feralGhouls.attributes.RADS_PER_HIT
+                (float) AtomicDawn.CONFIG.server.entities.mutants.feralGhouls.attributes.RADS_PER_HIT,
+                this
             );
         }
         return hit;

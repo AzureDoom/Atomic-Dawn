@@ -27,6 +27,10 @@ public final class WeaponAnimations {
 
     private static final AzCommand INSPECT = sequence("inspect", "idle");
 
+    private static final AzCommand BASH = sequence("bash", "idle");
+
+    private static final AzCommand AIM_BASH = sequence("bash", "aim");
+
     private static final AzCommand RELOAD_START = hold("reload_start");
 
     private static final AzCommand RELOAD_INSERT = hold("reload_insert");
@@ -89,6 +93,10 @@ public final class WeaponAnimations {
 
     public static void spinDown(Entity holder, ItemStack stack) {
         SPIN_DOWN.sendForItemFirstPerson(holder, stack);
+    }
+
+    public static void bash(Entity holder, ItemStack stack, boolean aiming) {
+        (aiming ? AIM_BASH : BASH).sendForItemFirstPerson(holder, stack);
     }
 
     public static void inspect(Entity holder, ItemStack stack) {

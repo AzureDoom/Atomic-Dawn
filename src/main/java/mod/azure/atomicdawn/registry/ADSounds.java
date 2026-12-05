@@ -239,6 +239,12 @@ public final class ADSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> MISTER_HANDY_EXPLODE = register("mister_handy.explode");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEAPON_BASH = register("weapon.bash");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEAPON_BASH_IMPACT = register("weapon.bash_impact");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LEGENDARY_ACTIVATE = register("legendary.activate");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return REGISTER.register(name, SoundEvent::createVariableRangeEvent);
     }

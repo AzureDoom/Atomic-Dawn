@@ -1214,6 +1214,68 @@
           }
         }
       }
-    }
-  }
+    },
+		"bash": {
+			"animation_length": 0.5,
+			"bones": {
+				"muzzle_flash": {
+					"scale": {
+						"vector": [0, 0, 0]
+					}
+				},
+				"rightArm": {
+					"rotation": {
+						"vector": [90, 0, -180]
+					},
+					"position": {
+						"vector": [6, -6.51875, -0.8]
+					}
+				},
+				"leftArm": {
+					"rotation": {
+						"vector": [90, -7.5, -180]
+					},
+					"position": {
+						"vector": [-4.95, -6.3188, -1.3125]
+					}
+				},
+				"weapon": {
+					"position": {
+						"0": {
+							"vector": [0, 0, -0.5]
+						},
+						"0.1": {
+							"vector": [1.5, -0.5, 1.5],
+							"easing": "easeOutSine"
+						},
+						"0.2": {
+							"vector": [-2.5, 1.5, -5.5],
+							"easing": "easeOutQuad"
+						},
+						"0.45": {
+							"vector": [0, 0, -0.5],
+							"easing": "easeInOutSine"
+						}
+					},
+					"rotation": {
+						"0": {
+							"vector": [0, 0, 0]
+						},
+						"0.1": {
+							"vector": [-8, 12, 6],
+							"easing": "easeOutSine"
+						},
+						"0.2": {
+							"vector": [14, -18, -10],
+							"easing": "easeOutQuad"
+						},
+						"0.45": {
+							"vector": [0, 0, 0],
+							"easing": "easeInOutSine"
+						}
+					}
+				}
+			}
+		}
+	}
 }

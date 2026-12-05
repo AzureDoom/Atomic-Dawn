@@ -102,6 +102,13 @@
       "sight": "atomicdawn:hunting_rifle/iron_sights"
     }
   },
+  "bash": {
+    "damage": 2.0,
+    "reach": 3.2,
+    "knockback": 0.16,
+    "cooldown_ticks": 22,
+    "recovery_ticks": 9
+  },
   "vats": {
     "ap_cost": 30,
     "crit_multiplier": 2.5,

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "atomicdawn:super_mutant",
+    "atomicdawn:scorched",
+    "#atomicdawn:humans"
+  ]
+}

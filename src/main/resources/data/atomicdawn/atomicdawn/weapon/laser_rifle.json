@@ -110,6 +110,13 @@
       "sight": "atomicdawn:laser_rifle/iron_sights"
     }
   },
+  "bash": {
+    "damage": 2.0,
+    "reach": 3.1,
+    "knockback": 0.16,
+    "cooldown_ticks": 20,
+    "recovery_ticks": 8
+  },
   "vats": {
     "ap_cost": 25,
     "crit_multiplier": 2.0,

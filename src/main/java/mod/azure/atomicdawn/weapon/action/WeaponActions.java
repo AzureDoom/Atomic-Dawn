@@ -9,6 +9,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.ammunition.AmmoInventory;
@@ -33,6 +34,7 @@ import mod.azure.atomicdawn.weapon.combat.SpreadModel;
 import mod.azure.atomicdawn.weapon.definition.FireMode;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
 import mod.azure.atomicdawn.weapon.instance.Weapons;
+import mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment;
 
 public final class WeaponActions {
 
@@ -404,6 +406,47 @@ public final class WeaponActions {
             WeaponAnimations.aim(player, stack, true);
         }
         ADNetwork.sendTo(player, ReloadStatusPayload.IDLE);
+    }
+
+    public static void tryBash(ServerPlayer player) {
+        var stack = player.getMainHandItem();
+        var definition = usableDefinition(player, stack);
+        if (definition == null || !definition.canBash() || !AtomicDawn.CONFIG.common.combat.bash.BASH_ENABLED) {
+            return;
+        }
+        var bash = definition.bash().orElseThrow();
+        var shooter = shooter(player);
+        var level = player.level();
+        var now = level.getGameTime();
+        if (now < shooter.drawReadyTick || now < shooter.nextBashTick || shooter.vatsActive) {
+            return;
+        }
+        if (shooter.isReloading()) {
+            if (!AtomicDawn.CONFIG.common.combat.bash.BASH_INTERRUPTS_RELOAD) {
+                return;
+            }
+            shooter.clearReload();
+            ADNetwork.sendTo(player, ReloadStatusPayload.IDLE);
+        }
+        shooter.triggerHeld = false;
+        shooter.burstRemaining = 0;
+        shooter.nextBashTick = now + bash.cooldownTicks();
+        shooter.nextShotTick = Math.max(shooter.nextShotTick, now + bash.recoveryTicks());
+        WeaponAnimations.bash(player, stack, isAiming(player, stack));
+        player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+        playSound(player, ADSounds.WEAPON_BASH, 0.9F + (player.getRandom().nextFloat() - 0.5F) * 0.1F);
+        if (!MeleeResolver.bash(level, player, bash)) {
+            return;
+        }
+        Weapons.wear(
+            stack,
+            definition,
+            player.getRandom(),
+            SpecialStatResolver.resolve(player).conditionLossMultiplier()
+                * PowerArmorUpgradeEvents.reductionMultiplier(player, PowerArmorEffectType.CONDITION_LOSS)
+                * ArmorEvents.reductionMultiplier(player, ArmorEffectType.CONDITION_LOSS)
+        );
+        FourthStarEquipment.onBash(player);
     }
 
     public static void cycleFireMode(ServerPlayer player) {

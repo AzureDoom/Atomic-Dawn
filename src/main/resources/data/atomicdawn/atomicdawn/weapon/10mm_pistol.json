@@ -104,6 +104,13 @@
     ],
     "scrap_experience": 5
   },
+  "bash": {
+    "damage": 1.0,
+    "reach": 3.0,
+    "knockback": 0.16,
+    "cooldown_ticks": 16,
+    "recovery_ticks": 6
+  },
   "vats": {
     "ap_cost": 20,
     "crit_multiplier": 2.0,

@@ -1,0 +1,10 @@
+{
+  "entities": [
+    "atomicdawn:scorched"
+  ],
+  "min_rank": 0,
+  "max_rank": 3,
+  "ability_min_ranks": {
+    "epic_accuracy": 2
+  }
+}

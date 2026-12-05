@@ -305,7 +305,8 @@ public final class ModificationResolver {
                 Math.max(1F, StatModifier.apply(WeaponStat.CRIT_DAMAGE, base.vats().critMultiplier(), modifiers)),
                 nonNegative(WeaponStat.VATS_HIT_CHANCE, base.vats().hitChanceMultiplier(), modifiers)
             ),
-            base.projectile()
+            base.projectile(),
+            base.bash()
         );
     }
 

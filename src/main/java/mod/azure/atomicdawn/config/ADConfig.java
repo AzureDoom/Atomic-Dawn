@@ -575,6 +575,9 @@ public class ADConfig {
             @Configurable
             public Limbs limbs = new Limbs();
 
+            @Configurable
+            public Bash bash = new Bash();
+
             public static class Weapons {
 
                 @Comment("Global multiplier applied to all Atomic Dawn weapon damage.")
@@ -600,6 +603,26 @@ public class ADConfig {
                 @Configurable.Synchronized
                 @DecimalRange(min = 0.0, max = 5.0)
                 public double FIRE_TIMING_TOLERANCE = 1.0;
+
+            }
+
+            public static class Bash {
+
+                @Comment("Allow ranged weapons with a bash profile to strike with the weapon body.")
+                @Configurable
+                @Configurable.Synchronized
+                public boolean BASH_ENABLED = true;
+
+                @Comment("Multiplier applied to all weapon bash damage.")
+                @Configurable
+                @Configurable.Synchronized
+                @DecimalRange(min = 0.0, max = 100.0)
+                public double BASH_DAMAGE_MULTIPLIER = 1.0;
+
+                @Comment("Bashing cancels an in-progress reload.")
+                @Configurable
+                @Configurable.Synchronized
+                public boolean BASH_INTERRUPTS_RELOAD = true;
 
             }
 
@@ -2668,6 +2691,9 @@ public class ADConfig {
         @Configurable
         public Entities entities = new Entities();
 
+        @Configurable
+        public LegendaryEnemies legendaryEnemies = new LegendaryEnemies();
+
         public static class World {
 
             @Configurable
@@ -2732,6 +2758,229 @@ public class ADConfig {
                 @Comment("Log every accepted and rejected settlement candidate with its reason.")
                 @Configurable
                 public boolean SETTLEMENT_DEBUG_LOGGING = false;
+
+            }
+
+        }
+
+        public static class LegendaryEnemies {
+
+            @Configurable
+            public General general = new General();
+
+            @Configurable
+            public Spawning spawning = new Spawning();
+
+            @Configurable
+            public Weights weights = new Weights();
+
+            @Configurable
+            public Health health = new Health();
+
+            @Configurable
+            public Damage damage = new Damage();
+
+            @Configurable
+            public Abilities abilities = new Abilities();
+
+            @Configurable
+            public Loot loot = new Loot();
+
+            public static class General {
+
+                @Comment("Enable legendary enemies.")
+                @Configurable
+                public boolean LEGENDARY_ENEMIES_ENABLED = true;
+
+                @Comment("Highest legendary rank any enemy can have.")
+                @Configurable
+                @Range(min = 0, max = 4)
+                public int MAX_RANK = 4;
+
+                @Comment("Show a boss health bar for legendary enemies tagged atomicdawn:legendary/boss_bar.")
+                @Configurable
+                public boolean BOSS_BARS = true;
+
+                @Comment("Blocks from a legendary boss within which players see its health bar.")
+                @Configurable
+                @Range(min = 8, max = 256)
+                public int BOSS_BAR_RANGE = 64;
+
+            }
+
+            public static class Spawning {
+
+                @Comment("Chance for an eligible enemy to roll as legendary when it naturally spawns.")
+                @Configurable
+                @DecimalRange(min = 0.0, max = 1.0)
+                public double LEGENDARY_SPAWN_CHANCE = 0.05;
+
+                @Comment("Highest legendary rank allowed for natural spawns.")
+                @Configurable
+                @Range(min = 0, max = 4)
+                public int MAX_NATURAL_RANK = 4;
+
+                @Comment(
+                    "Allow four-star legendary enemies from natural spawns. Scripted four-star encounters are unaffected."
+                )
+                @Configurable
+                public boolean FOUR_STAR_NATURAL_SPAWNS = true;
+
+                @Comment("Multiplier on the legendary chance in biomes tagged atomicdawn:legendary/high_threat.")
+                @Configurable
+                @DecimalRange(min = 0.0, max = 20.0)
+                public double HIGH_THREAT_MULTIPLIER = 2.0;
+
+                @Comment("Multiplier on the legendary chance for event and structure encounters.")
+                @Configurable
+                @DecimalRange(min = 0.0, max = 20.0)
+                public double ENCOUNTER_MULTIPLIER = 3.0;
+
+                @Comment("Spawner-generated enemies can roll as legendary.")
+                @Configurable
+                public boolean ALLOW_SPAWNER_SPAWNS = false;
+
+                @Comment("Summoned enemies can roll as legendary.")
+                @Configurable
+                public boolean ALLOW_SUMMONED_SPAWNS = false;
+
+            }
+
+            public static class Weights {
+
+                @Comment("Relative weight of one-star legendary rolls.")
+                @Configurable
+                @Range(min = 0, max = 10000)
+                public int RANK_ONE_WEIGHT = 70;
+
+                @Comment("Relative weight of two-star legendary rolls.")
+                @Configurable
+                @Range(min = 0, max = 10000)
+                public int RANK_TWO_WEIGHT = 23;
+
+                @Comment("Relative weight of three-star legendary rolls.")
+                @Configurable
+                @Range(min = 0, max = 10000)
+                public int RANK_THREE_WEIGHT = 6;
+
+                @Comment("Relative weight of four-star legendary rolls.")
+                @Configurable
+                @Range(min = 0, max = 10000)
+                public int RANK_FOUR_WEIGHT = 1;
+
+            }
+
+            public static class Health {
+
+                @Comment("Max health multiplier for one-star legendary enemies.")
+                @Configurable
+                @DecimalRange(min = 1.0, max = 100.0)
+                public double HEALTH_MULTIPLIER_ONE = 2.0;
+
+                @Comment("Max health multiplier for two-star legendary enemies.")
+                @Configurable
+                @DecimalRange(min = 1.0, max = 100.0)
+                public double HEALTH_MULTIPLIER_TWO = 2.4;
+
+                @Comment("Max health multiplier for three-star legendary enemies.")
+                @Configurable
+                @DecimalRange(min = 1.0, max = 100.0)
+                public double HEALTH_MULTIPLIER_THREE = 3.2;
+
+                @Comment("Max health multiplier for four-star legendary enemies.")
+                @Configurable
+                @DecimalRange(min = 1.0, max = 100.0)
+                public double HEALTH_MULTIPLIER_FOUR = 4.0;
+
+            }
+
+            public static class Damage {
+
+                @Comment("Outgoing damage multiplier for one-star legendary enemies.")
+                @Configurable
+                @DecimalRange(min = 0.0, max = 100.0)
+                public double DAMAGE_MULTIPLIER_ONE = 1.10;
+
+                @Comment("Outgoing damage multiplier for two-star legendary enemies.")
+                @Configurable
+                @DecimalRange(min = 0.0, max = 100.0)
+                public double DAMAGE_MULTIPLIER_TWO = 1.15;
+
+                @Comment("Outgoing damage multiplier for three-star legendary enemies.")
+                @Configurable
+                @DecimalRange(min = 0.0, max = 100.0)
+                public double DAMAGE_MULTIPLIER_THREE = 1.20;
+
+                @Comment("Outgoing damage multiplier for four-star legendary enemies.")
+                @Configurable
+                @DecimalRange(min = 0.0, max = 100.0)
+                public double DAMAGE_MULTIPLIER_FOUR = 1.25;
+
+            }
+
+            public static class Abilities {
+
+                @Comment("Legendary enemies gain their species abilities.")
+                @Configurable
+                public boolean ABILITIES_ENABLED = true;
+
+                @Comment("Weapon spread multiplier for Epic Accuracy.")
+                @Configurable
+                @DecimalRange(min = 0.0, max = 1.0)
+                public double ACCURACY_SPREAD_MULTIPLIER = 0.25;
+
+                @Comment("Outgoing radiation multiplier for Epic Radioactive.")
+                @Configurable
+                @DecimalRange(min = 1.0, max = 20.0)
+                public double RADIATION_MULTIPLIER = 3.0;
+
+                @Comment("Ticks of poison applied by Epic Poison attacks.")
+                @Configurable
+                @Range(min = 20, max = 1200)
+                public int POISON_TICKS = 100;
+
+                @Comment("Ticks after death before an Epic Explode enemy detonates.")
+                @Configurable
+                @Range(min = 20, max = 1200)
+                public int EXPLOSION_DELAY_TICKS = 200;
+
+                @Comment("Explosion power of an Epic Explode detonation.")
+                @Configurable
+                @DecimalRange(min = 0.0, max = 16.0)
+                public double EXPLOSION_POWER = 3.0;
+
+                @Comment("Ticks the radiation hazard left by an Epic Explode detonation lasts.")
+                @Configurable
+                @Range(min = 0, max = 6000)
+                public int HAZARD_TICKS = 300;
+
+            }
+
+            public static class Loot {
+
+                @Comment("Legendary equipment only drops when a player gets the kill.")
+                @Configurable
+                public boolean REQUIRE_PLAYER_KILL = true;
+
+                @Comment("Relative weight of ranged weapon legendary drops.")
+                @Configurable
+                @Range(min = 0, max = 10000)
+                public int RANGED_WEIGHT = 25;
+
+                @Comment("Relative weight of melee weapon legendary drops.")
+                @Configurable
+                @Range(min = 0, max = 10000)
+                public int MELEE_WEIGHT = 25;
+
+                @Comment("Relative weight of armor legendary drops.")
+                @Configurable
+                @Range(min = 0, max = 10000)
+                public int ARMOR_WEIGHT = 25;
+
+                @Comment("Relative weight of power armor piece legendary drops.")
+                @Configurable
+                @Range(min = 0, max = 10000)
+                public int POWER_ARMOR_WEIGHT = 25;
 
             }
 

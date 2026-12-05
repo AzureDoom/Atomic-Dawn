@@ -2,6 +2,7 @@ package mod.azure.atomicdawn.weapon.definition;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -40,10 +41,11 @@ public record WeaponDefinition(
     Condition condition,
     Optional<Crafting> crafting,
     Vats vats,
-    Optional<Projectile> projectile
+    Optional<Projectile> projectile,
+    Optional<Bash> bash
 ) {
 
-    public static final Codec<WeaponDefinition> CODEC = RecordCodecBuilder.create(
+    private static final MapCodec<WeaponDefinition> CORE_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
             WeaponCategory.CODEC.fieldOf("category").forGetter(WeaponDefinition::category),
             Damage.CODEC.fieldOf("damage").forGetter(WeaponDefinition::damage),
@@ -62,8 +64,80 @@ public record WeaponDefinition(
             Crafting.CODEC.optionalFieldOf("crafting").forGetter(WeaponDefinition::crafting),
             Vats.CODEC.optionalFieldOf("vats", Vats.DEFAULT).forGetter(WeaponDefinition::vats),
             Projectile.CODEC.optionalFieldOf("projectile").forGetter(WeaponDefinition::projectile)
-        ).apply(instance, WeaponDefinition::new)
+        )
+            .apply(
+                instance,
+                (
+                    category,
+                    damage,
+                    firing,
+                    accuracy,
+                    recoil,
+                    ammo,
+                    reload,
+                    drawTicks,
+                    sounds,
+                    modifications,
+                    melee,
+                    tracer,
+                    condition,
+                    crafting,
+                    vats,
+                    projectile
+                ) -> new WeaponDefinition(
+                    category,
+                    damage,
+                    firing,
+                    accuracy,
+                    recoil,
+                    ammo,
+                    reload,
+                    drawTicks,
+                    sounds,
+                    modifications,
+                    melee,
+                    tracer,
+                    condition,
+                    crafting,
+                    vats,
+                    projectile,
+                    Optional.empty()
+                )
+            )
     );
+
+    public static final Codec<WeaponDefinition> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+            CORE_CODEC.forGetter((WeaponDefinition definition) -> definition),
+            Bash.CODEC.optionalFieldOf("bash").forGetter(WeaponDefinition::bash)
+        ).apply(instance, WeaponDefinition::withBash)
+    );
+
+    private WeaponDefinition withBash(Optional<Bash> bash) {
+        return new WeaponDefinition(
+            category,
+            damage,
+            firing,
+            accuracy,
+            recoil,
+            ammo,
+            reload,
+            drawTicks,
+            sounds,
+            modifications,
+            melee,
+            tracer,
+            condition,
+            crafting,
+            vats,
+            projectile,
+            bash
+        );
+    }
+
+    public boolean canBash() {
+        return bash.isPresent() && !isMelee();
+    }
 
     public boolean usesAmmo() {
         return ammo.usesAmmo();
@@ -99,6 +173,25 @@ public record WeaponDefinition(
                 ExtraCodecs.POSITIVE_INT.optionalFieldOf("fuse_ticks", 200).forGetter(Projectile::fuseTicks),
                 Codec.floatRange(0F, 512F).optionalFieldOf("flat_range", 0F).forGetter(Projectile::flatRange)
             ).apply(instance, Projectile::new)
+        );
+    }
+
+    public record Bash(
+        float damage,
+        float reach,
+        float knockback,
+        int cooldownTicks,
+        int recoveryTicks
+    ) {
+
+        public static final Codec<Bash> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                Codec.floatRange(0F, 512F).optionalFieldOf("damage", 6F).forGetter(Bash::damage),
+                Codec.floatRange(0.5F, 8F).optionalFieldOf("reach", 3F).forGetter(Bash::reach),
+                Codec.floatRange(0F, 10F).optionalFieldOf("knockback", 0.8F).forGetter(Bash::knockback),
+                ExtraCodecs.POSITIVE_INT.optionalFieldOf("cooldown_ticks", 20).forGetter(Bash::cooldownTicks),
+                ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("recovery_ticks", 8).forGetter(Bash::recoveryTicks)
+            ).apply(instance, Bash::new)
         );
     }
 

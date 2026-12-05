@@ -56,6 +56,8 @@ public final class ShooterState {
 
     float lastChargeMultiplier = 1F;
 
+    long nextBashTick;
+
     private int killStreak;
 
     private long lastKillTick = Long.MIN_VALUE / 2;

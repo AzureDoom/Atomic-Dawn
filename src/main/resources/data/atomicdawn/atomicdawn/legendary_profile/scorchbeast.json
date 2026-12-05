@@ -1,0 +1,9 @@
+{
+  "entities": [
+    "atomicdawn:scorchbeast"
+  ],
+  "min_rank": 0,
+  "max_rank": 4,
+  "spawn_chance_multiplier": 1.5,
+  "boss_bar": true
+}

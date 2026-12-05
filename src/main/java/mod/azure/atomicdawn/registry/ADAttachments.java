@@ -11,6 +11,8 @@ import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.camp.CampRegistry;
 import mod.azure.atomicdawn.ghoul.GhoulAppearance;
 import mod.azure.atomicdawn.ghoul.GhoulState;
+import mod.azure.atomicdawn.legendary.LegendaryData;
+import mod.azure.atomicdawn.legendary.PendingExplosions;
 import mod.azure.atomicdawn.limb.LimbState;
 import mod.azure.atomicdawn.lock.LockMap;
 import mod.azure.atomicdawn.mutation.Mutations;
@@ -229,6 +231,20 @@ public final class ADAttachments {
         REGISTER.register(
             "settlement_markers",
             () -> AttachmentType.builder(() -> SettlementMarkers.EMPTY).serialize(SettlementMarkers.MAP_CODEC).build()
+        );
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<LegendaryData>> LEGENDARY = REGISTER.register(
+        "legendary",
+        () -> AttachmentType.builder(() -> LegendaryData.NONE)
+            .serialize(LegendaryData.MAP_CODEC)
+            .sync((holder, to) -> true, LegendaryData.STREAM_CODEC)
+            .build()
+    );
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<PendingExplosions>> LEGENDARY_EXPLOSIONS =
+        REGISTER.register(
+            "legendary_explosions",
+            () -> AttachmentType.builder(() -> PendingExplosions.EMPTY).serialize(PendingExplosions.MAP_CODEC).build()
         );
 
     private ADAttachments() {}

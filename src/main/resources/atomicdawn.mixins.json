@@ -4,7 +4,8 @@
   "package": "mod.azure.atomicdawn.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "FoodDataAccessor"
+    "FoodDataAccessor",
+    "MobLegendarySpawnMixin"
   ],
   "client": [
     "client.AtomicDawnArmMixin",

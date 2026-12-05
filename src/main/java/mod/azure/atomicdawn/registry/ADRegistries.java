@@ -12,6 +12,7 @@ import mod.azure.atomicdawn.camp.CampBlueprint;
 import mod.azure.atomicdawn.camp.CampBuildable;
 import mod.azure.atomicdawn.crafting.TinkerRecipe;
 import mod.azure.atomicdawn.junk.ScrapRecipe;
+import mod.azure.atomicdawn.legendary.LegendaryProfile;
 import mod.azure.atomicdawn.limb.LimbProfile;
 import mod.azure.atomicdawn.npc.NpcModelDefinition;
 import mod.azure.atomicdawn.npc.dialogue.NpcDialogue;
@@ -119,6 +120,10 @@ public final class ADRegistries {
 
     public static final ResourceKey<Registry<LimbProfile>> LIMB_PROFILE = ResourceKey.createRegistryKey(
         AtomicDawn.id("limb_profile")
+    );
+
+    public static final ResourceKey<Registry<LegendaryProfile>> LEGENDARY_PROFILE = ResourceKey.createRegistryKey(
+        AtomicDawn.id("legendary_profile")
     );
 
     public static final ResourceKey<Registry<ScrapRecipe>> SCRAP_RECIPE = ResourceKey.createRegistryKey(

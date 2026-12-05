@@ -58,6 +58,7 @@ public final class WeaponInputHandler {
 
         var inGame = minecraft.gui.screen() == null && minecraft.mouseHandler.isMouseGrabbed() && !player.isSpectator();
         handleActionKeys(definition != null && inGame);
+        handleBash(definition, inGame, now);
 
         if (definition == null) {
             return;
@@ -184,6 +185,18 @@ public final class WeaponInputHandler {
         while (ADKeyMappings.INSPECT.consumeClick()) {
             if (active) {
                 send(WeaponActionPayload.Action.INSPECT);
+            }
+        }
+    }
+
+    private static void handleBash(@Nullable WeaponDefinition definition, boolean inGame, double now) {
+        while (ADKeyMappings.BASH.consumeClick()) {
+            if (
+                inGame && definition != null && definition.canBash() && !VatsClient.isActive()
+                    && ClientWeaponState.canBash(now)
+            ) {
+                ClientWeaponState.onBash(now, definition.bash().orElseThrow());
+                send(WeaponActionPayload.Action.BASH);
             }
         }
     }

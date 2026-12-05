@@ -27,6 +27,7 @@ import mod.azure.atomicdawn.crafting.TinkerRecipe;
 import mod.azure.atomicdawn.helper.ADRegistryUtil;
 import mod.azure.atomicdawn.item.NukaColaEffects;
 import mod.azure.atomicdawn.junk.ScrapRecipe;
+import mod.azure.atomicdawn.legendary.LegendaryProfile;
 import mod.azure.atomicdawn.limb.LimbProfile;
 import mod.azure.atomicdawn.mutation.MutationService;
 import mod.azure.atomicdawn.network.ADNetwork;
@@ -140,6 +141,7 @@ public final class AtomicDawn {
         event.worldRegistry(ADRegistries.CAMP_BUILDABLE, CampBuildable.CODEC, CampBuildable.CODEC);
         event.worldRegistry(ADRegistries.CAMP_BLUEPRINT, CampBlueprint.CODEC, CampBlueprint.NETWORK_CODEC);
         event.worldRegistry(ADRegistries.LIMB_PROFILE, LimbProfile.CODEC, LimbProfile.CODEC);
+        event.worldRegistry(ADRegistries.LEGENDARY_PROFILE, LegendaryProfile.CODEC, LegendaryProfile.CODEC);
         event.worldRegistry(ADRegistries.SCRAP_RECIPE, ScrapRecipe.CODEC, ScrapRecipe.CODEC);
         event.worldRegistry(ADRegistries.FACTION, Faction.CODEC, Faction.CODEC);
         event.worldRegistry(ADRegistries.COMPANION, CompanionProfile.CODEC, CompanionProfile.CODEC);

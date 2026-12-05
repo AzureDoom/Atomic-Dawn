@@ -4,6 +4,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -15,6 +16,7 @@ import mod.azure.atomicdawn.armor.upgrade.ArmorEffectType;
 import mod.azure.atomicdawn.armor.upgrade.ArmorEvents;
 import mod.azure.atomicdawn.ghoul.GhoulService;
 import mod.azure.atomicdawn.helper.ADEntityUtil;
+import mod.azure.atomicdawn.legendary.LegendaryAbility;
 import mod.azure.atomicdawn.mutation.MutationService;
 import mod.azure.atomicdawn.pipboy.PipBoyService;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
@@ -36,7 +38,8 @@ public final class RadiationService {
     );
 
     public static boolean immune(LivingEntity entity) {
-        return entity instanceof PowerArmorEntity || ADEntityUtil.isIn(entity, RADIATION_IMMUNE);
+        return entity instanceof PowerArmorEntity || ADEntityUtil.isIn(entity, RADIATION_IMMUNE)
+            || LegendaryAbility.EPIC_RADIOACTIVE.has(entity);
     }
 
     private RadiationService() {}
@@ -52,6 +55,10 @@ public final class RadiationService {
     public static float resistanceMultiplier(LivingEntity entity) {
         var effect = entity.getEffect(ADMobEffects.RAD_RESISTANCE);
         return effect == null ? 1F : (float) Math.pow(0.5, effect.getAmplifier() + 1);
+    }
+
+    public static void expose(LivingEntity entity, float amount, Entity source) {
+        expose(entity, amount * LegendaryAbility.radiationMultiplier(source));
     }
 
     public static void expose(LivingEntity entity, float amount) {

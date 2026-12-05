@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "atomicdawn:10mm_pistol",
+    "atomicdawn:hunting_rifle",
+    "atomicdawn:combat_shotgun",
+    "atomicdawn:laser_rifle",
+    "atomicdawn:fat_man"
+  ]
+}

@@ -15,8 +15,15 @@ import net.minecraft.world.phys.HitResult;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.helper.ADEntityUtil;
+import mod.azure.atomicdawn.perks.PerkCombat;
+import mod.azure.atomicdawn.registry.ADDamageTypes;
+import mod.azure.atomicdawn.registry.ADSounds;
+import mod.azure.atomicdawn.special.SpecialStatResolver;
 import mod.azure.atomicdawn.weapon.action.ShooterState;
+import mod.azure.atomicdawn.weapon.definition.WeaponCategory;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
+import mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment;
+import mod.azure.atomicdawn.weapon.legendary.LegendaryHooks;
 
 public final class MeleeResolver {
 
@@ -132,6 +139,81 @@ public final class MeleeResolver {
                 0.2,
                 0.2,
                 0.2
+            );
+        }
+        return true;
+    }
+
+    public static boolean bash(ServerLevel level, ServerPlayer attacker, WeaponDefinition.Bash bash) {
+        var eye = attacker.getEyePosition();
+        var maxEnd = eye.add(attacker.getViewVector(1F).scale(bash.reach()));
+        var blockHit = level.clip(
+            new ClipContext(eye, maxEnd, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, attacker)
+        );
+        var end = blockHit.getType() == HitResult.Type.MISS ? maxEnd : blockHit.getLocation();
+        var hit = ProjectileUtil.getEntityHitResult(
+            attacker,
+            eye,
+            end,
+            attacker.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0),
+            target -> target != attacker && target != attacker.getVehicle() && target.isPickable()
+                && !target.isSpectator(),
+            eye.distanceToSqr(end)
+        );
+        if (hit == null) {
+            return false;
+        }
+        var target = hit.getEntity();
+        var amount = bash.damage() * (float) AtomicDawn.CONFIG.common.combat.bash.BASH_DAMAGE_MULTIPLIER
+            * (1F + SpecialStatResolver.resolve(attacker).damageBonus(WeaponCategory.MELEE, false, true))
+            * PerkCombat.outgoingMultiplier(attacker, target, WeaponCategory.MELEE, false, false)
+            * FourthStarEquipment.outgoing(attacker, true);
+        for (var behavior : LegendaryHooks.held(attacker)) {
+            amount *= behavior.bashMultiplier();
+        }
+        if (amount <= 0F) {
+            return false;
+        }
+        if (target instanceof LivingEntity living) {
+            living.setInvulnerableTime(0);
+        }
+        boolean accepted;
+        PerkCombat.beginWeaponHit();
+        try {
+            accepted = ADEntityUtil.hurt(
+                target,
+                level,
+                ADDamageTypes.source(level, ADDamageTypes.MELEE, attacker),
+                amount
+            );
+        } finally {
+            PerkCombat.endWeaponHit();
+        }
+        if (!accepted) {
+            return false;
+        }
+        knockback(attacker, target, bash.knockback());
+        level.playSound(
+            null,
+            target.getX(),
+            target.getY(),
+            target.getZ(),
+            ADSounds.WEAPON_BASH_IMPACT.get(),
+            SoundSource.PLAYERS,
+            1F,
+            0.9F + attacker.getRandom().nextFloat() * 0.2F
+        );
+        if (AtomicDawn.CONFIG.common.combat.weapons.IMPACT_PARTICLES) {
+            level.sendParticles(
+                ParticleTypes.CRIT,
+                hit.getLocation().x,
+                hit.getLocation().y,
+                hit.getLocation().z,
+                6,
+                0.2,
+                0.2,
+                0.2,
+                0.15
             );
         }
         return true;

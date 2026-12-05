@@ -38,6 +38,7 @@ public record WeaponActionPayload(Action action) implements CustomPacketPayload 
             case TRIGGER_PRESS -> WeaponActions.triggerPress(player);
             case TRIGGER_RELEASE -> WeaponActions.triggerRelease(player);
             case ARM_CRITICAL -> VatsActions.armCritical(player);
+            case BASH -> WeaponActions.tryBash(player);
         }
     }
 
@@ -49,7 +50,8 @@ public record WeaponActionPayload(Action action) implements CustomPacketPayload 
         INSPECT,
         TRIGGER_PRESS,
         TRIGGER_RELEASE,
-        ARM_CRITICAL;
+        ARM_CRITICAL,
+        BASH;
 
         private static final Action[] VALUES = values();
 

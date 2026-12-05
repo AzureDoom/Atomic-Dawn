@@ -17,6 +17,8 @@ public final class ADKeyMappings {
 
     public static final KeyMapping INSPECT = key("inspect", InputConstants.KEY_H);
 
+    public static final KeyMapping BASH = key("bash", InputConstants.KEY_C);
+
     public static final KeyMapping VATS = key("vats", InputConstants.KEY_V);
 
     public static final KeyMapping CRITICAL = key("critical", InputConstants.KEY_G);
@@ -50,6 +52,7 @@ public final class ADKeyMappings {
         event.register(RELOAD);
         event.register(FIRE_MODE);
         event.register(INSPECT);
+        event.register(BASH);
         event.register(VATS);
         event.register(CRITICAL);
         event.register(PIPBOY);
