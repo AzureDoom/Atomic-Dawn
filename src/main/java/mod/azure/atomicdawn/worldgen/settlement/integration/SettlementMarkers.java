@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.server.level.ServerLevel;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +45,7 @@ public record SettlementMarkers(Map<String, List<Integer>> processed) {
             return this;
         }
         var copy = new HashMap<>(processed);
-        var list = new java.util.ArrayList<>(copy.getOrDefault(settlement, List.of()));
+        var list = new ArrayList<>(copy.getOrDefault(settlement, List.of()));
         list.add(marker);
         copy.put(settlement, list);
         return new SettlementMarkers(copy);

@@ -62,6 +62,7 @@ public final class ADCreativeTabs {
                 output.accept(ADItems.CAMP_STASH.get());
                 output.accept(ADItems.SCRAPBOX.get());
                 output.accept(ADItems.VAULT_DOOR.get());
+                output.accept(ADItems.TERMINAL.get());
                 output.accept(ADItems.WASTE_BARREL.get());
                 output.accept(ADItems.LEAKING_WASTE_BARREL.get());
                 output.accept(ADItems.TOXIC_SLUDGE.get());

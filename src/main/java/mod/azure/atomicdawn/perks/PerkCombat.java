@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -310,7 +311,7 @@ public final class PerkCombat {
         return mark != null && now < mark.weakenUntil ? mark.weaken : 0F;
     }
 
-    static boolean roll(net.minecraft.util.RandomSource random, float chance) {
+    static boolean roll(RandomSource random, float chance) {
         return chance > 0F && random.nextFloat() < Math.min(1F, chance);
     }
 

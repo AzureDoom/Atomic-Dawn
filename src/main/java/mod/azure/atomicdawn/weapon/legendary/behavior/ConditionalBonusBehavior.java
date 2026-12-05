@@ -4,11 +4,14 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import org.jetbrains.annotations.NotNull;
 
+import mod.azure.atomicdawn.limb.LimbService;
 import mod.azure.atomicdawn.registry.ADDataComponents;
+import mod.azure.atomicdawn.registry.ADMobEffects;
 import mod.azure.atomicdawn.vats.BodyPart;
 import mod.azure.atomicdawn.weapon.legendary.LegendaryBehavior;
 import mod.azure.atomicdawn.weapon.legendary.LegendaryContext;
@@ -79,13 +82,13 @@ public record ConditionalBonusBehavior(
             return switch (this) {
                 case BURNING -> context.target().isOnFire();
                 case POISONED -> context.target() instanceof LivingEntity living
-                    && living.hasEffect(net.minecraft.world.effect.MobEffects.POISON);
+                    && living.hasEffect(MobEffects.POISON);
                 case BLEEDING -> context.target() instanceof LivingEntity living
-                    && living.hasEffect(mod.azure.atomicdawn.registry.ADMobEffects.BLEEDING);
+                    && living.hasEffect(ADMobEffects.BLEEDING);
                 case WEAK_POINT -> context.target() instanceof LivingEntity living
                     && (shooter.vatsActive()
                         ? shooter.vatsPart() == BodyPart.HEAD
-                        : mod.azure.atomicdawn.limb.LimbService.resolve(
+                        : LimbService.resolve(
                             living,
                             context.hitPosition()
                         ) == BodyPart.HEAD);

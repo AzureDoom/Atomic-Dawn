@@ -16,8 +16,6 @@ public final class PowerArmorArmMesh {
 
     public static final float HAND_OFFSET = 9.5F;
 
-    // Rider hand item pivot Y (14.24) minus the forearm mesh origin offset (7).
-    // Weapon rigs point +Y from this grip toward the shoulder.
     public static final float WEAPON_HAND_OFFSET = 7.24F;
 
     private static final float[][] RIGHT_FRAME = {

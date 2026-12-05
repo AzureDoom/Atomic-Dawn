@@ -121,7 +121,7 @@ public final class ADSurfaceRules {
 
     private static MaterialRule palette(
         HolderGetter<Biome> biomes,
-        net.minecraft.resources.ResourceKey<Biome> biome,
+        ResourceKey<Biome> biome,
         Block exposed,
         Block underwater
     ) {

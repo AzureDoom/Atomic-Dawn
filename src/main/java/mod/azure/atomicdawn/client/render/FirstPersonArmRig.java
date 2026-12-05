@@ -3,6 +3,7 @@ package mod.azure.atomicdawn.client.render;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import com.mojang.math.Axis;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -105,7 +106,7 @@ public final class FirstPersonArmRig {
                             )
                         );
                     } catch (Exception ex) {
-                        com.mojang.logging.LogUtils.getLogger().warn("Invalid arm rig {}", id, ex);
+                        LogUtils.getLogger().warn("Invalid arm rig {}", id, ex);
                     }
                 });
             profiles = Map.copyOf(loaded);

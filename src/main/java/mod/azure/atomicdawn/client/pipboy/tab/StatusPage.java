@@ -57,7 +57,7 @@ final class StatusPage {
                 ? Math.round(GhoulService.state(player).glow()) + "/" + Math.round(GhoulService.maxGlow(player))
                 : Math.round(rads) + "/" + Math.round(RadiationService.maxRads()),
             Math.round(ap.points()) + "/" + Math.round(maxAp),
-            mod.azure.atomicdawn.weapon.action.VatsActions.criticalReady(player, ap)
+            VatsActions.criticalReady(player, ap)
                 ? Component.translatable("pipboy.atomicdawn.status.ready").getString()
                 : Math.round(ap.critical()) + "%",
             xpInto + "/" + SpecialXp.requiredXp(progress.level())

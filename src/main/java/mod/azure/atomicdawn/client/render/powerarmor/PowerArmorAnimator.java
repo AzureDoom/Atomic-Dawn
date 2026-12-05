@@ -10,6 +10,7 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 import mod.azure.atomicdawn.AtomicDawn;
@@ -63,7 +64,7 @@ public class PowerArmorAnimator extends AzEntityAnimator<PowerArmorEntity> {
         avatar.walkAnimationPos = walk.position;
         avatar.walkAnimationSpeed = emptyHanded
             ? 0F
-            : net.minecraft.util.Mth.lerp(
+            : Mth.lerp(
                 partialTicks,
                 walk.speedOld,
                 walk.speed

@@ -53,6 +53,8 @@ import mod.azure.atomicdawn.client.render.powerarmor.PowerArmorStationRenderer;
 import mod.azure.atomicdawn.client.render.scorchbeast.ScorchbeastRenderer;
 import mod.azure.atomicdawn.client.render.scorched.ScorchedRenderer;
 import mod.azure.atomicdawn.client.render.supermutant.SuperMutantRenderer;
+import mod.azure.atomicdawn.client.render.terminal.TerminalItemRenderer;
+import mod.azure.atomicdawn.client.render.terminal.TerminalRenderer;
 import mod.azure.atomicdawn.client.render.vault.VaultDoorRenderer;
 import mod.azure.atomicdawn.client.render.workbench.ArmorBenchItemRenderer;
 import mod.azure.atomicdawn.client.render.workbench.ArmorBenchRenderer;
@@ -100,6 +102,9 @@ public final class AtomicDawnClient {
             () -> AzItemRendererRegistry.register(ADItems.ARMOR_BENCH.get(), ArmorBenchItemRenderer::new)
         );
         event.enqueueWork(
+            () -> AzItemRendererRegistry.register(ADItems.TERMINAL.get(), TerminalItemRenderer::new)
+        );
+        event.enqueueWork(
             () -> AzItemRendererRegistry.register(
                 ADItems.POWER_ARMOR_STATION.get(),
                 PowerArmorItemRenderers.Station::new
@@ -140,6 +145,7 @@ public final class AtomicDawnClient {
         event.registerBlockEntityRenderer(ADBlockEntities.TINKERS_BENCH.get(), ignored -> new TinkersBenchRenderer());
         event.registerBlockEntityRenderer(ADBlockEntities.ARMOR_BENCH.get(), ignored -> new ArmorBenchRenderer());
         event.registerBlockEntityRenderer(ADBlockEntities.VAULT_DOOR.get(), ignored -> new VaultDoorRenderer());
+        event.registerBlockEntityRenderer(ADBlockEntities.TERMINAL.get(), ignored -> new TerminalRenderer());
         event.registerEntityRenderer(ADEntities.MINI_NUKE.get(), MiniNukeRenderer::new);
         event.registerEntityRenderer(ADEntities.FALLOUT_CLOUD.get(), NoopRenderer::new);
         event.registerEntityRenderer(ADEntities.POWER_ARMOR.get(), PowerArmorRenderer::new);

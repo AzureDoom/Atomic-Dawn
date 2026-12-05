@@ -89,7 +89,7 @@ public final class HitscanResolver {
             var beamEnd = tracerEnd;
             definition.tracer().ifPresent(tracer -> {
                 if (definition.category() == WeaponCategory.ENERGY) {
-                    LaserBeams.send(level, Muzzle.position(shooter), beamEnd, tracer);
+                    LaserBeams.send(level, shooter, Muzzle.position(shooter), beamEnd, tracer);
                 } else {
                     drawTracer(level, shooter, beamEnd, tracer);
                 }

@@ -22,6 +22,7 @@ import mod.azure.atomicdawn.camp.CampStashBlock;
 import mod.azure.atomicdawn.junk.ScrapboxBlock;
 import mod.azure.atomicdawn.pipboy.light.PipBoyLightBlock;
 import mod.azure.atomicdawn.powerarmor.PowerArmorStationBlock;
+import mod.azure.atomicdawn.terminal.block.TerminalBlock;
 import mod.azure.atomicdawn.vault.VaultDoorBlock;
 
 public final class ADBlocks {
@@ -75,6 +76,20 @@ public final class ADBlocks {
             .sound(SoundType.METAL)
             .requiresCorrectToolForDrops()
             .noOcclusion()
+            .isViewBlocking((ignored, ignored2, ignored3, ignored4) -> false)
+            .isSuffocating((ignored, ignored2, ignored3) -> false)
+            .pushReaction(PushReaction.IMMOVEABLE)
+    );
+
+    public static final DeferredBlock<TerminalBlock> TERMINAL = REGISTER.registerBlock(
+        "terminal",
+        TerminalBlock::new,
+        properties -> properties.mapColor(MapColor.METAL)
+            .strength(3.0F, 6.0F)
+            .sound(SoundType.METAL)
+            .requiresCorrectToolForDrops()
+            .noOcclusion()
+            .lightLevel(state -> state.getValue(TerminalBlock.POWERED) ? 4 : 0)
             .isViewBlocking((ignored, ignored2, ignored3, ignored4) -> false)
             .isSuffocating((ignored, ignored2, ignored3) -> false)
             .pushReaction(PushReaction.IMMOVEABLE)

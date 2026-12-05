@@ -2258,6 +2258,11 @@
           ]
         },
         {
+          "name": "laser_muzzle",
+          "parent": "barrel",
+          "pivot": [0, 8.4375, -11.5]
+        },
+        {
           "name": "stock",
           "parent": "weapon",
           "pivot": [

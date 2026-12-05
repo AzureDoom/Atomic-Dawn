@@ -7,7 +7,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class ADNetwork {
 
-    private static final String PROTOCOL_VERSION = "25";
+    private static final String PROTOCOL_VERSION = "27";
 
     private ADNetwork() {}
 
@@ -134,6 +134,16 @@ public final class ADNetwork {
             CampBlueprintPayload.STREAM_CODEC,
             CampBlueprintPayload::handleOnServer
         );
+        registrar.playToServer(
+            TerminalRequestPayload.TYPE,
+            TerminalRequestPayload.STREAM_CODEC,
+            TerminalRequestPayload::handleOnServer
+        );
+        registrar.playToClient(TerminalOpenPayload.TYPE, TerminalOpenPayload.STREAM_CODEC);
+        registrar.playToClient(TerminalPagePayload.TYPE, TerminalPagePayload.STREAM_CODEC);
+        registrar.playToClient(TerminalHackPayload.TYPE, TerminalHackPayload.STREAM_CODEC);
+        registrar.playToClient(TerminalResultPayload.TYPE, TerminalResultPayload.STREAM_CODEC);
+        registrar.playToClient(TerminalClosePayload.TYPE, TerminalClosePayload.STREAM_CODEC);
     }
 
     public static void sendTo(ServerPlayer player, CustomPacketPayload payload) {

@@ -12,20 +12,7 @@ import net.neoforged.neoforge.registries.RegistryBuilder;
 import java.util.function.Function;
 
 import mod.azure.atomicdawn.AtomicDawn;
-import mod.azure.atomicdawn.weapon.legendary.behavior.AntiArmorBehavior;
-import mod.azure.atomicdawn.weapon.legendary.behavior.BloodiedBehavior;
-import mod.azure.atomicdawn.weapon.legendary.behavior.ConditionalBonusBehavior;
-import mod.azure.atomicdawn.weapon.legendary.behavior.DefenseBehavior;
-import mod.azure.atomicdawn.weapon.legendary.behavior.ExplosiveBehavior;
-import mod.azure.atomicdawn.weapon.legendary.behavior.FuriousBehavior;
-import mod.azure.atomicdawn.weapon.legendary.behavior.HitEffectBehavior;
-import mod.azure.atomicdawn.weapon.legendary.behavior.InstigatingBehavior;
-import mod.azure.atomicdawn.weapon.legendary.behavior.KillEffectBehavior;
-import mod.azure.atomicdawn.weapon.legendary.behavior.MedicBehavior;
-import mod.azure.atomicdawn.weapon.legendary.behavior.ScalingBonusBehavior;
-import mod.azure.atomicdawn.weapon.legendary.behavior.SimpleBehaviors;
-import mod.azure.atomicdawn.weapon.legendary.behavior.SpecialBonusBehavior;
-import mod.azure.atomicdawn.weapon.legendary.behavior.TargetBonusBehavior;
+import mod.azure.atomicdawn.weapon.legendary.behavior.*;
 
 @SuppressWarnings("unused")
 public final class LegendaryBehaviors {
@@ -93,8 +80,8 @@ public final class LegendaryBehaviors {
     public static final DeferredHolder<MapCodec<? extends LegendaryBehavior>, MapCodec<SimpleBehaviors.CriticalCharge>> CRITICAL_CHARGE =
         REGISTER.register("critical_charge", () -> SimpleBehaviors.CriticalCharge.CODEC);
 
-    public static final DeferredHolder<MapCodec<? extends LegendaryBehavior>, MapCodec<mod.azure.atomicdawn.weapon.legendary.behavior.FourthStarBehavior>> FOURTH_STAR =
-        REGISTER.register("fourth_star", () -> mod.azure.atomicdawn.weapon.legendary.behavior.FourthStarBehavior.CODEC);
+    public static final DeferredHolder<MapCodec<? extends LegendaryBehavior>, MapCodec<FourthStarBehavior>> FOURTH_STAR =
+        REGISTER.register("fourth_star", () -> FourthStarBehavior.CODEC);
 
     private LegendaryBehaviors() {}
 

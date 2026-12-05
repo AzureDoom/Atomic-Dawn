@@ -2,6 +2,7 @@ package mod.azure.atomicdawn.powerarmor.upgrade;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -9,14 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.EnumMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.WeakHashMap;
+import java.util.*;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
@@ -77,7 +71,7 @@ public final class PowerArmorBonuses {
 
     private static PowerArmorBonuses compute(RegistryAccess access, ItemStack[] pieces) {
         var result = new PowerArmorBonuses();
-        var fourthStarCounts = new java.util.HashMap<net.minecraft.resources.Identifier, Integer>();
+        var fourthStarCounts = new HashMap<Identifier, Integer>();
         for (var slot : PowerArmorSlot.all()) {
             var stack = pieces[slot.ordinal()];
             if (

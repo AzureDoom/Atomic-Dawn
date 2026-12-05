@@ -62,7 +62,7 @@ public final class FalloutActionPointsHud implements ADHudLayer {
         );
         if (definition != null && (ap.critical() > 0F || VatsClient.isActive())) {
             var critical = ADColors.argb(AtomicDawn.CONFIG.client.hud.vatsColors.VATS_COLOR_CRITICAL, 0xFFFFE066);
-            var critColor = mod.azure.atomicdawn.weapon.action.VatsActions.criticalReady(player, ap)
+            var critColor = VatsActions.criticalReady(player, ap)
                 ? critical
                 : FalloutHud.scale(critical, 0.6F, 0xFF);
             FalloutHud.thin(graphics, x, y, barWidth, ap.critical() / ActionPoints.CRITICAL_FULL, critColor);

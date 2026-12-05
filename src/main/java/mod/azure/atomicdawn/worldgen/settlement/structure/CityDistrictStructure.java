@@ -16,11 +16,9 @@ import java.util.Optional;
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.helper.ADRegistryUtil;
 import mod.azure.atomicdawn.registry.ADStructureTypes;
+import mod.azure.atomicdawn.worldgen.settlement.data.CityDefinition;
 import mod.azure.atomicdawn.worldgen.settlement.data.SettlementDefinitions;
-import mod.azure.atomicdawn.worldgen.settlement.planning.CityDistrictPlanner;
-import mod.azure.atomicdawn.worldgen.settlement.planning.CityLayout;
-import mod.azure.atomicdawn.worldgen.settlement.planning.PlanResult;
-import mod.azure.atomicdawn.worldgen.settlement.planning.RejectReason;
+import mod.azure.atomicdawn.worldgen.settlement.planning.*;
 
 public class CityDistrictStructure extends Structure {
 
@@ -145,8 +143,8 @@ public class CityDistrictStructure extends Structure {
     private static boolean conflicts(
         GenerationContext context,
         SettlementGeneration.WorldView view,
-        mod.azure.atomicdawn.worldgen.settlement.data.CityDefinition definition,
-        mod.azure.atomicdawn.worldgen.settlement.planning.SettlementSpecs.CitySpec spec,
+        CityDefinition definition,
+        SettlementSpecs.CitySpec spec,
         CityLayout.City city
     ) {
         if (definition.avoidStructureSets().isEmpty()) {

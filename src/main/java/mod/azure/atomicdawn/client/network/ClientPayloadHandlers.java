@@ -19,6 +19,7 @@ import mod.azure.atomicdawn.client.radiation.HealthClampClient;
 import mod.azure.atomicdawn.client.screen.TinkersBenchScreen;
 import mod.azure.atomicdawn.client.screen.WorkbenchScreen;
 import mod.azure.atomicdawn.client.storage.StorageClient;
+import mod.azure.atomicdawn.client.terminal.TerminalClient;
 import mod.azure.atomicdawn.client.vats.VatsClient;
 import mod.azure.atomicdawn.network.CampRestorePayload;
 import mod.azure.atomicdawn.network.CampSyncPayload;
@@ -39,6 +40,11 @@ import mod.azure.atomicdawn.network.PowerArmorLandingPayload;
 import mod.azure.atomicdawn.network.ReloadStatusPayload;
 import mod.azure.atomicdawn.network.SpecialResultPayload;
 import mod.azure.atomicdawn.network.StorageOpenPayload;
+import mod.azure.atomicdawn.network.TerminalClosePayload;
+import mod.azure.atomicdawn.network.TerminalHackPayload;
+import mod.azure.atomicdawn.network.TerminalOpenPayload;
+import mod.azure.atomicdawn.network.TerminalPagePayload;
+import mod.azure.atomicdawn.network.TerminalResultPayload;
 import mod.azure.atomicdawn.network.VatsShotPayload;
 import mod.azure.atomicdawn.network.WorkbenchResultPayload;
 
@@ -71,6 +77,11 @@ public final class ClientPayloadHandlers {
         event.register(NpcPickerPayload.TYPE, (payload, ignored) -> NpcClient.onPicker(payload));
         event.register(LockpickOpenPayload.TYPE, (payload, ignored) -> LockpickClient.onOpen(payload));
         event.register(LockpickStatePayload.TYPE, (payload, ignored) -> LockpickClient.onState(payload));
+        event.register(TerminalOpenPayload.TYPE, (payload, ignored) -> TerminalClient.onOpen(payload));
+        event.register(TerminalPagePayload.TYPE, (payload, ignored) -> TerminalClient.onPage(payload));
+        event.register(TerminalHackPayload.TYPE, (payload, ignored) -> TerminalClient.onHack(payload));
+        event.register(TerminalResultPayload.TYPE, (payload, ignored) -> TerminalClient.onResult(payload));
+        event.register(TerminalClosePayload.TYPE, (payload, ignored) -> TerminalClient.onClose(payload));
         event.register(CampSyncPayload.TYPE, (payload, ignored) -> CampClientState.accept(payload));
         event.register(CampRestorePayload.TYPE, (payload, ignored) -> CampRestoreClient.accept(payload));
         event.register(

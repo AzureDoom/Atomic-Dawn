@@ -9,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 
+import mod.azure.atomicdawn.client.effect.LaserBeamRenderer;
 import mod.azure.atomicdawn.entity.supermutant.SuperMutantEntity;
 
 public class SuperMutantItemLayer extends AzBlockAndItemLayer<UUID, SuperMutantEntity> {
@@ -54,6 +55,7 @@ public class SuperMutantItemLayer extends AzBlockAndItemLayer<UUID, SuperMutantE
         poseStack.pushPose();
         poseStack.rotate(Axis.XP.rotationDegrees(-90F));
         poseStack.scale(SCALE, SCALE, SCALE);
+        LaserBeamRenderer.registerHeldWeapon(animatable, itemStack);
         super.renderItemForBone(context, bone, itemStack, animatable);
         poseStack.popPose();
     }

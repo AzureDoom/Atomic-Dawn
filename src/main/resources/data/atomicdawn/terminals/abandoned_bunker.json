@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "title_key": "terminal.atomicdawn.abandoned_bunker.title",
+  "security_level": 2,
+  "shared_unlock": false,
+  "start_page": "main",
+  "pages": {
+    "main": {
+      "title_key": "terminal.atomicdawn.abandoned_bunker.main",
+      "entries": [
+        {
+          "label_key": "terminal.atomicdawn.abandoned_bunker.personnel",
+          "target": "personnel"
+        },
+        {
+          "label_key": "terminal.atomicdawn.abandoned_bunker.maintenance",
+          "target": "maintenance"
+        },
+        {
+          "label_key": "terminal.atomicdawn.abandoned_bunker.unlock",
+          "action": "unlock_bunker_door"
+        },
+        {
+          "label_key": "terminal.atomicdawn.abandoned_bunker.seal",
+          "action": "seal_bunker_door"
+        }
+      ]
+    },
+    "personnel": {
+      "title_key": "terminal.atomicdawn.abandoned_bunker.personnel",
+      "body_keys": [
+        "terminal.atomicdawn.abandoned_bunker.personnel.1",
+        "terminal.atomicdawn.abandoned_bunker.personnel.2",
+        "terminal.atomicdawn.abandoned_bunker.personnel.3"
+      ],
+      "entries": [
+        {
+          "label_key": "terminal.atomicdawn.abandoned_bunker.download",
+          "action": "download_log"
+        }
+      ]
+    },
+    "maintenance": {
+      "title_key": "terminal.atomicdawn.abandoned_bunker.maintenance",
+      "body_keys": [
+        "terminal.atomicdawn.abandoned_bunker.maintenance.1",
+        "terminal.atomicdawn.abandoned_bunker.maintenance.2"
+      ],
+      "entries": [
+        {
+          "label_key": "terminal.atomicdawn.abandoned_bunker.mark_exit",
+          "action": "mark_exit"
+        }
+      ]
+    }
+  },
+  "actions": {
+    "unlock_bunker_door": {
+      "type": "atomicdawn:door_control",
+      "target": "main_security_door",
+      "operation": "unlock"
+    },
+    "seal_bunker_door": {
+      "type": "atomicdawn:door_control",
+      "target": "main_security_door",
+      "operation": "lock",
+      "lock_level": "master"
+    },
+    "download_log": {
+      "type": "atomicdawn:pipboy_discovery",
+      "holotape": "atomicdawn:last_shift"
+    },
+    "mark_exit": {
+      "type": "atomicdawn:pipboy_discovery",
+      "waypoint": "emergency_exit",
+      "waypoint_name": "Bunker Exit",
+      "color": 1
+    }
+  },
+  "targets": {
+    "main_security_door": [
+      2,
+      0,
+      0
+    ],
+    "emergency_exit": [
+      0,
+      0,
+      -8
+    ]
+  }
+}

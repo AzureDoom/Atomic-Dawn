@@ -1,19 +1,8 @@
 package mod.azure.atomicdawn.worldgen.settlement.planning;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 final class PlotAllocator {
-
-    private static final int PICK_ATTEMPTS = 3;
-
-    private static final int CURSOR_STEP = 3;
-
-    private static final int LANDMARK_STEP = 2;
-
-    private static final int GAP_JITTER = 6;
 
     private final SettlementSpecs.TerrainLimits limits;
 
@@ -68,8 +57,8 @@ final class PlotAllocator {
 
     boolean placeLandmark(String category, List<RoadPlanner.Frontage> frontages) {
         for (var frontage : frontages) {
-            for (var along = frontage.from(); along <= frontage.to(); along += LANDMARK_STEP) {
-                for (var attempt = 0; attempt < PICK_ATTEMPTS; attempt++) {
+            for (var along = frontage.from(); along <= frontage.to(); along += 2) {
+                for (var attempt = 0; attempt < 3; attempt++) {
                     var spec = pick(category);
                     if (spec == null) {
                         return false;
@@ -99,7 +88,7 @@ final class PlotAllocator {
                 while (cursors[i] <= frontage.to()) {
                     BuildingPlan plan = null;
                     SettlementSpecs.BuildingSpec chosen = null;
-                    for (var attempt = 0; attempt < PICK_ATTEMPTS && plan == null; attempt++) {
+                    for (var attempt = 0; attempt < 3 && plan == null; attempt++) {
                         chosen = pick(null);
                         if (chosen == null) {
                             return;
@@ -109,11 +98,11 @@ final class PlotAllocator {
                     if (plan != null) {
                         commit(plan);
                         var far = frontage.axis() == RoadPlan.Axis.X ? plan.bounds().maxX() : plan.bounds().maxZ();
-                        cursors[i] = far + Math.max(1, chosen.clearance()) + 1 + random.nextInt(GAP_JITTER);
+                        cursors[i] = far + Math.max(1, chosen.clearance()) + 1 + random.nextInt(6);
                         progress = true;
                         break;
                     }
-                    cursors[i] += CURSOR_STEP;
+                    cursors[i] += 3;
                 }
             }
         }
@@ -123,10 +112,10 @@ final class PlotAllocator {
         var candidates = style.buildings()
             .stream()
             .map(entry -> buildings.get(entry.id()))
-            .filter(java.util.Objects::nonNull)
+            .filter(Objects::nonNull)
             .filter(spec -> !spec.category().equals("lot") && !spec.category().equals("plaza"))
             .sorted(
-                java.util.Comparator.comparingInt((SettlementSpecs.BuildingSpec spec) -> spec.sizeX() * spec.sizeZ())
+                Comparator.comparingInt((SettlementSpecs.BuildingSpec spec) -> spec.sizeX() * spec.sizeZ())
                     .thenComparing(SettlementSpecs.BuildingSpec::id)
             )
             .toList();

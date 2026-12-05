@@ -28,6 +28,7 @@ import mod.azure.atomicdawn.radiation.RadStorm;
 import mod.azure.atomicdawn.radiation.Radiation;
 import mod.azure.atomicdawn.special.SpecialProgress;
 import mod.azure.atomicdawn.story.StoryState;
+import mod.azure.atomicdawn.terminal.session.TerminalRecord;
 import mod.azure.atomicdawn.thirst.Thirst;
 import mod.azure.atomicdawn.vats.ActionPoints;
 import mod.azure.atomicdawn.weapon.action.ShooterState;
@@ -173,6 +174,15 @@ public final class ADAttachments {
                 .serialize(GhoulAppearance.MAP_CODEC)
                 .copyOnDeath()
                 .sync((holder, to) -> true, GhoulAppearance.STREAM_CODEC)
+                .build()
+        );
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<TerminalRecord>> TERMINALS = REGISTER
+        .register(
+            "terminals",
+            () -> AttachmentType.builder(() -> TerminalRecord.EMPTY)
+                .serialize(TerminalRecord.MAP_CODEC)
+                .copyOnDeath()
                 .build()
         );
 

@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -27,6 +28,7 @@ import mod.azure.atomicdawn.armor.upgrade.ArmorBonuses;
 import mod.azure.atomicdawn.armor.upgrade.ArmorEffectType;
 import mod.azure.atomicdawn.helper.ADEntityUtil;
 import mod.azure.atomicdawn.party.PartyService;
+import mod.azure.atomicdawn.perks.PerkCombat;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
 import mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorBonuses;
 import mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorEffectType;
@@ -131,7 +133,7 @@ public final class FourthStarEquipment {
         var source = event.getSource();
         if (
             source.getEntity() instanceof ServerPlayer attacker && source.is(DamageTypes.PLAYER_ATTACK)
-                && !mod.azure.atomicdawn.perks.PerkCombat.inWeaponHit()
+                && !PerkCombat.inWeaponHit()
         ) {
             event.setAmount(event.getAmount() * outgoing(attacker, true));
         }
@@ -337,7 +339,7 @@ public final class FourthStarEquipment {
                         e -> hostile(player, e) && e.distanceToSqr(player) <= 9
                     )
                 ) {
-                    if (target.canBeAffected(new MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 20))) {
+                    if (target.canBeAffected(new MobEffectInstance(MobEffects.POISON, 20))) {
                         ADEntityUtil.hurt(target, level, level.damageSources().magic(), miasma);
                     }
                 }

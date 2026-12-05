@@ -19,6 +19,8 @@ import mod.azure.atomicdawn.weapon.action.ShooterState;
 import mod.azure.atomicdawn.weapon.definition.WeaponCategory;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
 import mod.azure.atomicdawn.weapon.instance.Weapons;
+import mod.azure.atomicdawn.weapon.legendary.FourthStarCombat;
+import mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment;
 import mod.azure.atomicdawn.weapon.legendary.LegendaryBehavior;
 import mod.azure.atomicdawn.weapon.legendary.LegendaryContext;
 import mod.azure.atomicdawn.weapon.modification.ModificationResolver;
@@ -51,7 +53,7 @@ public final class DamageApplier {
         var perkBonus = SpecialStatResolver.resolve(attacker).damageBonus(category, automatic, melee);
         var total = amount * (float) AtomicDawn.CONFIG.common.combat.weapons.DAMAGE_MULTIPLIER * (1F + perkBonus)
             * PerkCombat.outgoingMultiplier(attacker, target, category, automatic, vats);
-        total *= mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment.outgoing(attacker, melee);
+        total *= FourthStarEquipment.outgoing(attacker, melee);
         var penetration = PerkCombat.armorPenetration(attacker, category, automatic);
         for (var behavior : behaviors) {
             total *= behavior.damageMultiplier(context);
@@ -67,8 +69,8 @@ public final class DamageApplier {
         }
 
         var wasAlive = target instanceof LivingEntity living && living.isAlive();
-        var fractures = mod.azure.atomicdawn.weapon.legendary.FourthStarCombat.has(level, weapon, "fracturers");
-        var before = fractures ? mod.azure.atomicdawn.weapon.legendary.FourthStarCombat.crippleMask(target) : 0;
+        var fractures = FourthStarCombat.has(level, weapon, "fracturers");
+        var before = fractures ? FourthStarCombat.crippleMask(target) : 0;
         boolean accepted;
         resetInvulnerability(target);
         PerkCombat.beginWeaponHit();
@@ -93,7 +95,7 @@ public final class DamageApplier {
             }
         }
         if (fractures) {
-            mod.azure.atomicdawn.weapon.legendary.FourthStarCombat.fracture(context, before);
+            FourthStarCombat.fracture(context, before);
         }
         PerkCombat.onHit(level, attacker, target, category, automatic, vats, total, hitPosition);
         return total;

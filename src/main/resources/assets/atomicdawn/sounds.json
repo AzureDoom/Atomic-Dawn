@@ -1107,5 +1107,33 @@
         "volume": 1.0
       }
     ]
+  },
+  "terminal.char_single": {
+    "subtitle": "subtitles.atomicdawn.terminal.char_single",
+    "sounds": [
+      {
+        "name": "atomicdawn:terminal/ui_hacking_charsingle_01"
+      },
+      {
+        "name": "atomicdawn:terminal/ui_hacking_charsingle_02"
+      },
+      {
+        "name": "atomicdawn:terminal/ui_hacking_charsingle_03"
+      },
+      {
+        "name": "atomicdawn:terminal/ui_hacking_charsingle_04"
+      }
+    ]
+  },
+  "terminal.char_multiple": {
+    "subtitle": "subtitles.atomicdawn.terminal.char_multiple",
+    "sounds": [
+      {
+        "name": "atomicdawn:terminal/ui_hacking_charmultiple_01"
+      },
+      {
+        "name": "atomicdawn:terminal/ui_hacking_charmultiple_02"
+      }
+    ]
   }
 }

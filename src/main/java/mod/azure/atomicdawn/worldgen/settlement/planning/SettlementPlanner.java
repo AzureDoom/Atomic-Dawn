@@ -2,14 +2,12 @@ package mod.azure.atomicdawn.worldgen.settlement.planning;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
 public final class SettlementPlanner {
-
-    public static final int SURVEY_STEP = 16;
-
-    private static final int HOTSPOT_ATTEMPTS = 12;
 
     private SettlementPlanner() {}
 
@@ -24,7 +22,7 @@ public final class SettlementPlanner {
         Predicate<String> styleEligible,
         TerrainSampler terrain,
         int maxReach,
-        java.util.function.BooleanSupplier conflicts
+        BooleanSupplier conflicts
     ) {
 
         public Request {
@@ -150,7 +148,7 @@ public final class SettlementPlanner {
         int half,
         SettlementSpecs.TerrainLimits limits
     ) {
-        var steps = Math.max(1, half / SURVEY_STEP);
+        var steps = Math.max(1, half / 16);
         var side = steps * 2 + 1;
         var total = side * side;
         var order = new ArrayList<int[]>(total);
@@ -307,7 +305,7 @@ public final class SettlementPlanner {
     ) {
         var placed = new ArrayList<Bounds>();
         for (var i = 0; i < count; i++) {
-            for (var attempt = 0; attempt < HOTSPOT_ATTEMPTS; attempt++) {
+            for (var attempt = 0; attempt < 12; attempt++) {
                 var x = random.range(bounds.minX() + 4, bounds.maxX() - 4);
                 var z = random.range(bounds.minZ() + 4, bounds.maxZ() - 4);
                 var area = new Bounds(x - 2, z - 2, x + 2, z + 2);
@@ -439,6 +437,6 @@ public final class SettlementPlanner {
     }
 
     private static String format(double value) {
-        return String.format(java.util.Locale.ROOT, "%.2f", value);
+        return String.format(Locale.ROOT, "%.2f", value);
     }
 }

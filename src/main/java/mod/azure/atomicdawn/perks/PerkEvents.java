@@ -1,6 +1,7 @@
 package mod.azure.atomicdawn.perks;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -44,11 +46,7 @@ import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.armor.ArmorPiece;
@@ -587,7 +585,7 @@ public final class PerkEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        var food = event.getItem().get(net.minecraft.core.component.DataComponents.FOOD);
+        var food = event.getItem().get(DataComponents.FOOD);
         if (food == null) {
             return;
         }
@@ -611,7 +609,7 @@ public final class PerkEvents {
             return;
         }
         var random = killer.getRandom();
-        var extra = new java.util.ArrayList<ItemEntity>();
+        var extra = new ArrayList<ItemEntity>();
         for (var drop : event.getDrops()) {
             if (PerkCombat.roll(random, chance)) {
                 extra.add(new ItemEntity(level, drop.getX(), drop.getY(), drop.getZ(), drop.getItem().copy()));
@@ -634,7 +632,7 @@ public final class PerkEvents {
             return;
         }
         var random = player.getRandom();
-        var extra = new java.util.ArrayList<ItemEntity>();
+        var extra = new ArrayList<ItemEntity>();
         for (var drop : event.getDrops()) {
             if (PerkCombat.roll(random, chance)) {
                 extra.add(
@@ -825,7 +823,7 @@ public final class PerkEvents {
         var level = player.level();
         var look = player.getLookAngle();
         var center = player.position().add(look.x * 1.5, 0.5, look.z * 1.5);
-        var area = new net.minecraft.world.phys.AABB(center, center).inflate(1.5);
+        var area = new AABB(center, center).inflate(1.5);
         for (var target : level.getEntitiesOfClass(LivingEntity.class, area, e -> PerkCombat.isFoe(player, e))) {
             if (target.getVehicle() == player || target == player.getVehicle()) {
                 continue;
@@ -835,7 +833,7 @@ public final class PerkEvents {
         }
     }
 
-    private static void applyAttributes(ServerPlayer player, mod.azure.atomicdawn.special.SpecialStats stats) {
+    private static void applyAttributes(ServerPlayer player, SpecialStats stats) {
         setModifier(player, Attributes.ARMOR, ARMOR_MODIFIER, stats.extra(PerkEffectType.ARMOR), false);
         setModifier(
             player,

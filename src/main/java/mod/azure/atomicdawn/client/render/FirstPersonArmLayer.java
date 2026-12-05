@@ -165,8 +165,7 @@ public final class FirstPersonArmLayer implements AzRenderLayer<UUID, ItemStack>
             try {
                 var profile = FirstPersonArmRig.get(context.animatable());
                 var aim = WeaponActions.isAiming(player, context.animatable());
-                // All three layers must share the same hand and shoulder anchors.
-                // The armor meshes are authored around the rider, not a second grip.
+
                 var segment = profile.sample(logical, aim, false);
                 if (segment.apply(pose, false)) {
                     draw(context, player, null, physical, false);
@@ -286,12 +285,11 @@ public final class FirstPersonArmLayer implements AzRenderLayer<UUID, ItemStack>
             pose.pushPose();
             try {
                 if (!fist) {
-                    // Align the rider's grip, rather than the bottom of the frame,
-                    // with the weapon rig origin. Center the chassis around the skin arm.
+
                     pose.scale(1.15F, 1F, 1.15F);
                     pose.translate(0F, -PowerArmorArmMesh.WEAPON_HAND_OFFSET / 16F, -1F / 16F);
                 }
-                // Emit at the same bone stage as the working player skin arm.
+
                 drawArmor(pose, buffers, player, armor, side, light);
                 context.setVertexConsumer(buffers.getBuffer(context.renderType()));
             } finally {

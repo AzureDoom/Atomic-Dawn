@@ -14,6 +14,7 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.armor.upgrade.ArmorEvents;
@@ -122,7 +123,7 @@ public final class ArmorBenchService {
         var upgrades = ArmorUpgrades.of(stack);
         var star = legendary.value().star();
         if (
-            star == 4 && java.util.stream.IntStream.rangeClosed(1, 3)
+            star == 4 && IntStream.rangeClosed(1, 3)
                 .anyMatch(tier -> upgrades.legendary(access, tier) == null)
         ) {
             return;

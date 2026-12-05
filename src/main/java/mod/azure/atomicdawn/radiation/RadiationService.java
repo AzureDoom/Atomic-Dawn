@@ -1,6 +1,7 @@
 package mod.azure.atomicdawn.radiation;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -30,7 +31,7 @@ import mod.azure.atomicdawn.util.HealthClamp;
 
 public final class RadiationService {
 
-    public static final net.minecraft.resources.Identifier HEALTH_MODIFIER = AtomicDawn.id("radiation");
+    public static final Identifier HEALTH_MODIFIER = AtomicDawn.id("radiation");
 
     public static final TagKey<EntityType<?>> RADIATION_IMMUNE = TagKey.create(
         Registries.ENTITY_TYPE,

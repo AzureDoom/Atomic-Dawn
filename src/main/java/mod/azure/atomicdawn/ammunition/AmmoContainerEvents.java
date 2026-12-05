@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.crafting.AmmoContainerMenu;
 import mod.azure.atomicdawn.registry.ADItems;
 
 @SuppressWarnings("unused")
@@ -65,7 +66,7 @@ public final class AmmoContainerEvents {
         if (!PENDING.contains(player.getUUID())) {
             return;
         }
-        if (player.containerMenu instanceof mod.azure.atomicdawn.crafting.AmmoContainerMenu) {
+        if (player.containerMenu instanceof AmmoContainerMenu) {
             return;
         }
         PENDING.remove(player.getUUID());

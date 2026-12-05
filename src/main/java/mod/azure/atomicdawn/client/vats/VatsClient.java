@@ -29,6 +29,7 @@ import mod.azure.atomicdawn.vats.ActionPoints;
 import mod.azure.atomicdawn.vats.BodyPart;
 import mod.azure.atomicdawn.vats.PartPoint;
 import mod.azure.atomicdawn.vats.VatsTargeting;
+import mod.azure.atomicdawn.weapon.action.VatsActions;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
 import mod.azure.atomicdawn.weapon.instance.Weapons;
 
@@ -135,7 +136,7 @@ public final class VatsClient {
         while (ADKeyMappings.CRITICAL.consumeClick()) {
             if (
                 inGame && active && definition != null
-                    && (mod.azure.atomicdawn.weapon.action.VatsActions.criticalReady(player, actionPoints(player))
+                    && (VatsActions.criticalReady(player, actionPoints(player))
                         || player.hasInfiniteMaterials())
             ) {
                 criticalArmed = !criticalArmed;

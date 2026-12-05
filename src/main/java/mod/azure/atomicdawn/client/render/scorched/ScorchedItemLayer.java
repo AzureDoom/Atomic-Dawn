@@ -9,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 
+import mod.azure.atomicdawn.client.effect.LaserBeamRenderer;
 import mod.azure.atomicdawn.entity.scorched.ScorchedEntity;
 
 public class ScorchedItemLayer extends AzBlockAndItemLayer<UUID, ScorchedEntity> {
@@ -47,6 +48,7 @@ public class ScorchedItemLayer extends AzBlockAndItemLayer<UUID, ScorchedEntity>
         var poseStack = context.poseStack();
         poseStack.pushPose();
         poseStack.rotate(Axis.XP.rotationDegrees(-90F));
+        LaserBeamRenderer.registerHeldWeapon(animatable, itemStack);
         super.renderItemForBone(context, bone, itemStack, animatable);
         poseStack.popPose();
     }

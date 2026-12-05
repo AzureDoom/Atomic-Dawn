@@ -12,6 +12,7 @@ import mod.azure.atomicdawn.block.ArmorBenchBlockEntity;
 import mod.azure.atomicdawn.block.TinkersBenchBlockEntity;
 import mod.azure.atomicdawn.block.WeaponsWorkbenchBlockEntity;
 import mod.azure.atomicdawn.powerarmor.PowerArmorStationBlockEntity;
+import mod.azure.atomicdawn.terminal.block.TerminalBlockEntity;
 import mod.azure.atomicdawn.vault.VaultDoorBlockEntity;
 
 public final class ADBlockEntities {
@@ -49,6 +50,12 @@ public final class ADBlockEntities {
         REGISTER.register(
             "armor_bench",
             () -> new BlockEntityType<>(ArmorBenchBlockEntity::new, Set.of(ADBlocks.ARMOR_BENCH.get()))
+        );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TerminalBlockEntity>> TERMINAL =
+        REGISTER.register(
+            "terminal",
+            () -> new BlockEntityType<>(TerminalBlockEntity::new, Set.of(ADBlocks.TERMINAL.get()))
         );
 
     private ADBlockEntities() {}

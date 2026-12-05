@@ -11,6 +11,8 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.helper.ADRegistryUtil;
@@ -181,8 +183,8 @@ public final class WorkbenchService {
             star == 4 && !ModificationResolver.legendary(level.registryAccess(), weapon)
                 .stream()
                 .map(holder -> holder.value().star())
-                .collect(java.util.stream.Collectors.toSet())
-                .containsAll(java.util.Set.of(1, 2, 3))
+                .collect(Collectors.toSet())
+                .containsAll(Set.of(1, 2, 3))
         ) {
             return Result.LEGENDARY_NOT_ALLOWED;
         }

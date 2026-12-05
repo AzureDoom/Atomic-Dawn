@@ -1,14 +1,13 @@
 package mod.azure.atomicdawn.worldgen.settlement.planning;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
 final class RoadPlanner {
 
     static final int MODULE = 8;
-
-    static final int MIN_ARM = 16;
 
     static final int MARGIN = 4;
 
@@ -209,8 +208,8 @@ final class RoadPlanner {
             var sorted = new ArrayList<>(list);
             var sortedModules = new ArrayList<>(modules);
             if (dir < 0) {
-                java.util.Collections.reverse(sorted);
-                java.util.Collections.reverse(sortedModules);
+                Collections.reverse(sorted);
+                Collections.reverse(sortedModules);
             }
             addFrontages(a + 1, armAxis, cross.mid(), sorted, sortedModules);
         }
@@ -258,7 +257,7 @@ final class RoadPlanner {
         var spans = split(Math.min(near, far), Math.max(near, far), List.of());
         if (dir < 0) {
             spans = new ArrayList<>(spans);
-            java.util.Collections.reverse(spans);
+            Collections.reverse(spans);
         }
         var accepted = new ArrayList<Span>();
         var ys = new ArrayList<Integer>();
@@ -277,7 +276,7 @@ final class RoadPlanner {
         for (var span : accepted) {
             total += span.to() - span.from() + 1;
         }
-        if (total < MIN_ARM) {
+        if (total < 16) {
             return null;
         }
         var array = new int[ys.size()];

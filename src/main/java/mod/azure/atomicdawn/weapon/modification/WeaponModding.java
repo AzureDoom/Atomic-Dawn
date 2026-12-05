@@ -9,6 +9,7 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import java.util.List;
 import java.util.Optional;
 
+import mod.azure.atomicdawn.ammunition.AmmoInventory;
 import mod.azure.atomicdawn.item.WeaponItem;
 import mod.azure.atomicdawn.junk.JunkMaterials;
 import mod.azure.atomicdawn.progression.ModUnlocks;
@@ -103,7 +104,7 @@ public final class WeaponModding {
                 var excess = state.loadedAmmo() - magazine;
                 Weapons.setState(weapon, state.withLoadedAmmo(magazine));
                 if (!player.hasInfiniteMaterials()) {
-                    mod.azure.atomicdawn.ammunition.AmmoInventory.giveRounds(player, effective.ammo().item(), excess);
+                    AmmoInventory.giveRounds(player, effective.ammo().item(), excess);
                 }
             }
         }

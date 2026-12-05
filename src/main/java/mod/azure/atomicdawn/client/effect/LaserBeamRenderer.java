@@ -6,6 +6,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -16,6 +18,7 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.network.LaserBeamPayload;
@@ -31,10 +34,102 @@ public final class LaserBeamRenderer {
 
     private static ClientLevel level;
 
-    private record Beam(
-        LaserBeamPayload payload,
-        long born
+    private static final List<MuzzleSample> MUZZLES = new ArrayList<>();
+
+    private record MuzzleSample(
+        ItemStack stack,
+        boolean firstPerson,
+        Vec3 position,
+        long tick,
+        int ownerId
     ) {}
+
+    private record HeldWeapon(
+        int ownerId,
+        long tick
+    ) {}
+
+    private static final Map<ItemStack, HeldWeapon> OWNERS = new java.util.IdentityHashMap<>();
+
+    public static void registerHeldWeapon(LivingEntity owner, ItemStack stack) {
+        var current = Minecraft.getInstance().level;
+        if (current != null && owner != null && stack == owner.getMainHandItem()) {
+            OWNERS.put(stack, new HeldWeapon(owner.getId(), current.getGameTime()));
+        }
+    }
+
+    public static void captureMuzzle(ItemStack stack, boolean firstPerson, Vec3 position) {
+        var minecraft = Minecraft.getInstance();
+        var current = minecraft.level;
+        if (current == null) {
+            return;
+        }
+        if (level != current) {
+            BEAMS.clear();
+            MUZZLES.clear();
+            OWNERS.clear();
+            level = current;
+        }
+        int ownerId = -1;
+        if (firstPerson && minecraft.player != null) {
+            ownerId = minecraft.player.getId();
+        } else {
+            var owner = OWNERS.get(stack);
+            if (owner != null) {
+                ownerId = owner.ownerId();
+            }
+        }
+        final int id = ownerId;
+        MUZZLES.removeIf(
+            sample -> sample.stack() == stack && sample.firstPerson() == firstPerson
+                && sample.ownerId() == id
+        );
+        if (MUZZLES.size() >= LIMIT) {
+            MUZZLES.removeFirst();
+        }
+        MUZZLES.add(new MuzzleSample(stack, firstPerson, position, current.getGameTime(), id));
+    }
+
+    private static Vec3 muzzle(LaserBeamPayload data) {
+        var minecraft = Minecraft.getInstance();
+        if (!(level.getEntity(data.shooterId()) instanceof LivingEntity shooter)) {
+            return null;
+        }
+        boolean first = shooter == minecraft.player && minecraft.options.getCameraType().isFirstPerson();
+        var stack = shooter.getMainHandItem();
+        for (int i = MUZZLES.size() - 1; i >= 0; i--) {
+            var sample = MUZZLES.get(i);
+            if (sample.firstPerson() != first || level.getGameTime() - sample.tick() > 2) {
+                continue;
+            }
+            if (sample.ownerId() == shooter.getId() || (sample.ownerId() == -1 && sample.stack() == stack)) {
+                return sample.position();
+            }
+        }
+        return null;
+    }
+
+    private static final class Beam {
+
+        private final LaserBeamPayload payload;
+
+        private final long born;
+
+        private long visibleSince = -1;
+
+        private Beam(LaserBeamPayload payload, long born) {
+            this.payload = payload;
+            this.born = born;
+        }
+
+        private LaserBeamPayload payload() {
+            return payload;
+        }
+
+        private long born() {
+            return born;
+        }
+    }
 
     private LaserBeamRenderer() {}
 
@@ -45,6 +140,8 @@ public final class LaserBeamRenderer {
         }
         if (level != current) {
             BEAMS.clear();
+            MUZZLES.clear();
+            OWNERS.clear();
             level = current;
         }
         if (BEAMS.size() >= LIMIT) {
@@ -58,15 +155,25 @@ public final class LaserBeamRenderer {
         var current = Minecraft.getInstance().level;
         if (current == null || current != level) {
             BEAMS.clear();
+            MUZZLES.clear();
+            OWNERS.clear();
             level = current;
             return;
         }
-        BEAMS.removeIf(beam -> current.getGameTime() - beam.born() >= LIFETIME);
+        MUZZLES.removeIf(sample -> current.getGameTime() - sample.tick() > 2);
+        OWNERS.values().removeIf(owner -> current.getGameTime() - owner.tick() > 2);
+        BEAMS.removeIf(
+            beam -> beam.visibleSince >= 0
+                ? current.getGameTime() - beam.visibleSince >= LIFETIME
+                : current.getGameTime() - beam.born() >= LIFETIME
+        );
     }
 
     @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         BEAMS.clear();
+        MUZZLES.clear();
+        OWNERS.clear();
         level = null;
     }
 
@@ -79,15 +186,27 @@ public final class LaserBeamRenderer {
         var camera = state.cameraRenderState.pos;
         var pose = event.getPoseStack();
         var collector = event.getSubmitNodeCollector();
-        var type = RenderTypes.entityTranslucent(AtomicDawn.id("textures/misc/camp_white.png"));
+        var texture = AtomicDawn.id("textures/misc/camp_white.png");
+        var glowType = RenderTypes.entityTranslucentEmissive(texture);
+        var coreType = RenderTypes.entityTranslucent(texture);
         for (var beam : BEAMS) {
             var data = beam.payload();
-            float age = Math.max(0F, state.gameTime - beam.born() + state.worldPartialTicks);
+            var origin = muzzle(data);
+            if (origin == null) {
+                continue;
+            }
+            if (beam.visibleSince < 0) {
+                beam.visibleSince = level.getGameTime();
+            }
+            float age = Math.max(0F, state.gameTime - beam.visibleSince + state.worldPartialTicks);
             float fade = Math.clamp(1F - age / LIFETIME, 0F, 1F);
             if (fade <= 0F) {
                 continue;
             }
-            var delta = data.end().subtract(data.start());
+            var delta = data.end().subtract(origin);
+            if (delta.lengthSqr() < 0.0001) {
+                continue;
+            }
             var axis = delta.normalize();
             var reference = Math.abs(axis.y) > 0.95 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
             var u = axis.cross(reference).normalize();
@@ -96,23 +215,39 @@ public final class LaserBeamRenderer {
             int red = data.color() >> 16 & 255;
             int green = data.color() >> 8 & 255;
             int blue = data.color() & 255;
+            float coreWidth = width * (0.35F + 0.65F * fade);
             pose.pushPose();
-            var start = data.start().subtract(camera);
+            var start = origin.subtract(camera);
             pose.translate(start.x, start.y, start.z);
-            collector.submitCustomGeometry(pose, type, (transform, consumer) -> {
-                tube(consumer, transform, delta, u, v, width * 2.0F, red, green, blue, Math.round(75 * fade));
-                tube(consumer, transform, delta, u, v, width, red, green, blue, Math.round(220 * fade));
+            collector.submitCustomGeometry(
+                pose,
+                glowType,
+                (transform, consumer) -> tube(
+                    consumer,
+                    transform,
+                    delta,
+                    u,
+                    v,
+                    width * 2.0F,
+                    red,
+                    green,
+                    blue,
+                    Math.round(75 * fade)
+                )
+            );
+            collector.submitCustomGeometry(pose, coreType, (transform, consumer) -> {
+                tube(consumer, transform, delta, u, v, coreWidth, red, green, blue, 235);
                 tube(
                     consumer,
                     transform,
                     delta,
                     u,
                     v,
-                    width * 0.38F,
+                    coreWidth * 0.38F,
                     (red + 765) / 4,
                     (green + 765) / 4,
                     (blue + 765) / 4,
-                    Math.round(255 * fade)
+                    255
                 );
             });
             pose.popPose();

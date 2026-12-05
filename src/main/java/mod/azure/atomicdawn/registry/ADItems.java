@@ -332,6 +332,11 @@ public final class ADItems {
         ADBlocks.VAULT_DOOR
     );
 
+    public static final DeferredItem<BlockItem> TERMINAL = REGISTER.registerSimpleBlockItem(
+        "terminal",
+        ADBlocks.TERMINAL
+    );
+
     public static final DeferredItem<PowerArmorChassisItem> POWER_ARMOR_CHASSIS = REGISTER.registerItem(
         "power_armor_chassis",
         PowerArmorChassisItem::new,

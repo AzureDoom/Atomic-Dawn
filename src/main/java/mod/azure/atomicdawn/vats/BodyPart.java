@@ -1,6 +1,7 @@
 package mod.azure.atomicdawn.vats;
 
 import java.util.Locale;
+import java.util.function.Predicate;
 
 public enum BodyPart {
 
@@ -49,7 +50,7 @@ public enum BodyPart {
         return VALUES[Math.floorMod(index, VALUES.length)];
     }
 
-    public static BodyPart classify(String name, String bone, java.util.function.Predicate<String> hasTag) {
+    public static BodyPart classify(String name, String bone, Predicate<String> hasTag) {
         for (var part : VALUES) {
             if (hasTag.test("vats:" + part.name().toLowerCase(Locale.ROOT))) {
                 return part;

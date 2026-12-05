@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.crafting.WorkbenchService;
@@ -287,7 +288,7 @@ public final class PowerArmorService {
         var upgrades = PowerArmorUpgrades.of(piece);
         var star = legendary.value().star();
         if (
-            star == 4 && java.util.stream.IntStream.rangeClosed(1, 3)
+            star == 4 && IntStream.rangeClosed(1, 3)
                 .anyMatch(tier -> upgrades.legendary(access, tier) == null)
         ) {
             return;

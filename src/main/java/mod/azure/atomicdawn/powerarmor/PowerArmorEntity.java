@@ -59,6 +59,7 @@ import mod.azure.atomicdawn.registry.ADDamageTypes;
 import mod.azure.atomicdawn.registry.ADSounds;
 import mod.azure.atomicdawn.util.PlayerItems;
 import mod.azure.atomicdawn.weapon.action.VatsActions;
+import mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment;
 
 @SuppressWarnings("unused")
 public class PowerArmorEntity extends LivingEntity {
@@ -1055,7 +1056,7 @@ public class PowerArmorEntity extends LivingEntity {
         amount *= Math.max(
             0F,
             1F - PowerArmorBonuses.of(this).get(PowerArmorEffectType.PIECE_DURABILITY)
-                - mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment.stalwarts(this)
+                - FourthStarEquipment.stalwarts(this)
         );
         if (amount < 1F && random.nextFloat() >= amount) {
             return;

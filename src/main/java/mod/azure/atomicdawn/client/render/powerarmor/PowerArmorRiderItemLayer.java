@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 
+import mod.azure.atomicdawn.client.effect.LaserBeamRenderer;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
 
 public class PowerArmorRiderItemLayer extends AzBlockAndItemLayer<UUID, PowerArmorEntity> {
@@ -50,6 +51,7 @@ public class PowerArmorRiderItemLayer extends AzBlockAndItemLayer<UUID, PowerArm
         var poseStack = context.poseStack();
         poseStack.pushPose();
         poseStack.rotate(Axis.XP.rotationDegrees(-90F));
+        LaserBeamRenderer.registerHeldWeapon(PowerArmorRiderLayer.pilot(armor), itemStack);
         super.renderItemForBone(context, bone, itemStack, armor);
         poseStack.popPose();
     }

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "title": "Test Room Security",
+  "security_level": 1,
+  "start_page": "main",
+  "pages": {
+    "main": {
+      "title": "Security Mainframe",
+      "entries": [
+        {
+          "label": "Security Logs",
+          "target": "logs"
+        },
+        {
+          "label": "Unlock Door",
+          "action": "unlock_door"
+        },
+        {
+          "label": "Lock Door",
+          "action": "lock_door"
+        }
+      ]
+    },
+    "logs": {
+      "title": "Security Logs",
+      "body": [
+        "OCTOBER 22, 2077 - 23:41",
+        "Night shift reports the east security door sticking again. Maintenance ticket filed. Third one this month.",
+        "",
+        "OCTOBER 23, 2077 - 09:12",
+        "Emergency broadcast received. Facility placed on lockdown per standing order 7-B. All personnel are to remain inside until the all-clear is given.",
+        "",
+        "OCTOBER 23, 2077 - 09:47",
+        "No all-clear. Radio is just static now. If anyone reads this, the override for the security door is on this terminal. Don't open it unless you're sure."
+      ]
+    }
+  },
+  "actions": {
+    "unlock_door": {
+      "type": "atomicdawn:door_control",
+      "target": "main_security_door",
+      "operation": "unlock"
+    },
+    "lock_door": {
+      "type": "atomicdawn:door_control",
+      "target": "main_security_door",
+      "operation": "lock"
+    }
+  },
+  "targets": {
+    "main_security_door": [
+      2,
+      0,
+      0
+    ]
+  }
+}

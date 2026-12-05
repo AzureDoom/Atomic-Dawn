@@ -245,6 +245,12 @@ public final class ADSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> LEGENDARY_ACTIVATE = register("legendary.activate");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERMINAL_CHAR_SINGLE = register("terminal.char_single");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERMINAL_CHAR_MULTIPLE = register(
+        "terminal.char_multiple"
+    );
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return REGISTER.register(name, SoundEvent::createVariableRangeEvent);
     }

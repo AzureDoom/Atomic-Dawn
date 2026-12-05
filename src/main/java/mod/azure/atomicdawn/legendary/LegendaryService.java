@@ -4,6 +4,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -26,7 +27,7 @@ import mod.azure.atomicdawn.registry.ADSounds;
 
 public final class LegendaryService {
 
-    public static final net.minecraft.resources.Identifier HEALTH_MODIFIER = AtomicDawn.id("legendary_health");
+    public static final Identifier HEALTH_MODIFIER = AtomicDawn.id("legendary_health");
 
     public static final String SCRIPTED_TAG_PREFIX = "atomicdawn_legendary_";
 

@@ -17,12 +17,15 @@ import java.util.List;
 import java.util.Map;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.armor.upgrade.ArmorEffectType;
 import mod.azure.atomicdawn.ghoul.GhoulService;
 import mod.azure.atomicdawn.limb.LimbProfiles;
 import mod.azure.atomicdawn.limb.LimbService;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
+import mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorEffectType;
 import mod.azure.atomicdawn.special.SpecialStatResolver;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
+import mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment;
 
 @SuppressWarnings("unused")
 public final class VatsTargeting {
@@ -185,10 +188,10 @@ public final class VatsTargeting {
             * part.hitChanceMultiplier() * definition.vats().hitChanceMultiplier();
         var result = withPerception(shooter, Mth.clamp(chance, 0F, cap), cap);
         if (distance >= 16) {
-            var bonus = mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment.shared(
+            var bonus = FourthStarEquipment.shared(
                 shooter,
-                mod.azure.atomicdawn.armor.upgrade.ArmorEffectType.FOURTH_VATS_ACCURACY,
-                mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorEffectType.FOURTH_VATS_ACCURACY
+                ArmorEffectType.FOURTH_VATS_ACCURACY,
+                PowerArmorEffectType.FOURTH_VATS_ACCURACY
             );
             result = Math.min(Math.min(cap, 0.95F), result + bonus);
         }

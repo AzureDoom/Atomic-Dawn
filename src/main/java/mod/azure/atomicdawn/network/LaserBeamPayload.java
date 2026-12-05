@@ -9,6 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import mod.azure.atomicdawn.AtomicDawn;
 
 public record LaserBeamPayload(
+    int shooterId,
     Vec3 start,
     Vec3 end,
     int color,
@@ -18,6 +19,8 @@ public record LaserBeamPayload(
     public static final Type<LaserBeamPayload> TYPE = new Type<>(AtomicDawn.id("laser_beam"));
 
     public static final StreamCodec<ByteBuf, LaserBeamPayload> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.VAR_INT,
+        LaserBeamPayload::shooterId,
         Vec3.STREAM_CODEC,
         LaserBeamPayload::start,
         Vec3.STREAM_CODEC,

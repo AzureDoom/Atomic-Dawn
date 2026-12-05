@@ -1,5 +1,6 @@
 package mod.azure.atomicdawn.weapon.legendary;
 
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -20,7 +21,7 @@ import mod.azure.atomicdawn.weapon.legendary.behavior.DefenseBehavior;
 @EventBusSubscriber(modid = AtomicDawn.MOD_ID)
 public final class LegendaryEvents {
 
-    private static final net.minecraft.resources.Identifier AIMING_SPEED = AtomicDawn.id("legendary_aiming_speed");
+    private static final Identifier AIMING_SPEED = AtomicDawn.id("legendary_aiming_speed");
 
     private LegendaryEvents() {}
 

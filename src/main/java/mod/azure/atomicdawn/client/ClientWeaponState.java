@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
+import mod.azure.atomicdawn.weapon.legendary.FourthStarCombat;
 
 @SuppressWarnings("unused")
 public final class ClientWeaponState {
@@ -109,7 +110,7 @@ public final class ClientWeaponState {
         var player = Minecraft.getInstance().player;
         var bonus = player == null || !definition.isMelee()
             ? 0F
-            : mod.azure.atomicdawn.weapon.legendary.FourthStarCombat.speed(player, player.getMainHandItem());
+            : FourthStarCombat.speed(player, player.getMainHandItem());
         nextShotTime = Math.max(nextShotTime, now) + definition.firing().intervalTicks() / (1F + bonus);
         if (isReloading()) {
             onReloadStatus(0);

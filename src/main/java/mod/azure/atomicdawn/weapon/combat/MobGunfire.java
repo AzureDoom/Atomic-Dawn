@@ -150,7 +150,7 @@ public final class MobGunfire {
                     );
                 }
             }
-            tracer(level, definition, muzzle, end);
+            tracer(level, shooter, definition, muzzle, end);
         }
         var multiplier = (float) AtomicDawn.CONFIG.common.combat.weapons.DAMAGE_MULTIPLIER * damageMultiplier;
         for (var entry : pending.object2FloatEntrySet()) {
@@ -193,9 +193,9 @@ public final class MobGunfire {
         return shooter.getEyePosition().add(forward.scale(0.8)).add(right.scale(0.3)).add(0, -0.2, 0);
     }
 
-    private static void tracer(ServerLevel level, WeaponDefinition definition, Vec3 from, Vec3 to) {
+    private static void tracer(ServerLevel level, Mob shooter, WeaponDefinition definition, Vec3 from, Vec3 to) {
         if (definition.category() == WeaponCategory.ENERGY && definition.tracer().isPresent()) {
-            LaserBeams.send(level, from, to, definition.tracer().get());
+            LaserBeams.send(level, shooter, from, to, definition.tracer().get());
             return;
         }
         var delta = to.subtract(from);

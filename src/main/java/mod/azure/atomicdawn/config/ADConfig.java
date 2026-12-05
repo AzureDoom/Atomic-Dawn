@@ -33,6 +33,9 @@ public class ADConfig {
         @Configurable
         public Effects effects = new Effects();
 
+        @Configurable
+        public Terminal terminal = new Terminal();
+
         public static class PipBoy {
 
             @Configurable
@@ -534,6 +537,41 @@ public class ADConfig {
                 @Configurable(side = Configurable.Side.CLIENT)
                 @DecimalRange(min = 0.0, max = 10.0)
                 public double SKYLINE_SKY_SPIN = 1.0;
+
+            }
+
+        }
+
+        public static class Terminal {
+
+            @Configurable
+            public Display display = new Display();
+
+            public static class Display {
+
+                @Comment(
+                    "Show terminals on a monitor in the middle of the screen with the world visible behind, instead of fullscreen."
+                )
+                @Configurable(side = Configurable.Side.CLIENT)
+                public boolean TERMINAL_MONITOR_VIEW = false;
+
+                @Comment("Use an amber phosphor instead of green on terminal screens.")
+                @Configurable(side = Configurable.Side.CLIENT)
+                public boolean TERMINAL_AMBER = false;
+
+                @Comment("Characters per second for terminal text reveal. 0 shows text instantly.")
+                @Configurable(side = Configurable.Side.CLIENT)
+                @Range(min = 0, max = 2000)
+                public int TERMINAL_TEXT_SPEED = 300;
+
+                @Comment("Disable the boot sequence, cursor blink, scanline flicker and screen glow on terminals.")
+                @Configurable(side = Configurable.Side.CLIENT)
+                public boolean TERMINAL_REDUCED_MOTION = false;
+
+                @Comment("Volume of terminal typing and keypress sounds.")
+                @Configurable(side = Configurable.Side.CLIENT)
+                @DecimalRange(min = 0.0, max = 1.0)
+                public double TERMINAL_SOUND_VOLUME = 0.6;
 
             }
 
@@ -2454,6 +2492,9 @@ public class ADConfig {
             @Configurable
             public Locks locks = new Locks();
 
+            @Configurable
+            public Terminals terminals = new Terminals();
+
             public static class Camp {
 
                 @Configurable
@@ -2674,6 +2715,104 @@ public class ADConfig {
                     @Configurable.Synchronized
                     @Range(min = 0, max = 10000)
                     public int LOCKPICK_XP = 10;
+
+                }
+
+            }
+
+            public static class Terminals {
+
+                @Configurable
+                public General general = new General();
+
+                @Configurable
+                public Hacking hacking = new Hacking();
+
+                public static class General {
+
+                    @Comment("Whether terminals can be used. Disabling closes open terminal screens.")
+                    @Configurable
+                    @Configurable.Synchronized
+                    public boolean TERMINALS_ENABLED = true;
+
+                    @Comment("Creative mode players skip terminal hacking.")
+                    @Configurable
+                    @Configurable.Synchronized
+                    public boolean TERMINAL_CREATIVE_BYPASS = true;
+
+                    @Comment(
+                        "Creative mode players get a setup menu on unconfigured terminals (or when sneaking) to load definitions, link devices, toggle power and preview hacking."
+                    )
+                    @Configurable
+                    @Configurable.Synchronized
+                    public boolean TERMINAL_CREATIVE_SETUP = true;
+
+                    @Comment("Extra reach, in blocks, beyond the normal block interaction range for using a terminal.")
+                    @Configurable
+                    @Configurable.Synchronized
+                    @DecimalRange(min = 0.0, max = 8.0)
+                    public double TERMINAL_EXTRA_REACH = 1.0;
+
+                    @Comment("Seconds of inactivity before an open terminal session is closed.")
+                    @Configurable
+                    @Configurable.Synchronized
+                    @Range(min = 30, max = 7200)
+                    public int TERMINAL_SESSION_TIMEOUT = 600;
+
+                    @Comment(
+                        "Maximum terminal requests a player can send per second before extra requests are ignored."
+                    )
+                    @Configurable
+                    @Configurable.Synchronized
+                    @Range(min = 5, max = 100)
+                    public int TERMINAL_REQUEST_LIMIT = 20;
+
+                }
+
+                public static class Hacking {
+
+                    @Comment("Require the Hacker perk tier for Advanced, Expert and Master terminals.")
+                    @Configurable
+                    @Configurable.Synchronized
+                    public boolean TERMINAL_REQUIRE_PERKS = true;
+
+                    @Comment("Password attempts per hacking puzzle. Terminal definitions can override this.")
+                    @Configurable
+                    @Configurable.Synchronized
+                    @Range(min = 1, max = 10)
+                    public int TERMINAL_ATTEMPTS = 4;
+
+                    @Comment(
+                        "Seconds a player is locked out after running out of attempts. Terminal definitions can override this."
+                    )
+                    @Configurable
+                    @Configurable.Synchronized
+                    @Range(min = 0, max = 3600)
+                    public int TERMINAL_LOCKOUT_SECONDS = 10;
+
+                    @Comment("Candidate words shown in a hacking puzzle, including the password.")
+                    @Configurable
+                    @Configurable.Synchronized
+                    @Range(min = 6, max = 16)
+                    public int TERMINAL_CANDIDATES = 12;
+
+                    @Comment("Matching bracket pairs in the memory dump remove a dud or restore attempts.")
+                    @Configurable
+                    @Configurable.Synchronized
+                    public boolean TERMINAL_BRACKETS = true;
+
+                    @Comment(
+                        "Each Hacker tier above the one required removes one dud word before the puzzle starts (up to 2)."
+                    )
+                    @Configurable
+                    @Configurable.Synchronized
+                    public boolean TERMINAL_PERK_DUDS = true;
+
+                    @Comment("Atomic Dawn XP per security tier for a successful hack (Novice x1 through Master x4).")
+                    @Configurable
+                    @Configurable.Synchronized
+                    @Range(min = 0, max = 10000)
+                    public int TERMINAL_HACK_XP = 10;
 
                 }
 

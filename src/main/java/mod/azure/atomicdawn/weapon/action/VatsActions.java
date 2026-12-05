@@ -14,6 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.armor.upgrade.ArmorEffectType;
 import mod.azure.atomicdawn.armor.upgrade.ArmorEvents;
 import mod.azure.atomicdawn.ghoul.GhoulService;
 import mod.azure.atomicdawn.limb.LimbService;
@@ -37,6 +38,8 @@ import mod.azure.atomicdawn.weapon.combat.LaserBeams;
 import mod.azure.atomicdawn.weapon.combat.Muzzle;
 import mod.azure.atomicdawn.weapon.definition.WeaponCategory;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
+import mod.azure.atomicdawn.weapon.legendary.FourthStarCombat;
+import mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment;
 import mod.azure.atomicdawn.weapon.legendary.LegendaryHooks;
 
 public final class VatsActions {
@@ -59,7 +62,7 @@ public final class VatsActions {
         return definition.vats().apCost() * SpecialStatResolver.resolve(player).apCostMultiplier
             * PowerArmorUpgradeEvents.apCostMultiplier(player, definition.category())
             * ArmorEvents.apCostMultiplier(player)
-            * (1F - mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment.powered(
+            * (1F - FourthStarEquipment.powered(
                 player,
                 PowerArmorEffectType.FOURTH_VATS_COST
             ));
@@ -103,9 +106,9 @@ public final class VatsActions {
 
     public static float criticalCost(Player player) {
         return ActionPoints.CRITICAL_FULL * (1F - Math.clamp(
-            mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment.shared(
+            FourthStarEquipment.shared(
                 player,
-                mod.azure.atomicdawn.armor.upgrade.ArmorEffectType.FOURTH_CRITICAL_COST,
+                ArmorEffectType.FOURTH_CRITICAL_COST,
                 PowerArmorEffectType.FOURTH_CRITICAL_COST
             ),
             0F,
@@ -247,12 +250,12 @@ public final class VatsActions {
             );
             if (dealt > 0F) {
                 if (
-                    !player.hasInfiniteMaterials() && mod.azure.atomicdawn.weapon.legendary.FourthStarCombat
+                    !player.hasInfiniteMaterials() && FourthStarCombat
                         .comboBreaker(player, weapon, definition)
                 ) {
                     ap = ap.withPoints(ap.points() + apCharge(player, definition), maxActionPoints(player));
                 }
-                if (critical && mod.azure.atomicdawn.weapon.legendary.FourthStarCombat.conductor(player, weapon)) {
+                if (critical && FourthStarCombat.conductor(player, weapon)) {
                     ap = ap.withPoints(ap.points() + maxActionPoints(player) * 0.05F, maxActionPoints(player));
                 }
             }
@@ -293,6 +296,7 @@ public final class VatsActions {
             if (definition.category() == WeaponCategory.ENERGY) {
                 LaserBeams.send(
                     level,
+                    player,
                     Muzzle.position(player),
                     hit ? part.position() : part.position().add(0.3, 0.2, 0.3),
                     tracer

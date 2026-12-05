@@ -39,6 +39,8 @@ public final class QuestActions {
 
     public static final Identifier PICK_LOCK = AtomicDawn.id("pick_lock");
 
+    public static final Identifier HACK_TERMINAL = AtomicDawn.id("hack_terminal");
+
     public static final Identifier ABSORB_RADS = AtomicDawn.id("absorb_rads");
 
     public static final Identifier FIRE_WEAPON = AtomicDawn.id("fire_weapon");
