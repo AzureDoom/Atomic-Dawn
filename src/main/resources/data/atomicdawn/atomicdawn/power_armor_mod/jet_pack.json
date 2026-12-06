@@ -3,7 +3,10 @@
   "group": "misc",
   "sets": [
     "t45",
-    "excavator"
+    "excavator",
+    "t60",
+    "x01",
+    "raider"
   ],
   "cost": [
     {

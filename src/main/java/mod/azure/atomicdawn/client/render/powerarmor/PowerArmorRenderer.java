@@ -43,6 +43,9 @@ public class PowerArmorRenderer extends AzEntityRenderer<PowerArmorEntity> {
                         PowerArmorPaint::colors
                     )
                 )
+                .addRenderLayer(
+                    new PowerArmorJetpackLayer<UUID, PowerArmorEntity>(armor -> armor.getPiece(PowerArmorSlot.TORSO))
+                )
                 .addRenderLayer(new PowerArmorRiderLayer())
                 .addRenderLayer(new PowerArmorRiderItemLayer())
                 .build(),

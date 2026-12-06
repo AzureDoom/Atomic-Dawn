@@ -54,6 +54,11 @@ public final class PowerArmorItemRenderers {
                         return context;
                     })
                     .addRenderLayer(new PowerArmorSetLayer<UUID, ItemStack>(Armor::sets, Armor::colors))
+                    .addRenderLayer(
+                        new PowerArmorJetpackLayer<UUID, ItemStack>(
+                            stack -> contents(stack)[PowerArmorSlot.TORSO.ordinal()]
+                        )
+                    )
                     .build()
             );
         }

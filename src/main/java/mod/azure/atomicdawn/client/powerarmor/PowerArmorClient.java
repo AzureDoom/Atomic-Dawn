@@ -11,6 +11,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -50,6 +51,12 @@ public final class PowerArmorClient {
     private static final int JUMP_COOLDOWN = 12;
 
     private static final double JET_PACK_MAX_RISE = 0.35;
+
+    private static final double JET_PACK_HORIZONTAL_SPEED = 0.32;
+
+    private static final double JET_PACK_ACCELERATION = 0.30;
+
+    private static final double JET_PACK_BRAKING = 0.35;
 
     private static int shakeTicks;
 
@@ -125,10 +132,7 @@ public final class PowerArmorClient {
         ) {
             if (hasJetPackAp(minecraft)) {
                 lastJetPackTime = armor.level().getGameTime();
-                var motion = armor.getDeltaMovement();
-                var thrust = PowerArmorBonuses.of(armor).get(PowerArmorEffectType.JET_PACK);
-                armor.setDeltaMovement(motion.x, Math.min(JET_PACK_MAX_RISE, motion.y + thrust), motion.z);
-                armor.resetFallDistance();
+                applyJetpackThrust(minecraft, armor);
                 return;
             }
         }
@@ -145,6 +149,30 @@ public final class PowerArmorClient {
             armor.setOnGround(false);
             jumpCooldown = JUMP_COOLDOWN;
         }
+    }
+
+    private static void applyJetpackThrust(Minecraft minecraft, PowerArmorEntity armor) {
+        var player = minecraft.player;
+        if (player == null) {
+            return;
+        }
+        var options = minecraft.options;
+        var forward = (options.keyUp.isDown() ? 1 : 0) - (options.keyDown.isDown() ? 1 : 0);
+        var strafe = (options.keyLeft.isDown() ? 1 : 0) - (options.keyRight.isDown() ? 1 : 0);
+        var direction = new Vec3(strafe, 0, forward);
+        var moving = direction.lengthSqr() > 0;
+        var target = moving
+            ? direction.normalize().yRot(-player.getYRot() * Mth.DEG_TO_RAD).scale(JET_PACK_HORIZONTAL_SPEED)
+            : Vec3.ZERO;
+        var motion = armor.getDeltaMovement();
+        var response = moving ? JET_PACK_ACCELERATION : JET_PACK_BRAKING;
+        var thrust = PowerArmorBonuses.of(armor).get(PowerArmorEffectType.JET_PACK);
+        armor.setDeltaMovement(
+            Mth.lerp(response, motion.x, target.x),
+            Math.min(JET_PACK_MAX_RISE, motion.y + thrust),
+            Mth.lerp(response, motion.z, target.z)
+        );
+        armor.resetFallDistance();
     }
 
     public static long lastJetPackTime() {

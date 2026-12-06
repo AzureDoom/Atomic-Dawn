@@ -506,6 +506,9 @@ public class PowerArmorEntity extends LivingEntity {
         if (!canSteer()) {
             return Vec3.ZERO;
         }
+        if (!onGround() && isJetpackActive()) {
+            return Vec3.ZERO;
+        }
         var strafe = player.xxa * 0.6F;
         var forward = player.zza;
         if (forward < 0F) {
@@ -794,6 +797,7 @@ public class PowerArmorEntity extends LivingEntity {
         }
         if (level().isClientSide()) {
             tickAnimation();
+            tickJetpackParticles();
             return;
         }
         if (landingTicks > 0) {
@@ -878,6 +882,90 @@ public class PowerArmorEntity extends LivingEntity {
         if (tickCount % 20 == 0) {
             entityData.set(DRAIN_RATE, drainWindow);
             drainWindow = 0F;
+        }
+    }
+
+    private void tickJetpackParticles() {
+        if (!isJetpackActive() || !isAlive() || onGround() || isTransitioning()) {
+            return;
+        }
+        if (!(getPiece(PowerArmorSlot.TORSO).getItem() instanceof PowerArmorPieceItem piece)) {
+            return;
+        }
+        double mount = switch (piece.set()) {
+            case "t45" -> 7.2;
+            case "t60" -> 7.35;
+            case "x01" -> 8.4;
+            case "raider" -> 6.1;
+            case "excavator" -> 6.9;
+            default -> -1;
+        };
+        if (mount < 0) {
+            return;
+        }
+        var forward = Vec3.directionFromRotation(0F, yBodyRot);
+        var lateral = new Vec3(forward.z, 0, -forward.x);
+        var motion = getDeltaMovement();
+        for (int side = -1; side <= 1; side += 2) {
+            var nozzle = position()
+                .add(0, 21.0 / 16.0, 0)
+                .add(forward.scale(-(mount + 4.3) / 16.0))
+                .add(lateral.scale(side * 4.9 / 16.0));
+            for (int i = 0; i < 4; i++) {
+                var spread = (random.nextDouble() - 0.5) * 0.09;
+                var spawn = nozzle.add(lateral.scale(spread))
+                    .add(forward.scale((random.nextDouble() - 0.5) * 0.06));
+                level().addParticle(
+                    ParticleTypes.FLAME,
+                    spawn.x,
+                    spawn.y,
+                    spawn.z,
+                    motion.x * 0.15 + lateral.x * spread - forward.x * 0.035,
+                    -0.18 - random.nextDouble() * 0.14,
+                    motion.z * 0.15 + lateral.z * spread - forward.z * 0.035
+                );
+            }
+            if (tickCount % 2 == 0) {
+                level().addParticle(
+                    ParticleTypes.SMOKE,
+                    nozzle.x,
+                    nozzle.y - 0.12,
+                    nozzle.z,
+                    -forward.x * 0.04,
+                    -0.13,
+                    -forward.z * 0.04
+                );
+            }
+            var outerNozzle = position()
+                .add(0, 27.34 / 16.0, 0)
+                .add(forward.scale(-(mount + 3.14) / 16.0))
+                .add(lateral.scale(side * 8.69 / 16.0));
+            var outward = lateral.scale(side * 0.025);
+            for (int i = 0; i < 3; i++) {
+                var spread = (random.nextDouble() - 0.5) * 0.06;
+                var spawn = outerNozzle.add(lateral.scale(spread))
+                    .add(forward.scale((random.nextDouble() - 0.5) * 0.05));
+                level().addParticle(
+                    ParticleTypes.FLAME,
+                    spawn.x,
+                    spawn.y,
+                    spawn.z,
+                    motion.x * 0.15 + outward.x + lateral.x * spread - forward.x * 0.055,
+                    -0.16 - random.nextDouble() * 0.12,
+                    motion.z * 0.15 + outward.z + lateral.z * spread - forward.z * 0.055
+                );
+            }
+            if (tickCount % 2 == 0) {
+                level().addParticle(
+                    ParticleTypes.SMOKE,
+                    outerNozzle.x,
+                    outerNozzle.y - 0.10,
+                    outerNozzle.z,
+                    outward.x - forward.x * 0.04,
+                    -0.12,
+                    outward.z - forward.z * 0.04
+                );
+            }
         }
     }
 
@@ -1045,6 +1133,7 @@ public class PowerArmorEntity extends LivingEntity {
             && !isDocked()
             && !isFlying()
             && !isLocked()
+            && !isTransitioning()
             && landingTicks <= 0;
     }
 
