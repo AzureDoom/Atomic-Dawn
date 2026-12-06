@@ -30,6 +30,7 @@ public class PowerArmorStationRenderer extends AzBlockEntityRenderer<PowerArmorS
                         layerRenderer
                     )
                 )
+                .addRenderLayer(new PowerArmorStationChainLayer())
                 .build()
         );
     }

@@ -1,0 +1,242 @@
+{
+    "format_version": "1.21.110",
+    "minecraft:geometry": [
+        {
+            "description": {
+                "identifier": "geometry.power_armor_station_chains",
+                "texture_width": 16,
+                "texture_height": 16,
+                "visible_bounds_width": 4,
+                "visible_bounds_height": 5,
+                "visible_bounds_offset": [
+                    0,
+                    1.5,
+                    0
+                ]
+            },
+            "bones": [
+                {
+                    "name": "group",
+                    "pivot": [
+                        0.36156,
+                        24.50098,
+                        7.79604
+                    ],
+                    "rotation": [
+                        0,
+                        180,
+                        0
+                    ]
+                },
+                {
+                    "name": "dock_chain_left",
+                    "parent": "group",
+                    "pivot": [
+                        8.85672,
+                        44.45,
+                        20.0
+                    ],
+                    "rotation": [
+                        -13.91613,
+                        0,
+                        6.32611
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                7.35672,
+                                26.15488,
+                                20.0
+                            ],
+                            "size": [
+                                3,
+                                18.29512,
+                                0
+                            ],
+                            "pivot": [
+                                8.85672,
+                                44.45,
+                                20.0
+                            ],
+                            "rotation": [
+                                0,
+                                45,
+                                0
+                            ],
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        3,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        -3,
+                                        16
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        3,
+                                        16
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                8.85672,
+                                26.15488,
+                                18.5
+                            ],
+                            "size": [
+                                0,
+                                18.29512,
+                                3
+                            ],
+                            "pivot": [
+                                8.85672,
+                                44.45,
+                                20.0
+                            ],
+                            "rotation": [
+                                0,
+                                45,
+                                0
+                            ],
+                            "uv": {
+                                "west": {
+                                    "uv": [
+                                        6,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        -3,
+                                        16
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        3,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        3,
+                                        16
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "dock_chain_right",
+                    "parent": "group",
+                    "pivot": [
+                        -9.29328,
+                        44.45,
+                        20.3
+                    ],
+                    "rotation": [
+                        -14.58451,
+                        0,
+                        -12.28437
+                    ],
+                    "cubes": [
+                        {
+                            "origin": [
+                                -10.79328,
+                                25.78497,
+                                20.3
+                            ],
+                            "size": [
+                                3,
+                                18.66503,
+                                0
+                            ],
+                            "pivot": [
+                                -9.29328,
+                                44.45,
+                                20.3
+                            ],
+                            "rotation": [
+                                0,
+                                45,
+                                0
+                            ],
+                            "uv": {
+                                "north": {
+                                    "uv": [
+                                        3,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        -3,
+                                        16
+                                    ]
+                                },
+                                "south": {
+                                    "uv": [
+                                        0,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        3,
+                                        16
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "origin": [
+                                -9.29328,
+                                25.78497,
+                                18.8
+                            ],
+                            "size": [
+                                0,
+                                18.66503,
+                                3
+                            ],
+                            "pivot": [
+                                -9.29328,
+                                44.45,
+                                20.3
+                            ],
+                            "rotation": [
+                                0,
+                                45,
+                                0
+                            ],
+                            "uv": {
+                                "west": {
+                                    "uv": [
+                                        6,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        -3,
+                                        16
+                                    ]
+                                },
+                                "east": {
+                                    "uv": [
+                                        3,
+                                        0
+                                    ],
+                                    "uv_size": [
+                                        3,
+                                        16
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
