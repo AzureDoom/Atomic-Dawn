@@ -290,14 +290,14 @@ public final class PowerArmorClient {
         var dx = -0.3F * Mth.sin(root * Mth.PI);
         var dy = 0.4F * Mth.sin(root * Mth.PI * 2F);
         var dz = -0.4F * Mth.sin(swing * Mth.PI);
-        pose.translate(side * (dx + 0.56F), dy - 0.52F + event.getEquipProgress() * -0.6F, dz - 0.72F);
+        pose.translate(side * (dx + 0.48F), dy - 0.30F + event.getEquipProgress() * -0.6F, dz - 1.02F);
         var arm = player.getMainArm();
         var light = event.getPackedLight();
         var slot = PowerArmorFirstPerson.slot(arm);
         var set = armor.getPiece(slot).getItem() instanceof PowerArmorPieceItem piece ? piece.set() : null;
         pose.rotate(Axis.YP.rotationDegrees(side * -15F));
-        pose.rotate(Axis.XP.rotationDegrees(-70F));
-        pose.translate(0F, -PowerArmorArmMesh.HAND_OFFSET / 16F, 0F);
+        pose.rotate(Axis.XP.rotationDegrees(105F));
+        pose.translate(0F, -3.65F / 16F, -1F / 16F);
         var collector = event.getSubmitNodeCollector();
         collector.submitCustomGeometry(
             pose,
