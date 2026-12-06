@@ -1,40 +1,29 @@
 package mod.azure.atomicdawn.weapon.combat;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
-import mod.azure.atomicdawn.pipboy.light.PipBoyLightBlock;
-import mod.azure.atomicdawn.registry.ADBlocks;
+import mod.azure.atomicdawn.network.DynamicLightPayload;
 
 public final class MuzzleFlashLight {
 
     private MuzzleFlashLight() {}
 
     public static void flash(ServerLevel level, ServerPlayer shooter) {
-        var muzzle = BlockPos.containing(Muzzle.position(shooter));
-        var eye = BlockPos.containing(shooter.getEyePosition());
+        flash(level, Muzzle.position(shooter));
+    }
 
-        for (var pos : new BlockPos[] { muzzle, eye }) {
-            if (!level.isInWorldBounds(pos) || !level.hasChunkAt(pos)) {
-                continue;
-            }
-            var state = level.getBlockState(pos);
-            if (state.is(ADBlocks.PIPBOY_LIGHT.get())) {
-
-                return;
-            }
-            if (!state.isAir()) {
-                continue;
-            }
-
-            level.setBlock(
-                pos,
-                ADBlocks.PIPBOY_LIGHT.get().defaultBlockState().setValue(PipBoyLightBlock.LEVEL, 15),
-                Block.UPDATE_ALL
-            );
-            return;
-        }
+    public static void flash(ServerLevel level, Vec3 position) {
+        PacketDistributor.sendToPlayersNear(
+            level,
+            null,
+            position.x,
+            position.y,
+            position.z,
+            64D,
+            new DynamicLightPayload(-1, position, 15, 4, 0xFFF080)
+        );
     }
 }

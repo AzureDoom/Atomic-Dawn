@@ -44,7 +44,9 @@ public final class FalloutActionPointsHud implements ADHudLayer {
         var definition = Weapons.definition(minecraft.level, player.getMainHandItem());
         var cost = definition == null ? 0F : VatsActions.apCost(player, definition);
         var lacking = definition != null && !player.hasInfiniteMaterials() && ap.points() < cost;
-        var color = lacking && FalloutHud.blink(player) ? FalloutHud.warn() : FalloutHud.primary();
+        var color = lacking
+            ? FalloutHud.flash(FalloutHud.warn(), FalloutHud.primary(), FalloutHud.blink(player))
+            : FalloutHud.primary();
 
         FalloutHud.bar(graphics, x, barY, barWidth, ap.points() / max, color, true);
         if (definition != null && VatsClient.isActive()) {

@@ -66,7 +66,7 @@ public final class WeaponHud implements ADHudLayer {
             var reserve = AmmoInventory.hasInfiniteAmmo(player)
                 ? "\u221E"
                 : Integer.toString(AmmoInventory.count(player, definition.ammo().item()));
-            lowAmmo = loaded <= Math.max(1, definition.ammo().magazineSize() / 4);
+            lowAmmo = lowAmmo(loaded, definition.ammo().magazineSize());
             ammoText = Component.literal(Integer.toString(loaded));
             reserveText = Component.literal(" / " + reserve);
         }
@@ -168,6 +168,10 @@ public final class WeaponHud implements ADHudLayer {
         drawBrackets(graphics, centerX, centerY, gap);
     }
 
+    public static boolean lowAmmo(int loaded, int magazine) {
+        return loaded < magazine && loaded <= Math.max(1, magazine / 4);
+    }
+
     private static String reserveCount(LocalPlayer player, WeaponDefinition definition) {
         if (!definition.usesAmmo()) {
             return "";
@@ -209,7 +213,9 @@ public final class WeaponHud implements ADHudLayer {
         if (usesAmmo) {
             var reserveX = right - font.width(reserveText);
             FalloutHud.text(graphics, font, reserveText, reserveX, y, FalloutHud.dim());
-            var ammoColor = lowAmmo && FalloutHud.blink(player) ? FalloutHud.warn() : FalloutHud.primary();
+            var ammoColor = lowAmmo
+                ? FalloutHud.flash(FalloutHud.warn(), FalloutHud.primary(), FalloutHud.blink(player))
+                : FalloutHud.primary();
             FalloutHud.text(graphics, font, ammo, reserveX - font.width(ammo), y, ammoColor);
             FalloutHud.textRight(graphics, font, modeText, right - ammoWidth - 6, y, FalloutHud.dim());
         } else {

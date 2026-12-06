@@ -183,6 +183,20 @@ public final class FalloutHud {
         return (Math.clamp(alpha, 0, 255) << 24) | (r << 16) | (g << 8) | b;
     }
 
+    public static int flash(int warn, int normal, boolean on) {
+        if (on) {
+            return warn;
+        }
+        return similar(warn, normal) ? scale(warn, 0.35F, (warn >>> 24) & 0xFF) : normal;
+    }
+
+    private static boolean similar(int a, int b) {
+        var dr = ((a >> 16) & 0xFF) - ((b >> 16) & 0xFF);
+        var dg = ((a >> 8) & 0xFF) - ((b >> 8) & 0xFF);
+        var db = (a & 0xFF) - (b & 0xFF);
+        return dr * dr + dg * dg + db * db < 4800;
+    }
+
     public static boolean blink(@Nullable LocalPlayer player) {
         return player != null && (player.tickCount / 6) % 2 == 0;
     }

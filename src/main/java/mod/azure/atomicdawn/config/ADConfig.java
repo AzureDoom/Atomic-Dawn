@@ -465,6 +465,16 @@ public class ADConfig {
 
         public static class Effects {
 
+            public enum DynamicLightingBackend {
+                AUTO,
+                NATIVE_RGB,
+                VANILLA,
+                DISABLED
+            }
+
+            @Configurable(side = Configurable.Side.CLIENT)
+            public DynamicLightingBackend DYNAMIC_LIGHTING_BACKEND = DynamicLightingBackend.AUTO;
+
             @Configurable
             public Ghoul ghoul = new Ghoul();
 
@@ -2322,6 +2332,13 @@ public class ADConfig {
                 @Range(min = 10, max = 1200)
                 public int PIPBOY_LOCATION_SCAN_TICKS = 40;
 
+                @Comment(
+                    "When the Waystones mod is installed, list every waystone the player has activated as a Pip-Boy location (map, locations list and fast travel)."
+                )
+                @Configurable
+                @Configurable.Synchronized
+                public boolean PIPBOY_WAYSTONES = true;
+
             }
 
             public static class FastTravel {
@@ -2560,10 +2577,17 @@ public class ADConfig {
                     @Configurable.Synchronized
                     public boolean CAMP_CREATIVE_BYPASS = true;
 
-                    @Comment("Explosions can't destroy C.A.M.P. modules or objects.")
+                    @Comment("Explosions cannot destroy blocks or irradiate water inside C.A.M.P. claims.")
                     @Configurable
                     @Configurable.Synchronized
                     public boolean CAMP_PROTECT_EXPLOSIONS = true;
+
+                    @Comment(
+                        "Whether nuclear detonations (Fat Man mini nukes, fallout clouds, blast zones) irradiate players, mobs and water inside C.A.M.P. claims."
+                    )
+                    @Configurable
+                    @Configurable.Synchronized
+                    public boolean CAMP_NUKE_RADIATION = false;
 
                 }
 

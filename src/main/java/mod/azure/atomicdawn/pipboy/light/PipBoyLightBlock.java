@@ -63,11 +63,7 @@ public class PipBoyLightBlock extends Block implements SimpleWaterloggedBlock {
         @NotNull BlockPos pos,
         @NotNull RandomSource random
     ) {
-        if (PipBoyLightService.claims(level, pos)) {
-            level.scheduleTick(pos, this, CHECK_TICKS);
-        } else {
-            level.setBlock(pos, emptied(state), Block.UPDATE_ALL);
-        }
+        level.setBlock(pos, emptied(state), Block.UPDATE_ALL);
     }
 
     public static BlockState emptied(BlockState state) {

@@ -198,6 +198,7 @@ public final class MobGunfire {
             LaserBeams.send(level, shooter, from, to, definition.tracer().get());
             return;
         }
+        MuzzleFlashLight.flash(level, from);
         var delta = to.subtract(from);
         var length = delta.length();
         if (length < 1.0) {

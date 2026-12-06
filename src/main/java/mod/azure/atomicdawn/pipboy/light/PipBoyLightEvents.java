@@ -26,6 +26,7 @@ public final class PipBoyLightEvents {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PipBoyLightService.drop(player);
+            PipBoyLightService.forgetColor(player);
         }
     }
 

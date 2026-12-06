@@ -3,6 +3,7 @@ package mod.azure.atomicdawn.camp;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
@@ -14,6 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
 
+import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.registry.ADAttachments;
 
 public final class CampManager {
@@ -95,6 +97,11 @@ public final class CampManager {
 
     public static List<CampSlot> inDimension(MinecraftServer server, ResourceKey<Level> dimension) {
         return index(server).byDimension().getOrDefault(dimension, List.of());
+    }
+
+    public static boolean shieldsNuclearRadiation(ServerLevel level, BlockPos pos) {
+        return !AtomicDawn.CONFIG.common.settlement.camp.claims.CAMP_NUKE_RADIATION
+            && claimAt(level.getServer(), level.dimension(), pos).isPresent();
     }
 
     public static Optional<CampSlot> claimAt(MinecraftServer server, ResourceKey<Level> dimension, BlockPos pos) {

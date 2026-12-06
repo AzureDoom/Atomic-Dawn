@@ -8,6 +8,8 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.Optional;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.camp.CampManager;
+import mod.azure.atomicdawn.terminal.TerminalSetup;
 import mod.azure.atomicdawn.terminal.block.TerminalBlockEntity;
 import mod.azure.atomicdawn.terminal.definition.TerminalDefinition;
 import mod.azure.atomicdawn.terminal.session.TerminalKey;
@@ -25,13 +27,24 @@ public record TerminalActionContext(
     public Optional<GlobalPos> resolve(String target) {
         var bound = terminal.binding(target);
         if (bound.isPresent()) {
-            return bound;
+            return bound.filter(this::allowedTarget);
         }
         var offset = definition.targets().get(target);
         if (offset == null) {
             return Optional.empty();
         }
-        return Optional.of(GlobalPos.of(level.dimension(), terminal.relative(offset)));
+        return Optional.of(GlobalPos.of(level.dimension(), terminal.relative(offset))).filter(this::allowedTarget);
+    }
+
+    private boolean allowedTarget(GlobalPos target) {
+        var server = level.getServer();
+        var sourceCamp = CampManager.claimAt(server, level.dimension(), terminal.getBlockPos());
+        var targetCamp = CampManager.claimAt(server, target.dimension(), target.pos());
+        if (sourceCamp.isPresent() || targetCamp.isPresent() || definitionId.equals(TerminalSetup.CAMP_ID)) {
+            return target.dimension().equals(level.dimension())
+                && TerminalSetup.sameCamp(player, terminal.getBlockPos(), target.pos());
+        }
+        return true;
     }
 
     public String onceKey() {

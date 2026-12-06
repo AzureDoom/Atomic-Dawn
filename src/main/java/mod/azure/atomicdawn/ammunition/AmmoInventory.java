@@ -1,9 +1,15 @@
 package mod.azure.atomicdawn.ammunition;
 
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.ItemContainerContents;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -16,6 +22,8 @@ import mod.azure.atomicdawn.registry.ADItems;
 import mod.azure.atomicdawn.util.PlayerItems;
 
 public final class AmmoInventory {
+
+    private static final int MAX_DEPTH = 2;
 
     private AmmoInventory() {}
 
@@ -43,15 +51,156 @@ public final class AmmoInventory {
             var stack = inventory.getItem(slot);
             if (stack.is(ammo)) {
                 total += stack.getCount() * roundsInBox(stack, size);
-            } else if (stack.is(ADItems.AMMO_CONTAINER.get())) {
-                for (var contained : AmmoContainerStorage.read(stack)) {
-                    if (contained.is(ammo)) {
-                        total += contained.getCount() * roundsInBox(contained, size);
-                    }
+                continue;
+            }
+            for (var contained : nestedAmmo(stack)) {
+                if (contained.is(ammo)) {
+                    total += contained.getCount() * roundsInBox(contained, size);
                 }
             }
         }
-        return total;
+        return total + AmmoHandlers.count(player, ammo);
+    }
+
+    private static List<ItemStack> peek(ItemStack holder) {
+        if (holder.isEmpty()) {
+            return List.of();
+        }
+        if (holder.is(ADItems.AMMO_CONTAINER.get())) {
+            return AmmoContainerStorage.read(holder);
+        }
+        var bundle = holder.get(DataComponents.BUNDLE_CONTENTS);
+        if (bundle != null) {
+            return unpack(bundle);
+        }
+        var container = holder.get(DataComponents.CONTAINER);
+        if (container != null) {
+            return container.nonEmptyItemCopyStream().toList();
+        }
+        return List.of();
+    }
+
+    private static List<ItemStack> unpack(BundleContents bundle) {
+        var stacks = new ArrayList<ItemStack>(bundle.items().size());
+        for (var template : bundle.items()) {
+            stacks.add(template.create());
+        }
+        return stacks;
+    }
+
+    public static List<ItemStack> nestedAmmo(ItemStack holder) {
+        if (holder.isEmpty() || holder.getItem() instanceof AmmoItem) {
+            return List.of();
+        }
+        var result = new ArrayList<ItemStack>();
+        collectAmmo(holder, result, 0);
+        return result;
+    }
+
+    private static void collectAmmo(ItemStack holder, List<ItemStack> out, int depth) {
+        for (var contained : peek(holder)) {
+            if (contained.isEmpty()) {
+                continue;
+            }
+            if (contained.getItem() instanceof AmmoItem) {
+                out.add(contained);
+            } else if (depth < MAX_DEPTH) {
+                collectAmmo(contained, out, depth + 1);
+            }
+        }
+    }
+
+    static boolean contains(ItemStack holder, Item ammo) {
+        for (var contained : nestedAmmo(holder)) {
+            if (contained.is(ammo)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static int takeFromCarriers(
+        Inventory inventory,
+        Item ammo,
+        int amount,
+        int size,
+        List<ItemStack> leftovers
+    ) {
+        int remaining = amount;
+        for (int slot = 0; slot < inventory.getContainerSize() && remaining > 0; slot++) {
+            var holder = inventory.getItem(slot);
+            if (
+                holder.isEmpty() || holder.getCount() != 1 || holder.is(ADItems.AMMO_CONTAINER.get())
+                    || !contains(holder, ammo)
+            ) {
+                continue;
+            }
+            int previous = remaining;
+            remaining = takeNested(holder, ammo, remaining, size, leftovers, 0);
+            if (remaining != previous) {
+                inventory.setChanged();
+            }
+        }
+        return remaining;
+    }
+
+    static int takeNested(
+        ItemStack holder,
+        Item ammo,
+        int amount,
+        int size,
+        List<ItemStack> leftovers,
+        int depth
+    ) {
+        if (holder.is(ADItems.AMMO_CONTAINER.get())) {
+            var contents = AmmoContainerStorage.read(holder);
+            int remaining = consume(ammo, amount, size, contents.size(), contents::get, leftovers);
+            if (remaining != amount) {
+                AmmoContainerStorage.write(holder, contents);
+            }
+            return remaining;
+        }
+        var bundle = holder.get(DataComponents.BUNDLE_CONTENTS);
+        List<ItemStack> contents;
+        if (bundle != null) {
+            contents = unpack(bundle);
+        } else {
+            var container = holder.get(DataComponents.CONTAINER);
+            if (container == null) {
+                return amount;
+            }
+            var slots = NonNullList.withSize(ItemContainerContents.MAX_SIZE, ItemStack.EMPTY);
+            container.copyInto(slots);
+            contents = slots;
+        }
+        int remaining = consume(ammo, amount, size, contents.size(), contents::get, leftovers);
+        if (depth < MAX_DEPTH) {
+            for (int i = 0; i < contents.size() && remaining > 0; i++) {
+                var inner = contents.get(i);
+                if (
+                    inner.isEmpty() || inner.getCount() != 1 || inner.getItem() instanceof AmmoItem
+                        || !contains(inner, ammo)
+                ) {
+                    continue;
+                }
+                remaining = takeNested(inner, ammo, remaining, size, leftovers, depth + 1);
+            }
+        }
+        if (remaining == amount) {
+            return amount;
+        }
+        if (bundle != null) {
+            var templates = new ArrayList<ItemStackTemplate>(contents.size());
+            for (var contained : contents) {
+                if (!contained.isEmpty()) {
+                    templates.add(ItemStackTemplate.fromNonEmptyStack(contained));
+                }
+            }
+            holder.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(templates));
+        } else {
+            holder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(contents));
+        }
+        return remaining;
     }
 
     private static int consume(
@@ -131,12 +280,19 @@ public final class AmmoInventory {
                 inventory.setChanged();
             }
         }
+        if (remaining > 0) {
+            remaining = takeFromCarriers(inventory, ammo, remaining, size, leftovers);
+        }
+        if (remaining > 0 && player instanceof ServerPlayer serverPlayer) {
+            remaining = AmmoHandlers.take(serverPlayer, ammo, remaining, size, leftovers);
+        }
         if (player instanceof ServerPlayer serverPlayer) {
             for (var partial : leftovers) {
                 PlayerItems.give(serverPlayer, partial);
             }
             if (remaining != amount) {
                 AmmoContainerEvents.markDirty(serverPlayer);
+                AmmoHandlers.refresh(serverPlayer);
             }
         }
         return amount - remaining;

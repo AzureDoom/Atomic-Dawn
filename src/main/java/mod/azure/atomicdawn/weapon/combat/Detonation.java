@@ -24,6 +24,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.camp.CampManager;
 import mod.azure.atomicdawn.helper.ADEntityUtil;
 import mod.azure.atomicdawn.helper.ADRegistryUtil;
 import mod.azure.atomicdawn.network.NukeExplosionPayload;
@@ -90,6 +91,9 @@ public final class Detonation {
             new NukeExplosionPayload(at, radius)
         );
         radiationBurst(level, radius * 2F, at);
+        if (CampManager.shieldsNuclearRadiation(level, BlockPos.containing(at))) {
+            return;
+        }
         BlastZoneService.add(level, at, radius);
         irradiateWater(
             level,
@@ -156,7 +160,7 @@ public final class Detonation {
         var area = new AABB(at, at).inflate(radius);
         for (var living : level.getEntitiesOfClass(LivingEntity.class, area, LivingEntity::isAlive)) {
             var distance = living.position().distanceTo(at);
-            if (distance < radius) {
+            if (distance < radius && !CampManager.shieldsNuclearRadiation(level, living.blockPosition())) {
                 RadiationService.expose(living, burst * (1F - (float) (distance / radius)));
             }
         }
@@ -178,6 +182,15 @@ public final class Detonation {
                     }
                     cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
                     if (!level.isLoaded(cursor)) {
+                        continue;
+                    }
+                    if (
+                        AtomicDawn.CONFIG.common.settlement.camp.claims.CAMP_PROTECT_EXPLOSIONS
+                            && CampManager.claimAt(level.getServer(), level.dimension(), cursor).isPresent()
+                    ) {
+                        continue;
+                    }
+                    if (CampManager.shieldsNuclearRadiation(level, cursor)) {
                         continue;
                     }
                     var state = level.getBlockState(cursor);

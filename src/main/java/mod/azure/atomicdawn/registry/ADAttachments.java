@@ -8,6 +8,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.ammunition.AmmoReserve;
 import mod.azure.atomicdawn.camp.CampRegistry;
 import mod.azure.atomicdawn.ghoul.GhoulAppearance;
 import mod.azure.atomicdawn.ghoul.GhoulState;
@@ -44,6 +45,14 @@ public final class ADAttachments {
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<ShooterState>> SHOOTER_STATE = REGISTER
         .register("shooter_state", () -> AttachmentType.builder(ShooterState::new).build());
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<AmmoReserve>> AMMO_RESERVE = REGISTER
+        .register(
+            "ammo_reserve",
+            () -> AttachmentType.builder(() -> AmmoReserve.EMPTY)
+                .sync((holder, to) -> holder == to, AmmoReserve.STREAM_CODEC)
+                .build()
+        );
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> FOURTH_STAR_SPEED = REGISTER
         .register(

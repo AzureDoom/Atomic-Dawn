@@ -21,7 +21,8 @@ public record PowerArmorMod(
     List<String> sets,
     List<SizedIngredient> cost,
     List<PowerArmorEffect> effects,
-    int order
+    int order,
+    int lightColor
 ) {
 
     public static final Codec<PowerArmorMod> CODEC = RecordCodecBuilder.create(
@@ -31,7 +32,8 @@ public record PowerArmorMod(
             Codec.STRING.listOf().optionalFieldOf("sets", List.of()).forGetter(PowerArmorMod::sets),
             SizedIngredient.NESTED_CODEC.listOf().optionalFieldOf("cost", List.of()).forGetter(PowerArmorMod::cost),
             PowerArmorEffect.CODEC.listOf().fieldOf("effects").forGetter(PowerArmorMod::effects),
-            Codec.INT.optionalFieldOf("order", 0).forGetter(PowerArmorMod::order)
+            Codec.INT.optionalFieldOf("order", 0).forGetter(PowerArmorMod::order),
+            Codec.intRange(0, 0xFFFFFF).optionalFieldOf("light_color", 0xFFF1D6).forGetter(PowerArmorMod::lightColor)
         ).apply(instance, PowerArmorMod::new)
     );
 

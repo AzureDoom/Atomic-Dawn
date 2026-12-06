@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.camp.CampManager;
 import mod.azure.atomicdawn.network.ADNetwork;
 import mod.azure.atomicdawn.network.TerminalHackPayload;
 import mod.azure.atomicdawn.network.TerminalOpenPayload;
@@ -71,6 +72,10 @@ public final class TerminalService {
         if (!player.isWithinBlockInteractionRange(pos, reach())) {
             return;
         }
+        if (!campAccess(player, pos, terminal)) {
+            notify(player, "terminal.atomicdawn.setup.denied", ChatFormatting.RED);
+            return;
+        }
         if (TerminalSetup.wants(player, terminal)) {
             TerminalSetup.open(player, terminal);
             return;
@@ -78,7 +83,19 @@ public final class TerminalService {
         open(player, terminal, false);
     }
 
+    private static boolean campAccess(ServerPlayer player, BlockPos pos, TerminalBlockEntity terminal) {
+        var level = player.level();
+        var camp = CampManager.claimAt(level.getServer(), level.dimension(), pos);
+        if (camp.isPresent()) {
+            return camp.get().ownedBy(player.getUUID()) || TerminalSetup.allowed(player);
+        }
+        return terminal.definitionId().filter(TerminalSetup.CAMP_ID::equals).isEmpty();
+    }
+
     public static void open(ServerPlayer player, TerminalBlockEntity terminal, boolean forceHack) {
+        if (!campAccess(player, terminal.getBlockPos(), terminal)) {
+            return;
+        }
         var level = player.level();
         var pos = terminal.getBlockPos();
         if (!terminal.powered()) {
@@ -425,6 +442,9 @@ public final class TerminalService {
                 || !terminal.powered()
         ) {
             return "terminal.atomicdawn.offline";
+        }
+        if (!campAccess(player, session.pos(), terminal)) {
+            return "terminal.atomicdawn.setup.denied";
         }
         if (!player.isWithinBlockInteractionRange(session.pos(), reach() + 1.0)) {
             return "terminal.atomicdawn.out_of_range";

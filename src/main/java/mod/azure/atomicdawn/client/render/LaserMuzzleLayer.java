@@ -21,6 +21,10 @@ public final class LaserMuzzleLayer implements AzRenderLayer<UUID, ItemStack> {
 
     private static final double HAND_FOV = 70D;
 
+    private static final double SPACE_MARGIN = 0.2D;
+
+    private static boolean worldSpace = true;
+
     @Override
     public void preRender(AzRendererPipelineContext<UUID, ItemStack> context) {}
 
@@ -79,10 +83,15 @@ public final class LaserMuzzleLayer implements AzRenderLayer<UUID, ItemStack> {
             var length = Math.max(1.0E-4D, raw.length());
             var worldDepth = raw.dot(forward);
             var viewDepth = -raw.z;
+            var worldRatio = worldDepth / length;
+            var viewRatio = viewDepth / length;
+            if (Math.abs(worldRatio - viewRatio) > SPACE_MARGIN) {
+                worldSpace = worldRatio > viewRatio;
+            }
             double x;
             double y;
             double depth;
-            if (worldDepth / length >= viewDepth / length) {
+            if (worldSpace) {
                 x = raw.dot(right);
                 y = raw.dot(up);
                 depth = worldDepth;

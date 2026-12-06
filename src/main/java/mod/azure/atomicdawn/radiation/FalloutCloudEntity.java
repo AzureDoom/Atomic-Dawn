@@ -17,6 +17,7 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.camp.CampManager;
 import mod.azure.atomicdawn.helper.ADSerialization;
 import mod.azure.atomicdawn.registry.ADEntities;
 
@@ -74,11 +75,14 @@ public class FalloutCloudEntity extends Entity {
         if (tickCount % 20 != 0) {
             return;
         }
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
         var rate = (float) AtomicDawn.CONFIG.common.survival.radiation.nuclear.FALLOUT_RADS_PER_SECOND;
         var area = new AABB(position(), position()).inflate(radius, radius * 0.75, radius);
         for (var living : level.getEntitiesOfClass(LivingEntity.class, area, LivingEntity::isAlive)) {
             var distance = living.position().distanceTo(position());
-            if (distance <= radius) {
+            if (distance <= radius && !CampManager.shieldsNuclearRadiation(serverLevel, living.blockPosition())) {
                 RadiationService.expose(living, rate * (1F - 0.5F * (float) (distance / radius)));
             }
         }

@@ -1,0 +1,175 @@
+{
+  "title": "CAMP Control Terminal",
+  "security_level": 0,
+  "pages": {
+    "main": {
+      "title": "CAMP CONTROL",
+      "entries": [
+        {
+          "label": "Door controls",
+          "target": "doors"
+        },
+        {
+          "label": "Redstone controls",
+          "target": "redstone"
+        }
+      ]
+    },
+    "doors": {
+      "title": "DOORS",
+      "entries": [
+        {
+          "label": "Door 1: Open",
+          "action": "door_1_open"
+        },
+        {
+          "label": "Door 1: Close",
+          "action": "door_1_close"
+        },
+        {
+          "label": "Door 2: Open",
+          "action": "door_2_open"
+        },
+        {
+          "label": "Door 2: Close",
+          "action": "door_2_close"
+        },
+        {
+          "label": "Door 3: Open",
+          "action": "door_3_open"
+        },
+        {
+          "label": "Door 3: Close",
+          "action": "door_3_close"
+        },
+        {
+          "label": "Door 4: Open",
+          "action": "door_4_open"
+        },
+        {
+          "label": "Door 4: Close",
+          "action": "door_4_close"
+        }
+      ]
+    },
+    "redstone": {
+      "title": "REDSTONE",
+      "entries": [
+        {
+          "label": "Device 1: On",
+          "action": "device_1_on"
+        },
+        {
+          "label": "Device 1: Off",
+          "action": "device_1_off"
+        },
+        {
+          "label": "Device 2: On",
+          "action": "device_2_on"
+        },
+        {
+          "label": "Device 2: Off",
+          "action": "device_2_off"
+        },
+        {
+          "label": "Device 3: On",
+          "action": "device_3_on"
+        },
+        {
+          "label": "Device 3: Off",
+          "action": "device_3_off"
+        },
+        {
+          "label": "Device 4: On",
+          "action": "device_4_on"
+        },
+        {
+          "label": "Device 4: Off",
+          "action": "device_4_off"
+        }
+      ]
+    }
+  },
+  "actions": {
+    "door_1_open": {
+      "type": "atomicdawn:door_control",
+      "target": "door_1",
+      "operation": "open"
+    },
+    "door_1_close": {
+      "type": "atomicdawn:door_control",
+      "target": "door_1",
+      "operation": "close"
+    },
+    "door_2_open": {
+      "type": "atomicdawn:door_control",
+      "target": "door_2",
+      "operation": "open"
+    },
+    "door_2_close": {
+      "type": "atomicdawn:door_control",
+      "target": "door_2",
+      "operation": "close"
+    },
+    "door_3_open": {
+      "type": "atomicdawn:door_control",
+      "target": "door_3",
+      "operation": "open"
+    },
+    "door_3_close": {
+      "type": "atomicdawn:door_control",
+      "target": "door_3",
+      "operation": "close"
+    },
+    "door_4_open": {
+      "type": "atomicdawn:door_control",
+      "target": "door_4",
+      "operation": "open"
+    },
+    "door_4_close": {
+      "type": "atomicdawn:door_control",
+      "target": "door_4",
+      "operation": "close"
+    },
+    "device_1_on": {
+      "type": "atomicdawn:redstone_control",
+      "target": "device_1",
+      "operation": "on"
+    },
+    "device_1_off": {
+      "type": "atomicdawn:redstone_control",
+      "target": "device_1",
+      "operation": "off"
+    },
+    "device_2_on": {
+      "type": "atomicdawn:redstone_control",
+      "target": "device_2",
+      "operation": "on"
+    },
+    "device_2_off": {
+      "type": "atomicdawn:redstone_control",
+      "target": "device_2",
+      "operation": "off"
+    },
+    "device_3_on": {
+      "type": "atomicdawn:redstone_control",
+      "target": "device_3",
+      "operation": "on"
+    },
+    "device_3_off": {
+      "type": "atomicdawn:redstone_control",
+      "target": "device_3",
+      "operation": "off"
+    },
+    "device_4_on": {
+      "type": "atomicdawn:redstone_control",
+      "target": "device_4",
+      "operation": "on"
+    },
+    "device_4_off": {
+      "type": "atomicdawn:redstone_control",
+      "target": "device_4",
+      "operation": "off"
+    }
+  }
+}

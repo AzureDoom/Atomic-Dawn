@@ -37,6 +37,13 @@ description = '''${mod_description}'''
     ordering = "AFTER"
     side = "BOTH"
 
+[[dependencies.${mod_id}]]
+    modId = "waystones"
+    type = "optional"
+    versionRange = "*"
+    ordering = "NONE"
+    side = "BOTH"
+
 [[accessTransformers]]
     file = "META-INF/accesstransformer.cfg"
 

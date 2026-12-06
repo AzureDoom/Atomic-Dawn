@@ -13,6 +13,7 @@ import mod.azure.atomicdawn.ammunition.AmmoInventory;
 import mod.azure.atomicdawn.client.helper.ADGuiGraphics;
 import mod.azure.atomicdawn.client.helper.ADGuiRenderUtil;
 import mod.azure.atomicdawn.client.helper.ADHudLayer;
+import mod.azure.atomicdawn.client.hud.WeaponHud;
 import mod.azure.atomicdawn.client.hud.fallout.FalloutHud;
 import mod.azure.atomicdawn.client.hud.layout.HudElement;
 import mod.azure.atomicdawn.client.hud.layout.HudLayout;
@@ -204,7 +205,7 @@ public final class PowerArmorGauges implements ADHudLayer {
             BIG,
             health / max,
             Component.translatable("power_armor.atomicdawn.hud.hp_percent"),
-            low && blink ? warn() : color(),
+            low ? FalloutHud.flash(warn(), color(), blink) : color(),
             true
         );
 
@@ -262,7 +263,7 @@ public final class PowerArmorGauges implements ADHudLayer {
             SMALL,
             coreFraction,
             Component.translatable("power_armor.atomicdawn.hud.core"),
-            coreLow && blink ? warn() : color(),
+            coreLow ? FalloutHud.flash(warn(), color(), blink) : color(),
             false
         );
         digital(
@@ -283,7 +284,7 @@ public final class PowerArmorGauges implements ADHudLayer {
                 survivalX,
                 survivalY,
                 food / 20F,
-                food <= 6 && blink ? warn() : color()
+                food <= 6 ? FalloutHud.flash(warn(), color(), blink) : color()
             );
             survivalY += 10;
             if (ThirstService.enabled()) {
@@ -294,7 +295,7 @@ public final class PowerArmorGauges implements ADHudLayer {
                     survivalX,
                     survivalY,
                     thirst / Thirst.MAX,
-                    thirst <= 6F && blink ? warn() : color()
+                    thirst <= 6F ? FalloutHud.flash(warn(), color(), blink) : color()
                 );
             }
         }
@@ -312,7 +313,7 @@ public final class PowerArmorGauges implements ADHudLayer {
             BIG,
             ap.points() / maxAp,
             Component.translatable("power_armor.atomicdawn.hud.ap_percent"),
-            lacking && blink ? warn() : color(),
+            lacking ? FalloutHud.flash(warn(), color(), blink) : color(),
             true
         );
         if (definition != null && ap.critical() > 0F) {
@@ -331,13 +332,13 @@ public final class PowerArmorGauges implements ADHudLayer {
                     "%03d",
                     Math.min(999, AmmoInventory.count(player, definition.ammo().item()))
                 );
-            var lowAmmo = loaded <= Math.max(1, definition.ammo().magazineSize() / 4);
+            var lowAmmo = WeaponHud.lowAmmo(loaded, definition.ammo().magazineSize());
             digital(
                 graphics,
                 String.format(Locale.ROOT, "%03d", Math.min(999, loaded)) + "/" + reserve,
                 apX,
                 apY + 7,
-                lowAmmo && blink ? warn() : color()
+                lowAmmo ? FalloutHud.flash(warn(), color(), blink) : color()
             );
         }
     }

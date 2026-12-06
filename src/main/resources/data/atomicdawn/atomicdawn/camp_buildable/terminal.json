@@ -1,0 +1,28 @@
+{
+  "block": "atomicdawn:terminal",
+  "category": "crafting",
+  "cost": [
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 6
+    },
+    {
+      "ingredient": "minecraft:glass_pane",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:redstone",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:copper_ingot",
+      "count": 1
+    }
+  ],
+  "budget": 4,
+  "modes": [
+    "snap",
+    "collision"
+  ],
+  "order": 20
+}

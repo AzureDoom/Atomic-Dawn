@@ -80,6 +80,7 @@ dependencies {
             prefer azurecortex_version
         }
     }
+    compileOnly "curse.maven:waystones-245755:10031503"
 }
 
 def expandProps = [
@@ -196,6 +197,9 @@ if (keyPropsFile.exists()) {
             requires {
                 slug = "lithostitched"
             }
+            optional {
+                slug = "waystones"
+            }
             client = true
             server = true
         }
@@ -209,6 +213,9 @@ if (keyPropsFile.exists()) {
             }
             requires {
                 slug = "lithostitched"
+            }
+            optional {
+                slug = "waystones"
             }
             environment = CLIENT_AND_SERVER
         }

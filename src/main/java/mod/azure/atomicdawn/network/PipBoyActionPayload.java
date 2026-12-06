@@ -28,7 +28,8 @@ public record PipBoyActionPayload(
         REQUEST_STATS,
         TRACK_QUEST,
         TOGGLE_LIGHT,
-        OPENED;
+        OPENED,
+        SET_LIGHT_COLOR;
 
         private static final Action[] VALUES = values();
 
@@ -63,7 +64,11 @@ public record PipBoyActionPayload(
                         ? Optional.empty()
                         : Optional.of(payload.target())
                 );
-                case TOGGLE_LIGHT -> PipBoyLightService.toggle(player);
+                case TOGGLE_LIGHT -> {
+                    PipBoyLightService.setColor(player, payload.target());
+                    PipBoyLightService.toggle(player);
+                }
+                case SET_LIGHT_COLOR -> PipBoyLightService.setColor(player, payload.target());
                 case OPENED -> QuestActions.trigger(player, QuestActions.OPEN_PIPBOY);
             }
         }

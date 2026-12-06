@@ -17,6 +17,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -49,7 +50,7 @@ public final class LaserBeamRenderer {
         long tick
     ) {}
 
-    private static final Map<ItemStack, HeldWeapon> OWNERS = new java.util.IdentityHashMap<>();
+    private static final Map<ItemStack, HeldWeapon> OWNERS = new IdentityHashMap<>();
 
     public static void registerHeldWeapon(LivingEntity owner, ItemStack stack) {
         var current = Minecraft.getInstance().level;
@@ -148,6 +149,8 @@ public final class LaserBeamRenderer {
             BEAMS.removeFirst();
         }
         BEAMS.add(new Beam(payload, current.getGameTime()));
+        var origin = muzzle(payload);
+        DynamicLights.beam(origin == null ? payload.start() : origin, payload.end(), payload.color());
     }
 
     @SubscribeEvent

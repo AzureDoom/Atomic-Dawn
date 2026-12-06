@@ -194,7 +194,8 @@ public final class CampEvents {
         ) {
             return;
         }
-        event.getAffectedBlocks().removeIf(pos -> protectedBlock(level, pos));
+        event.getAffectedBlocks()
+            .removeIf(pos -> CampManager.claimAt(level.getServer(), level.dimension(), pos).isPresent());
     }
 
     @SubscribeEvent

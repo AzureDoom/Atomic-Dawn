@@ -21,6 +21,8 @@ public final class AmmoContainerEvents {
 
     private static final int SWEEP_TICKS = 40;
 
+    private static final int RESERVE_TICKS = 10;
+
     private static final Set<UUID> PENDING = new HashSet<>();
 
     private AmmoContainerEvents() {}
@@ -59,6 +61,9 @@ public final class AmmoContainerEvents {
     public static void onTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
+        }
+        if (player.tickCount % RESERVE_TICKS == 0) {
+            AmmoHandlers.refresh(player);
         }
         if (player.tickCount % SWEEP_TICKS == 0) {
             PENDING.add(player.getUUID());

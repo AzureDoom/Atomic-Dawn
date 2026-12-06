@@ -23,6 +23,13 @@ public final class TerminalActionRegistry {
         new DoorControlAction()
     );
 
+    public static final TerminalActionType<RedstoneControlAction.Config> REDSTONE_CONTROL = register(
+        AtomicDawn.id("redstone_control"),
+        RedstoneControlAction.Config.class,
+        RedstoneControlAction.Config.CODEC,
+        new RedstoneControlAction()
+    );
+
     public static final TerminalActionType<QuestEventAction.Config> QUEST_EVENT = register(
         AtomicDawn.id("quest_event"),
         QuestEventAction.Config.class,

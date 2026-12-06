@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import mod.azure.atomicdawn.ammunition.AmmoContainerStorage;
 import mod.azure.atomicdawn.ammunition.AmmoInventory;
 import mod.azure.atomicdawn.ammunition.AmmoItem;
 import mod.azure.atomicdawn.client.helper.ADGuiGraphics;
@@ -35,7 +34,6 @@ import mod.azure.atomicdawn.powerarmor.PowerArmorChassisItem;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
 import mod.azure.atomicdawn.powerarmor.PowerArmorPieceItem;
 import mod.azure.atomicdawn.powerarmor.PowerArmorSlot;
-import mod.azure.atomicdawn.registry.ADItems;
 import mod.azure.atomicdawn.weapon.instance.Weapons;
 
 public final class InventoryTab implements PipBoyTab {
@@ -102,12 +100,8 @@ public final class InventoryTab implements PipBoyTab {
                 continue;
             }
             collect(grouped, stack, category, favorites, slot, -1, selected);
-            if (stack.is(ADItems.AMMO_CONTAINER.get())) {
-                for (var contained : AmmoContainerStorage.read(stack)) {
-                    if (!contained.isEmpty()) {
-                        collect(grouped, contained, category, favorites, -1, -1, selected);
-                    }
-                }
+            for (var contained : AmmoInventory.nestedAmmo(stack)) {
+                collect(grouped, contained, category, favorites, -1, -1, selected);
             }
         }
         var list = new ArrayList<>(grouped.values());

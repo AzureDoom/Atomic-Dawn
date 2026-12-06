@@ -20,6 +20,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.camp.CampManager;
 import mod.azure.atomicdawn.network.ADNetwork;
 import mod.azure.atomicdawn.network.TerminalOpenPayload;
 import mod.azure.atomicdawn.network.TerminalPagePayload;
@@ -77,9 +78,35 @@ public final class TerminalSetup {
         return AtomicDawn.CONFIG.common.settlement.terminals.general.TERMINAL_CREATIVE_SETUP && player.isCreative();
     }
 
+    public static final Identifier CAMP_ID = AtomicDawn.id("camp_control");
+
+    public static boolean sameCamp(ServerPlayer player, BlockPos source, BlockPos target) {
+        var level = player.level();
+        var server = level.getServer();
+        var camp = CampManager.claimAt(server, level.dimension(), source);
+        return camp.filter(value -> value.ownedBy(player.getUUID())).isPresent()
+            && CampManager.claimAt(server, level.dimension(), target)
+                .map(value -> value.campId().equals(camp.get().campId()))
+                .orElse(false);
+    }
+
+    public static boolean campOwner(ServerPlayer player, BlockPos pos) {
+        var level = player.level();
+        return CampManager.claimAt(level.getServer(), level.dimension(), pos)
+            .map(camp -> camp.ownedBy(player.getUUID()))
+            .orElse(false);
+    }
+
+    private static boolean allowed(ServerPlayer player, TerminalBlockEntity terminal) {
+        return allowed(player) || campOwner(player, terminal.getBlockPos());
+    }
+
     public static boolean wants(ServerPlayer player, TerminalBlockEntity terminal) {
-        if (!allowed(player)) {
+        if (!allowed(player, terminal)) {
             return false;
+        }
+        if (!allowed(player) && terminal.definitionId().filter(CAMP_ID::equals).isEmpty()) {
+            return true;
         }
         var loaded = terminal.definitionId().flatMap(TerminalDefinitionManager::get).isPresent();
         return !loaded || player.isSecondaryUseActive();
@@ -89,6 +116,12 @@ public final class TerminalSetup {
         var key = terminal.key();
         if (key == null) {
             return;
+        }
+        if (!allowed(player, terminal)) {
+            return;
+        }
+        if (!allowed(player) && terminal.definitionId().filter(CAMP_ID::equals).isEmpty()) {
+            terminal.setDefinitionId(CAMP_ID);
         }
         LINKS.remove(player.getUUID());
         var session = TerminalSessionManager.create(
@@ -112,7 +145,7 @@ public final class TerminalSetup {
     }
 
     public static @Nullable String check(ServerPlayer player, TerminalSession session) {
-        if (!allowed(player)) {
+        if (!player.isAlive() || player.isSpectator()) {
             return "terminal.atomicdawn.setup.denied";
         }
         var level = player.level();
@@ -124,6 +157,9 @@ public final class TerminalSetup {
                 || !terminal.terminalId().equals(session.key().id())
         ) {
             return "terminal.atomicdawn.offline";
+        }
+        if (!allowed(player, terminal)) {
+            return "terminal.atomicdawn.setup.denied";
         }
         if (!player.isWithinBlockInteractionRange(session.pos(), 8.0)) {
             return "terminal.atomicdawn.out_of_range";
@@ -156,6 +192,12 @@ public final class TerminalSetup {
     ) {
         var level = player.level();
         var pos = terminal.getBlockPos();
+        if (!allowed(player) && (switch (option.kind()) {
+            case OPEN, LINK_MENU, LINK -> false;
+            default -> true;
+        })) {
+            return;
+        }
         switch (option.kind()) {
             case OPEN -> TerminalService.open(player, terminal, false);
             case PREVIEW_HACK -> TerminalService.open(player, terminal, true);
@@ -248,29 +290,35 @@ public final class TerminalSetup {
         var options = new ArrayList<Option>();
         if (definition.isPresent()) {
             options.add(new Option(Kind.OPEN, TerminalText.key("terminal.atomicdawn.setup.open"), "", false));
-            if (TerminalSecurity.clamp(definition.get().securityLevel()) > 0) {
+            if (allowed(player) && TerminalSecurity.clamp(definition.get().securityLevel()) > 0) {
                 options.add(
                     new Option(Kind.PREVIEW_HACK, TerminalText.key("terminal.atomicdawn.setup.preview_hack"), "", false)
                 );
             }
         }
-        options.add(new Option(Kind.DEFINITIONS, TerminalText.key("terminal.atomicdawn.setup.choose"), "", false));
+        if (allowed(player)) {
+            options.add(new Option(Kind.DEFINITIONS, TerminalText.key("terminal.atomicdawn.setup.choose"), "", false));
+        }
         if (definition.isPresent() && !targets(definition.get()).isEmpty()) {
             options.add(new Option(Kind.LINK_MENU, TerminalText.key("terminal.atomicdawn.setup.links"), "", false));
         }
-        options.add(
-            new Option(
-                Kind.POWER,
-                TerminalText.key(
-                    terminal.powered() ? "terminal.atomicdawn.setup.power_off" : "terminal.atomicdawn.setup.power_on"
-                ),
-                "",
-                true
-            )
-        );
-        if (definition.isPresent()) {
-            options.add(new Option(Kind.RESET, TerminalText.key("terminal.atomicdawn.setup.reset"), "", true));
-            options.add(new Option(Kind.CLEAR, TerminalText.key("terminal.atomicdawn.setup.clear"), "", true));
+        if (allowed(player)) {
+            options.add(
+                new Option(
+                    Kind.POWER,
+                    TerminalText.key(
+                        terminal.powered()
+                            ? "terminal.atomicdawn.setup.power_off"
+                            : "terminal.atomicdawn.setup.power_on"
+                    ),
+                    "",
+                    true
+                )
+            );
+            if (definition.isPresent()) {
+                options.add(new Option(Kind.RESET, TerminalText.key("terminal.atomicdawn.setup.reset"), "", true));
+                options.add(new Option(Kind.CLEAR, TerminalText.key("terminal.atomicdawn.setup.clear"), "", true));
+            }
         }
         var body = new ArrayList<TerminalText>();
         body.add(TerminalText.key("terminal.atomicdawn.setup.intro"));
@@ -407,7 +455,7 @@ public final class TerminalSetup {
             return;
         }
         var level = player.level();
-        if (level.getServer().getTickCount() > pending.expires() || !allowed(player)) {
+        if (level.getServer().getTickCount() > pending.expires()) {
             LINKS.remove(player.getUUID());
             return;
         }
@@ -419,12 +467,16 @@ public final class TerminalSetup {
             !level.dimension().equals(pending.terminal().dimension())
                 || !(level.getBlockEntity(terminalPos) instanceof TerminalBlockEntity terminal)
                 || !terminal.terminalId().equals(pending.terminal().id())
+                || !allowed(player, terminal)
         ) {
             TerminalService.notify(player, "terminal.atomicdawn.setup.link_failed", ChatFormatting.RED);
             return;
         }
         BlockPos target = event.getPos();
-        if (target.equals(terminalPos) || !terminal.bind(pending.name(), GlobalPos.of(level.dimension(), target))) {
+        if (
+            target.equals(terminalPos) || (!allowed(player) && !sameCamp(player, terminalPos, target))
+                || !terminal.bind(pending.name(), GlobalPos.of(level.dimension(), target))
+        ) {
             TerminalService.notify(player, "terminal.atomicdawn.setup.link_failed", ChatFormatting.RED);
             return;
         }

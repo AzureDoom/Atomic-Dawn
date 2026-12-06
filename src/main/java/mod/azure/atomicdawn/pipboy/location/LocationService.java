@@ -2,11 +2,15 @@ package mod.azure.atomicdawn.pipboy.location;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.neoforged.fml.ModList;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.helper.ADRegistryUtil;
@@ -24,6 +28,10 @@ public final class LocationService {
         Registries.STRUCTURE,
         AtomicDawn.id("pipboy_locations")
     );
+
+    public static final Identifier WAYSTONE = AtomicDawn.id("waystone");
+
+    private static final boolean WAYSTONES_LOADED = ModList.get().isLoaded("waystones");
 
     private static final int SAME_LOCATION_DISTANCE = 96;
 
@@ -48,6 +56,54 @@ public final class LocationService {
             var center = hit.start().getBoundingBox().getCenter();
             discover(player, new DiscoveredLocation(key, level.dimension(), center, level.getGameTime()));
         }
+        syncWaystones(player);
+    }
+
+    private static boolean isWaystone(DiscoveredLocation location) {
+        return location.structure().equals(WAYSTONE);
+    }
+
+    private static void syncWaystones(ServerPlayer player) {
+        var enabled = WAYSTONES_LOADED && AtomicDawn.CONFIG.common.pipboy.locations.PIPBOY_WAYSTONES;
+        var current = enabled ? WaystonesCompat.activated(player) : List.<DiscoveredLocation>of();
+        var log = log(player);
+        var kept = new ArrayList<DiscoveredLocation>();
+        var previous = new ArrayList<DiscoveredLocation>();
+        for (var location : log.discovered()) {
+            (isWaystone(location) ? previous : kept).add(location);
+        }
+        var merged = new ArrayList<DiscoveredLocation>(current.size());
+        for (var waystone : current) {
+            var discoveredAt = waystone.discoveredAt();
+            for (var old : previous) {
+                if (old.dimension() == waystone.dimension() && old.pos().equals(waystone.pos())) {
+                    discoveredAt = old.discoveredAt();
+                    break;
+                }
+            }
+            merged.add(
+                new DiscoveredLocation(
+                    waystone.structure(),
+                    waystone.dimension(),
+                    waystone.pos(),
+                    discoveredAt,
+                    waystone.name()
+                )
+            );
+        }
+        merged.sort(
+            Comparator.<DiscoveredLocation, String>comparing(location -> location.dimension().identifier().toString())
+                .thenComparingLong(location -> location.pos().asLong())
+        );
+        var room = Math.max(0, LocationLog.MAX_DISCOVERED - kept.size());
+        if (merged.size() > room) {
+            merged = new ArrayList<>(merged.subList(0, room));
+        }
+        if (merged.equals(previous)) {
+            return;
+        }
+        kept.addAll(merged);
+        player.setData(ADAttachments.LOCATIONS.get(), new LocationLog(kept, log.waypoints()));
     }
 
     public static void discover(ServerPlayer player, DiscoveredLocation location) {

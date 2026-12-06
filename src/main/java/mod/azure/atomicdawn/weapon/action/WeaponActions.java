@@ -32,6 +32,7 @@ import mod.azure.atomicdawn.weapon.combat.MuzzleFlashLight;
 import mod.azure.atomicdawn.weapon.combat.ProjectileLauncher;
 import mod.azure.atomicdawn.weapon.combat.SpreadModel;
 import mod.azure.atomicdawn.weapon.definition.FireMode;
+import mod.azure.atomicdawn.weapon.definition.WeaponCategory;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
 import mod.azure.atomicdawn.weapon.instance.Weapons;
 import mod.azure.atomicdawn.weapon.legendary.FourthStarCombat;
@@ -233,7 +234,9 @@ public final class WeaponActions {
         if (used) {
             if (!definition.isMelee()) {
                 SuperMutantDisturbances.gunfire(level, player);
-                MuzzleFlashLight.flash(level, player);
+                if (definition.category() != WeaponCategory.ENERGY || definition.tracer().isEmpty()) {
+                    MuzzleFlashLight.flash(level, player);
+                }
             }
             Weapons.wear(
                 stack,

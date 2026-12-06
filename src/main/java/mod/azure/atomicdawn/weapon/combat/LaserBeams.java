@@ -22,7 +22,6 @@ public final class LaserBeams {
         if (start.distanceToSqr(end) < 0.0001) {
             return;
         }
-        LaserBeamLight.flash(level, start, end);
         var center = start.lerp(end, 0.5);
         PacketDistributor.sendToPlayersNear(
             level,

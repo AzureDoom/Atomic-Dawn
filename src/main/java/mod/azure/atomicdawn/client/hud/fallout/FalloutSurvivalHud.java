@@ -51,7 +51,11 @@ public final class FalloutSurvivalHud implements ADHudLayer {
             var food = player.getFoodData();
             var level = food.getFoodLevel();
             var hungry = player.hasEffect(MobEffects.HUNGER);
-            var color = hungry ? COLOR_HUNGER : level <= LOW && blink ? FalloutHud.warn() : FalloutHud.primary();
+            var color = hungry
+                ? COLOR_HUNGER
+                : level <= LOW
+                    ? FalloutHud.flash(FalloutHud.warn(), FalloutHud.primary(), blink)
+                    : FalloutHud.primary();
             FalloutHud.icon(graphics, FalloutHud.ICON_FOOD, x, y + 1, color);
             var meterX = x + iconWidth + 3;
             var meterY = y + 3;
@@ -64,7 +68,9 @@ public final class FalloutSurvivalHud implements ADHudLayer {
         }
         if (showWater) {
             var thirst = ThirstService.thirst(player);
-            var color = thirst <= LOW && blink ? FalloutHud.warn() : FalloutHud.primary();
+            var color = thirst <= LOW
+                ? FalloutHud.flash(FalloutHud.warn(), FalloutHud.primary(), blink)
+                : FalloutHud.primary();
             FalloutHud.icon(graphics, FalloutHud.ICON_WATER, x + 1, y + 1, color);
             FalloutHud.mini(graphics, x + iconWidth + 3, y + 3, meter, thirst / Thirst.MAX, color);
         }

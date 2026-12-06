@@ -1,6 +1,7 @@
 package mod.azure.atomicdawn.client.pipboy;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -10,6 +11,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.client.input.ADKeyMappings;
+import mod.azure.atomicdawn.config.ADColors;
 import mod.azure.atomicdawn.config.ADConfigHelper;
 import mod.azure.atomicdawn.network.PipBoyActionPayload;
 import mod.azure.atomicdawn.network.PipBoyNotificationPayload;
@@ -22,7 +24,13 @@ import mod.azure.atomicdawn.registry.ADSounds;
 @EventBusSubscriber(modid = AtomicDawn.MOD_ID, value = Dist.CLIENT)
 public final class PipBoyClient {
 
+    private static int lastLightColor = -1;
+
     private PipBoyClient() {}
+
+    private static Identifier lightColor(int color) {
+        return AtomicDawn.id("light_color/" + Integer.toHexString(color));
+    }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
@@ -30,6 +38,13 @@ public final class PipBoyClient {
         var player = minecraft.player;
         if (player == null || minecraft.level == null) {
             return;
+        }
+        int color = ADColors.rgb(AtomicDawn.CONFIG.client.pipboy.display.PIPBOY_COLOR, 0x1AFF80);
+        if (lastLightColor != color) {
+            lastLightColor = color;
+            ClientPacketDistributor.sendToServer(
+                new PipBoyActionPayload(PipBoyActionPayload.Action.SET_LIGHT_COLOR, lightColor(color))
+            );
         }
         while (ADKeyMappings.PIPBOY.consumeClick()) {
             if (
@@ -42,7 +57,7 @@ public final class PipBoyClient {
         while (ADKeyMappings.PIPBOY_LIGHT.consumeClick()) {
             if (!player.isSpectator()) {
                 ClientPacketDistributor.sendToServer(
-                    new PipBoyActionPayload(PipBoyActionPayload.Action.TOGGLE_LIGHT, SpecialActionPayload.NONE)
+                    new PipBoyActionPayload(PipBoyActionPayload.Action.TOGGLE_LIGHT, lightColor(color))
                 );
             }
         }
@@ -65,6 +80,7 @@ public final class PipBoyClient {
 
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        lastLightColor = -1;
         PipBoyClientState.reset();
         PipBoyNotificationHud.clear();
     }

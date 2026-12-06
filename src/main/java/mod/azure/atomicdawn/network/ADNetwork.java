@@ -7,7 +7,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class ADNetwork {
 
-    private static final String PROTOCOL_VERSION = "27";
+    private static final String PROTOCOL_VERSION = "29";
 
     private ADNetwork() {}
 
@@ -98,6 +98,7 @@ public final class ADNetwork {
         registrar.playToClient(PipBoyNotificationPayload.TYPE, PipBoyNotificationPayload.STREAM_CODEC);
         registrar.playToClient(NukeExplosionPayload.TYPE, NukeExplosionPayload.STREAM_CODEC);
         registrar.playToClient(LaserBeamPayload.TYPE, LaserBeamPayload.STREAM_CODEC);
+        registrar.playToClient(DynamicLightPayload.TYPE, DynamicLightPayload.STREAM_CODEC);
         registrar.playToClient(VatsShotPayload.TYPE, VatsShotPayload.STREAM_CODEC);
         registrar.playToClient(ReloadStatusPayload.TYPE, ReloadStatusPayload.STREAM_CODEC);
         registrar.playToClient(WorkbenchResultPayload.TYPE, WorkbenchResultPayload.STREAM_CODEC);

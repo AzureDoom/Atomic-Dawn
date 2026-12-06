@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.camp.CampManager;
 import mod.azure.atomicdawn.registry.ADAttachments;
 
 public final class BlastZoneService {
@@ -45,7 +46,7 @@ public final class BlastZoneService {
     }
 
     public static boolean inZone(ServerLevel level, BlockPos pos) {
-        if (!enabled()) {
+        if (!enabled() || zones(level).zones().isEmpty() || CampManager.shieldsNuclearRadiation(level, pos)) {
             return false;
         }
         var now = level.getGameTime();
@@ -58,7 +59,7 @@ public final class BlastZoneService {
     }
 
     public static float radiation(ServerLevel level, BlockPos pos) {
-        if (!enabled()) {
+        if (!enabled() || zones(level).zones().isEmpty() || CampManager.shieldsNuclearRadiation(level, pos)) {
             return 0F;
         }
         var now = level.getGameTime();

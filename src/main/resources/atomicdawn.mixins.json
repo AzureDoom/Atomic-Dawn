@@ -9,6 +9,12 @@
   ],
   "client": [
     "client.AtomicDawnArmMixin",
+    "client.DynamicBlockLightMixin",
+    "client.ColoredLightMixin",
+    "client.RgbShaderManagerMixin",
+    "client.RgbBindGroupLayoutsMixin",
+    "client.RgbGlobalSettingsMixin",
+    "client.RgbRenderSystemMixin",
     "client.InventoryScreenMixin",
     "client.LocalPlayerHealthMixin",
     "client.ModelPartMixin",

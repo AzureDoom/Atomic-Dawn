@@ -58,7 +58,9 @@ public final class FalloutHealthHud implements ADHudLayer {
         var total = max + radLoss;
 
         var low = health / max <= 0.25F;
-        var labelColor = low && FalloutHud.blink(player) ? FalloutHud.warn() : FalloutHud.primary();
+        var labelColor = low
+            ? FalloutHud.flash(FalloutHud.warn(), FalloutHud.primary(), FalloutHud.blink(player))
+            : FalloutHud.primary();
         FalloutHud.text(graphics, font, Component.translatable("hud.atomicdawn.fallout.hp"), x, rowY, labelColor);
 
         FalloutHud.frame(graphics, barX, barY, barWidth, FalloutHud.BAR_HEIGHT);
@@ -130,7 +132,9 @@ public final class FalloutHealthHud implements ADHudLayer {
         if (player.isFullyFrozen()) {
             return COLOR_FROZEN;
         }
-        return low && FalloutHud.blink(player) ? FalloutHud.warn() : FalloutHud.primary();
+        return low
+            ? FalloutHud.flash(FalloutHud.warn(), FalloutHud.primary(), FalloutHud.blink(player))
+            : FalloutHud.primary();
     }
 
     public static float radiationLoss(LocalPlayer player, float rads) {

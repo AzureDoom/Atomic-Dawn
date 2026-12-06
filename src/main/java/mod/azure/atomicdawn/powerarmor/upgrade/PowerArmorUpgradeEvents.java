@@ -38,6 +38,7 @@ import mod.azure.atomicdawn.helper.ADEntityUtil;
 import mod.azure.atomicdawn.mixin.FoodDataAccessor;
 import mod.azure.atomicdawn.mutation.MutationEvents;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
+import mod.azure.atomicdawn.powerarmor.PowerArmorSlot;
 import mod.azure.atomicdawn.radiation.RadiationService;
 import mod.azure.atomicdawn.registry.ADDamageTypes;
 import mod.azure.atomicdawn.registry.ADMobEffects;
@@ -121,6 +122,19 @@ public final class PowerArmorUpgradeEvents {
 
     public static int headlamp(Player player) {
         return Math.round(Math.clamp(PowerArmorBonuses.of(player).get(PowerArmorEffectType.HEADLAMP), 0F, 15F));
+    }
+
+    public static int headlampColor(Player player) {
+        if (player.getVehicle() instanceof PowerArmorEntity armor) {
+            var helmet = armor.getPiece(PowerArmorSlot.HELMET);
+            var id = PowerArmorUpgrades.of(helmet).mods().get("lamp");
+            if (id != null) {
+                return PowerArmorMod.get(armor.level().registryAccess(), id)
+                    .map(holder -> holder.value().lightColor())
+                    .orElse(0xFFF1D6);
+            }
+        }
+        return 0xFFF1D6;
     }
 
     private static boolean isMelee(DamageSource source, LivingEntity victim) {
