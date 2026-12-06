@@ -43,7 +43,7 @@ public final class PowerArmorEvents {
             !(event.getBreaker() instanceof ServerPlayer player)
                 || !(player.getVehicle() instanceof PowerArmorEntity armor)
                 || !PowerArmorSets.isFullSet(armor, PowerArmorSets.EXCAVATOR)
-                || !event.getState().is(Tags.Blocks.ORES)
+                || !event.getState().is(Tags.BlockItems.ORES.block())
         ) {
             return;
         }

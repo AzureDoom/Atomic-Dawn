@@ -1,5 +1,6 @@
 package mod.azure.atomicdawn.client;
 
+import mod.azure.azurelib.render.armor.AzArmorRendererRegistry;
 import mod.azure.azurelib.render.item.AzItemRendererRegistry;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,6 +19,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.armor.ArmorSet;
 import mod.azure.atomicdawn.client.camp.CampWorkshopHud;
 import mod.azure.atomicdawn.client.effect.NukeEffects;
 import mod.azure.atomicdawn.client.fluid.IrradiatedWaterClient;
@@ -43,6 +45,7 @@ import mod.azure.atomicdawn.client.render.MedicalClientExtensions;
 import mod.azure.atomicdawn.client.render.WeaponClientExtensions;
 import mod.azure.atomicdawn.client.render.WeaponItemRenderer;
 import mod.azure.atomicdawn.client.render.ammo.AmmoRenderer;
+import mod.azure.atomicdawn.client.render.armor.NcrRangerRenderer;
 import mod.azure.atomicdawn.client.render.brahmin.BrahminRenderer;
 import mod.azure.atomicdawn.client.render.entity.MiniNukeRenderer;
 import mod.azure.atomicdawn.client.render.ghoul.FeralGhoulRenderer;
@@ -86,6 +89,16 @@ public final class AtomicDawnClient {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(
+            () -> ADItems.ARMOR.get(ArmorSet.NCR_RANGER)
+                .values()
+                .forEach(
+                    holder -> AzArmorRendererRegistry.register(
+                        NcrRangerRenderer::new,
+                        holder.get()
+                    )
+                )
+        );
         event.enqueueWork(
             () -> ADItems.weapons().forEach(item -> {
                 var id = BuiltInRegistries.ITEM.getKey(item);

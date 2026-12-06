@@ -141,6 +141,13 @@
 						}
 					}
 				},
+				"raider_helmet_hinge": {
+					"position": [
+						0,
+						0,
+						0
+					]
+				},
 				"left_leg": {
 					"rotation": {
 						"0.0": {
@@ -1438,6 +1445,24 @@
 							]
 						}
 					}
+				},
+				"torso_raider_grill": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"2.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						}
+					}
 				}
 			}
 		},
@@ -1644,6 +1669,13 @@
 							"easing": "easeInOutSine"
 						}
 					}
+				},
+				"raider_helmet_hinge": {
+					"position": [
+						0,
+						0,
+						0
+					]
 				},
 				"left_leg": {
 					"rotation": {
@@ -3216,6 +3248,24 @@
 							"easing": "easeInOutSine"
 						}
 					}
+				},
+				"torso_raider_grill": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"4.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						}
+					}
 				}
 			}
 		},
@@ -3512,6 +3562,13 @@
 							]
 						}
 					}
+				},
+				"raider_helmet_hinge": {
+					"position": [
+						0,
+						0,
+						0
+					]
 				},
 				"left_leg": {
 					"rotation": {
@@ -5853,6 +5910,24 @@
 							]
 						}
 					}
+				},
+				"torso_raider_grill": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"1.2": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						}
+					}
 				}
 			}
 		},
@@ -6011,6 +6086,13 @@
 							"easing": "easeInOutSine"
 						}
 					}
+				},
+				"raider_helmet_hinge": {
+					"position": [
+						0,
+						0,
+						0
+					]
 				},
 				"left_leg": {
 					"rotation": {
@@ -7559,6 +7641,24 @@
 							"easing": "easeInOutSine"
 						}
 					}
+				},
+				"torso_raider_grill": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"1.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						}
+					}
 				}
 			}
 		},
@@ -7757,6 +7857,13 @@
 							"easing": "easeInOutSine"
 						}
 					}
+				},
+				"raider_helmet_hinge": {
+					"position": [
+						0,
+						0,
+						0
+					]
 				},
 				"left_leg": {
 					"rotation": {
@@ -9420,6 +9527,24 @@
 							"easing": "easeInOutSine"
 						}
 					}
+				},
+				"torso_raider_grill": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"0.5": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						}
+					}
 				}
 			}
 		},
@@ -9618,6 +9743,13 @@
 							"easing": "easeInOutSine"
 						}
 					}
+				},
+				"raider_helmet_hinge": {
+					"position": [
+						0,
+						0,
+						0
+					]
 				},
 				"left_leg": {
 					"rotation": {
@@ -11249,6 +11381,24 @@
 							"easing": "easeInOutSine"
 						}
 					}
+				},
+				"torso_raider_grill": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"0.55": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						}
+					}
 				}
 			}
 		},
@@ -11551,6 +11701,13 @@
 							"easing": "easeInOutSine"
 						}
 					}
+				},
+				"raider_helmet_hinge": {
+					"position": [
+						0,
+						0,
+						0
+					]
 				},
 				"left_leg": {
 					"rotation": {
@@ -13454,6 +13611,24 @@
 							"easing": "easeInOutSine"
 						}
 					}
+				},
+				"torso_raider_grill": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"1.8": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						}
+					}
 				}
 			}
 		},
@@ -13649,7 +13824,7 @@
 						},
 						"0.6": {
 							"vector": [
-								-61.2,
+								61.2,
 								0,
 								0
 							],
@@ -13657,7 +13832,7 @@
 						},
 						"0.7": {
 							"vector": [
-								-72,
+								72,
 								0,
 								0
 							],
@@ -13665,14 +13840,14 @@
 						},
 						"3.15": {
 							"vector": [
-								-72,
+								72,
 								0,
 								0
 							]
 						},
 						"3.6": {
 							"vector": [
-								-25.2,
+								25.2,
 								0,
 								0
 							],
@@ -13699,14 +13874,125 @@
 						"0.0": {
 							"vector": [
 								0,
-								0,
+								0.0,
 								0
 							]
+						},
+						"0.15": {
+							"vector": [
+								0,
+								0.0,
+								0
+							]
+						},
+						"0.6": {
+							"vector": [
+								0,
+								0.638,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.7": {
+							"vector": [
+								0,
+								0.75,
+								0
+							],
+							"easing": "easeOutQuad"
+						},
+						"3.15": {
+							"vector": [
+								0,
+								0.75,
+								0
+							]
+						},
+						"3.6": {
+							"vector": [
+								0,
+								0.262,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"3.75": {
+							"vector": [
+								0,
+								0.0,
+								0
+							],
+							"easing": "easeOutQuad"
 						},
 						"4.2": {
 							"vector": [
 								0,
+								0.0,
+								0
+							],
+							"easing": "easeInOutSine"
+						}
+					}
+				},
+				"raider_helmet_hinge": {
+					"position": {
+						"0.0": {
+							"vector": [
 								0,
+								0.0,
+								0
+							]
+						},
+						"0.15": {
+							"vector": [
+								0,
+								0.0,
+								0
+							]
+						},
+						"0.6": {
+							"vector": [
+								0,
+								2.55,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.7": {
+							"vector": [
+								0,
+								3.0,
+								0
+							],
+							"easing": "easeOutQuad"
+						},
+						"3.15": {
+							"vector": [
+								0,
+								3.0,
+								0
+							]
+						},
+						"3.6": {
+							"vector": [
+								0,
+								1.05,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"3.75": {
+							"vector": [
+								0,
+								0.0,
+								0
+							],
+							"easing": "easeOutQuad"
+						},
+						"4.2": {
+							"vector": [
+								0,
+								0.0,
 								0
 							],
 							"easing": "easeInOutSine"
@@ -15173,21 +15459,21 @@
 						"1.0": {
 							"vector": [
 								0,
-								-2.24,
+								-4,
 								16
 							]
 						},
 						"1.2": {
 							"vector": [
 								0,
-								-1.94,
+								-5.5,
 								13
 							]
 						},
 						"1.35": {
 							"vector": [
 								0,
-								-1,
+								-6,
 								9.5
 							],
 							"easing": "easeInOutSine"
@@ -15195,7 +15481,7 @@
 						"1.45": {
 							"vector": [
 								0,
-								0,
+								-5.5,
 								6.5
 							],
 							"easing": "easeOutQuad"
@@ -15203,7 +15489,7 @@
 						"1.6": {
 							"vector": [
 								0,
-								0.6,
+								-5,
 								4.5
 							],
 							"easing": "easeInOutSine"
@@ -15211,7 +15497,7 @@
 						"1.7": {
 							"vector": [
 								0,
-								0.4,
+								-4,
 								2.5
 							],
 							"easing": "easeOutQuad"
@@ -15219,7 +15505,7 @@
 						"2.05": {
 							"vector": [
 								0,
-								0.2,
+								-2,
 								1
 							],
 							"easing": "easeInOutSine"
@@ -15251,32 +15537,41 @@
 								0
 							]
 						},
-						"1.2": {
+						"0.7": {
 							"vector": [
 								0,
-								0,
-								0
-							]
-						},
-						"1.35": {
-							"vector": [
-								3.2,
 								0,
 								0
 							],
 							"easing": "easeInOutSine"
 						},
-						"1.45": {
+						"1.0": {
 							"vector": [
-								4,
+								18,
 								0,
 								0
 							],
-							"easing": "easeOutQuad"
+							"easing": "easeInOutSine"
+						},
+						"1.2": {
+							"vector": [
+								30,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"1.35": {
+							"vector": [
+								35,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
 						},
 						"1.6": {
 							"vector": [
-								4,
+								35,
 								0,
 								0
 							],
@@ -15284,15 +15579,15 @@
 						},
 						"1.7": {
 							"vector": [
-								3.2,
+								30,
 								0,
 								0
 							],
-							"easing": "easeOutQuad"
+							"easing": "easeInOutSine"
 						},
 						"2.05": {
 							"vector": [
-								1.6,
+								20,
 								0,
 								0
 							],
@@ -15304,7 +15599,7 @@
 								0,
 								0
 							],
-							"easing": "easeOutQuad"
+							"easing": "easeInOutSine"
 						},
 						"3.75": {
 							"vector": [
@@ -15312,7 +15607,7 @@
 								0,
 								0
 							],
-							"easing": "easeOutQuad"
+							"easing": "easeInOutSine"
 						},
 						"3.9": {
 							"vector": [
@@ -15320,7 +15615,7 @@
 								0,
 								0
 							],
-							"easing": "easeOutQuad"
+							"easing": "easeInOutSine"
 						},
 						"4.2": {
 							"vector": [
@@ -15375,32 +15670,41 @@
 								0
 							]
 						},
-						"1.2": {
+						"0.7": {
 							"vector": [
 								0,
-								0,
-								0
-							]
-						},
-						"1.35": {
-							"vector": [
-								4.8,
 								0,
 								0
 							],
 							"easing": "easeInOutSine"
 						},
-						"1.45": {
+						"1.0": {
 							"vector": [
-								6,
+								15,
 								0,
 								0
 							],
-							"easing": "easeOutQuad"
+							"easing": "easeInOutSine"
+						},
+						"1.2": {
+							"vector": [
+								25,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"1.35": {
+							"vector": [
+								30,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
 						},
 						"1.6": {
 							"vector": [
-								6,
+								30,
 								0,
 								0
 							],
@@ -15408,15 +15712,15 @@
 						},
 						"1.7": {
 							"vector": [
-								4.8,
+								25,
 								0,
 								0
 							],
-							"easing": "easeOutQuad"
+							"easing": "easeInOutSine"
 						},
 						"2.05": {
 							"vector": [
-								2.4,
+								15,
 								0,
 								0
 							],
@@ -15428,7 +15732,7 @@
 								0,
 								0
 							],
-							"easing": "easeOutQuad"
+							"easing": "easeInOutSine"
 						},
 						"4.2": {
 							"vector": [
@@ -15483,14 +15787,15 @@
 								0
 							]
 						},
-						"1.2": {
+						"0.7": {
 							"vector": [
 								0,
 								0,
 								0
-							]
+							],
+							"easing": "easeInOutSine"
 						},
-						"1.35": {
+						"1.0": {
 							"vector": [
 								10,
 								0,
@@ -15498,17 +15803,25 @@
 							],
 							"easing": "easeInOutSine"
 						},
-						"1.45": {
+						"1.2": {
 							"vector": [
-								10,
+								15,
 								0,
 								0
 							],
-							"easing": "easeOutQuad"
+							"easing": "easeInOutSine"
+						},
+						"1.35": {
+							"vector": [
+								20,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
 						},
 						"1.6": {
 							"vector": [
-								6,
+								18,
 								0,
 								0
 							],
@@ -15516,11 +15829,27 @@
 						},
 						"1.7": {
 							"vector": [
+								15,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"2.05": {
+							"vector": [
+								8,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"2.45": {
+							"vector": [
 								0,
 								0,
 								0
 							],
-							"easing": "easeOutQuad"
+							"easing": "easeInOutSine"
 						},
 						"4.2": {
 							"vector": [
@@ -16624,6 +16953,74 @@
 							"easing": "easeInOutSine"
 						}
 					}
+				},
+				"torso_raider_grill": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.15": {
+							"vector": [
+								45,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.6": {
+							"vector": [
+								80,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.7": {
+							"vector": [
+								80,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"3.15": {
+							"vector": [
+								80,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"3.6": {
+							"vector": [
+								65,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"3.75": {
+							"vector": [
+								40,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"4.2": {
+							"vector": [
+								0,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						}
+					}
 				}
 			}
 		},
@@ -16774,7 +17171,7 @@
 						},
 						"0.7": {
 							"vector": [
-								-72,
+								72,
 								0,
 								0
 							],
@@ -16782,7 +17179,7 @@
 						},
 						"1.5": {
 							"vector": [
-								-72,
+								72,
 								0,
 								0
 							],
@@ -16790,7 +17187,7 @@
 						},
 						"1.9": {
 							"vector": [
-								-32.4,
+								32.4,
 								0,
 								0
 							],
@@ -16817,14 +17214,113 @@
 						"0.0": {
 							"vector": [
 								0,
-								0,
+								0.0,
 								0
 							]
+						},
+						"0.15": {
+							"vector": [
+								0,
+								0.0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.7": {
+							"vector": [
+								0,
+								0.75,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"1.5": {
+							"vector": [
+								0,
+								0.75,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"1.9": {
+							"vector": [
+								0,
+								0.337,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"2.1": {
+							"vector": [
+								0,
+								0.0,
+								0
+							],
+							"easing": "easeOutQuad"
 						},
 						"2.4": {
 							"vector": [
 								0,
+								0.0,
+								0
+							],
+							"easing": "easeInOutSine"
+						}
+					}
+				},
+				"raider_helmet_hinge": {
+					"position": {
+						"0.0": {
+							"vector": [
 								0,
+								0.0,
+								0
+							]
+						},
+						"0.15": {
+							"vector": [
+								0,
+								0.0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.7": {
+							"vector": [
+								0,
+								3.0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"1.5": {
+							"vector": [
+								0,
+								3.0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"1.9": {
+							"vector": [
+								0,
+								1.35,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"2.1": {
+							"vector": [
+								0,
+								0.0,
+								0
+							],
+							"easing": "easeOutQuad"
+						},
+						"2.4": {
+							"vector": [
+								0,
+								0.0,
 								0
 							],
 							"easing": "easeInOutSine"
@@ -18128,7 +18624,7 @@
 						"0.9": {
 							"vector": [
 								0,
-								0.6,
+								-2.5,
 								2.5
 							],
 							"easing": "easeInOutSine"
@@ -18136,7 +18632,7 @@
 						"1.1": {
 							"vector": [
 								0,
-								0.8,
+								-4.0,
 								6
 							],
 							"easing": "easeInOutSine"
@@ -18144,7 +18640,7 @@
 						"1.25": {
 							"vector": [
 								0,
-								-0.8,
+								-4.0,
 								11
 							],
 							"easing": "easeInOutSine"
@@ -18152,7 +18648,7 @@
 						"1.4": {
 							"vector": [
 								0,
-								-2.24,
+								-3.0,
 								17
 							],
 							"easing": "easeOutQuad"
@@ -18194,7 +18690,7 @@
 						},
 						"0.9": {
 							"vector": [
-								2.4,
+								20,
 								0,
 								0
 							],
@@ -18202,7 +18698,7 @@
 						},
 						"1.1": {
 							"vector": [
-								3.2,
+								28,
 								0,
 								0
 							],
@@ -18210,7 +18706,7 @@
 						},
 						"1.25": {
 							"vector": [
-								2.4,
+								24,
 								0,
 								0
 							],
@@ -18218,11 +18714,11 @@
 						},
 						"1.4": {
 							"vector": [
-								0.8,
+								12,
 								0,
 								0
 							],
-							"easing": "easeOutQuad"
+							"easing": "easeInOutSine"
 						},
 						"1.5": {
 							"vector": [
@@ -18295,7 +18791,7 @@
 						},
 						"0.9": {
 							"vector": [
-								3.6,
+								18,
 								0,
 								0
 							],
@@ -18303,7 +18799,7 @@
 						},
 						"1.1": {
 							"vector": [
-								4.8,
+								25,
 								0,
 								0
 							],
@@ -18311,7 +18807,7 @@
 						},
 						"1.25": {
 							"vector": [
-								3.6,
+								22,
 								0,
 								0
 							],
@@ -18319,11 +18815,11 @@
 						},
 						"1.4": {
 							"vector": [
-								1.2,
+								10,
 								0,
 								0
 							],
-							"easing": "easeOutQuad"
+							"easing": "easeInOutSine"
 						},
 						"1.5": {
 							"vector": [
@@ -18385,6 +18881,54 @@
 								0,
 								0
 							]
+						},
+						"0.7": {
+							"vector": [
+								0,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.9": {
+							"vector": [
+								10,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"1.1": {
+							"vector": [
+								15,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"1.25": {
+							"vector": [
+								12,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"1.4": {
+							"vector": [
+								5,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"1.5": {
+							"vector": [
+								0,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
 						},
 						"2.4": {
 							"vector": [
@@ -19253,6 +19797,66 @@
 							"easing": "easeInOutSine"
 						}
 					}
+				},
+				"torso_raider_grill": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.15": {
+							"vector": [
+								45,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.7": {
+							"vector": [
+								80,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"1.5": {
+							"vector": [
+								80,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"1.9": {
+							"vector": [
+								65,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"2.1": {
+							"vector": [
+								40,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"2.4": {
+							"vector": [
+								0,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						}
+					}
 				}
 			}
 		},
@@ -19427,6 +20031,13 @@
 							"easing": "easeInOutSine"
 						}
 					}
+				},
+				"raider_helmet_hinge": {
+					"position": [
+						0,
+						0,
+						0
+					]
 				},
 				"left_leg": {
 					"rotation": {
@@ -20840,6 +21451,24 @@
 								1
 							],
 							"easing": "easeInOutSine"
+						}
+					}
+				},
+				"torso_raider_grill": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"1.25": {
+							"vector": [
+								0,
+								0,
+								0
+							]
 						}
 					}
 				}
@@ -21139,6 +21768,13 @@
 						}
 					}
 				},
+				"raider_helmet_hinge": {
+					"position": [
+						0,
+						0,
+						0
+					]
+				},
 				"left_leg": {
 					"rotation": {
 						"0.0": {
@@ -23479,6 +24115,24 @@
 							]
 						}
 					}
+				},
+				"torso_raider_grill": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"0.85": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						}
+					}
 				}
 			}
 		},
@@ -23685,6 +24339,13 @@
 							"easing": "easeInOutSine"
 						}
 					}
+				},
+				"raider_helmet_hinge": {
+					"position": [
+						0,
+						0,
+						0
+					]
 				},
 				"left_leg": {
 					"rotation": {
@@ -25257,6 +25918,24 @@
 							"easing": "easeInOutSine"
 						}
 					}
+				},
+				"torso_raider_grill": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"4.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						}
+					}
 				}
 			}
 		},
@@ -25553,6 +26232,13 @@
 							]
 						}
 					}
+				},
+				"raider_helmet_hinge": {
+					"position": [
+						0,
+						0,
+						0
+					]
 				},
 				"left_leg": {
 					"rotation": {
@@ -27891,6 +28577,24 @@
 								1,
 								1,
 								1
+							]
+						}
+					}
+				},
+				"torso_raider_grill": {
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"1.65": {
+							"vector": [
+								0,
+								0,
+								0
 							]
 						}
 					}

@@ -4356,9 +4356,31 @@ public final class PowerArmorArmMesh {
             1F },
     };
 
-    private static final Map<String, float[][]> RIGHT = Map.of("t45", RIGHT_T45, "excavator", RIGHT_EXCAVATOR);
+    private static final Map<String, float[][]> RIGHT = Map.of(
+        "t45",
+        RIGHT_T45,
+        "excavator",
+        RIGHT_EXCAVATOR,
+        "t60",
+        AdditionalPowerArmorArmMeshes.rightT60(),
+        "x01",
+        AdditionalPowerArmorArmMeshes.rightX01(),
+        "raider",
+        AdditionalPowerArmorArmMeshes.rightRAIDER()
+    );
 
-    private static final Map<String, float[][]> LEFT = Map.of("t45", LEFT_T45, "excavator", LEFT_EXCAVATOR);
+    private static final Map<String, float[][]> LEFT = Map.of(
+        "t45",
+        LEFT_T45,
+        "excavator",
+        LEFT_EXCAVATOR,
+        "t60",
+        AdditionalPowerArmorArmMeshes.leftT60(),
+        "x01",
+        AdditionalPowerArmorArmMeshes.leftX01(),
+        "raider",
+        AdditionalPowerArmorArmMeshes.leftRAIDER()
+    );
 
     private PowerArmorArmMesh() {}
 

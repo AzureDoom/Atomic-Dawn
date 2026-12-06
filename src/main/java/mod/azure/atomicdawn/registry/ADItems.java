@@ -451,6 +451,132 @@ public final class ADItems {
         280
     );
 
+    public static final DeferredItem<PowerArmorPieceItem> T60_HELMET = piece(
+        "t60_helmet",
+        PowerArmorSlot.HELMET,
+        PowerArmorSets.T60,
+        500
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> T60_TORSO = piece(
+        "t60_torso",
+        PowerArmorSlot.TORSO,
+        PowerArmorSets.T60,
+        750
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> T60_LEFT_ARM = piece(
+        "t60_left_arm",
+        PowerArmorSlot.LEFT_ARM,
+        PowerArmorSets.T60,
+        437
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> T60_RIGHT_ARM = piece(
+        "t60_right_arm",
+        PowerArmorSlot.RIGHT_ARM,
+        PowerArmorSets.T60,
+        437
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> T60_LEFT_LEG = piece(
+        "t60_left_leg",
+        PowerArmorSlot.LEFT_LEG,
+        PowerArmorSets.T60,
+        437
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> T60_RIGHT_LEG = piece(
+        "t60_right_leg",
+        PowerArmorSlot.RIGHT_LEG,
+        PowerArmorSets.T60,
+        437
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> X01_HELMET = piece(
+        "x01_helmet",
+        PowerArmorSlot.HELMET,
+        PowerArmorSets.X01,
+        600
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> X01_TORSO = piece(
+        "x01_torso",
+        PowerArmorSlot.TORSO,
+        PowerArmorSets.X01,
+        900
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> X01_LEFT_ARM = piece(
+        "x01_left_arm",
+        PowerArmorSlot.LEFT_ARM,
+        PowerArmorSets.X01,
+        525
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> X01_RIGHT_ARM = piece(
+        "x01_right_arm",
+        PowerArmorSlot.RIGHT_ARM,
+        PowerArmorSets.X01,
+        525
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> X01_LEFT_LEG = piece(
+        "x01_left_leg",
+        PowerArmorSlot.LEFT_LEG,
+        PowerArmorSets.X01,
+        525
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> X01_RIGHT_LEG = piece(
+        "x01_right_leg",
+        PowerArmorSlot.RIGHT_LEG,
+        PowerArmorSets.X01,
+        525
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> RAIDER_HELMET = piece(
+        "raider_helmet",
+        PowerArmorSlot.HELMET,
+        PowerArmorSets.RAIDER,
+        300
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> RAIDER_TORSO = piece(
+        "raider_torso",
+        PowerArmorSlot.TORSO,
+        PowerArmorSets.RAIDER,
+        450
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> RAIDER_LEFT_ARM = piece(
+        "raider_left_arm",
+        PowerArmorSlot.LEFT_ARM,
+        PowerArmorSets.RAIDER,
+        262
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> RAIDER_RIGHT_ARM = piece(
+        "raider_right_arm",
+        PowerArmorSlot.RIGHT_ARM,
+        PowerArmorSets.RAIDER,
+        262
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> RAIDER_LEFT_LEG = piece(
+        "raider_left_leg",
+        PowerArmorSlot.LEFT_LEG,
+        PowerArmorSets.RAIDER,
+        262
+    );
+
+    public static final DeferredItem<PowerArmorPieceItem> RAIDER_RIGHT_LEG = piece(
+        "raider_right_leg",
+        PowerArmorSlot.RIGHT_LEG,
+        PowerArmorSets.RAIDER,
+        262
+    );
+
     private ADItems() {}
 
     public static Stream<Item> weapons() {
@@ -571,7 +697,25 @@ public final class ADItems {
             EXCAVATOR_LEFT_ARM,
             EXCAVATOR_RIGHT_ARM,
             EXCAVATOR_LEFT_LEG,
-            EXCAVATOR_RIGHT_LEG
+            EXCAVATOR_RIGHT_LEG,
+            T60_HELMET,
+            T60_TORSO,
+            T60_LEFT_ARM,
+            T60_RIGHT_ARM,
+            T60_LEFT_LEG,
+            T60_RIGHT_LEG,
+            X01_HELMET,
+            X01_TORSO,
+            X01_LEFT_ARM,
+            X01_RIGHT_ARM,
+            X01_LEFT_LEG,
+            X01_RIGHT_LEG,
+            RAIDER_HELMET,
+            RAIDER_TORSO,
+            RAIDER_LEFT_ARM,
+            RAIDER_RIGHT_ARM,
+            RAIDER_LEFT_LEG,
+            RAIDER_RIGHT_LEG
         );
     }
 

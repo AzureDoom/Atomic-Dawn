@@ -26,7 +26,7 @@ public class PowerArmorRiderItemLayer extends AzBlockAndItemLayer<UUID, PowerArm
             return null;
         }
         var pilot = PowerArmorRiderLayer.pilot(armor);
-        if (pilot == null || !PowerArmorRiderLayer.visible(armor, pilot)) {
+        if (pilot == null || armor.isTransitioning() || !PowerArmorRiderLayer.visible(armor, pilot)) {
             return null;
         }
         var mainRight = pilot.getMainArm() == HumanoidArm.RIGHT;

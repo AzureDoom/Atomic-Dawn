@@ -112,6 +112,10 @@
     "atomicdawn:forest_scout_helmet",
     "atomicdawn:forest_scout_chestplate",
     "atomicdawn:forest_scout_leggings",
-    "atomicdawn:forest_scout_boots"
+    "atomicdawn:forest_scout_boots",
+    "atomicdawn:ncr_ranger_helmet",
+    "atomicdawn:ncr_ranger_chestplate",
+    "atomicdawn:ncr_ranger_leggings",
+    "atomicdawn:ncr_ranger_boots"
   ]
 }

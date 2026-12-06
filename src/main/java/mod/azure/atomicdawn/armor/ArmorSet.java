@@ -33,6 +33,7 @@ public enum ArmorSet implements StringRepresentable {
     BROTHERHOOD_RECON(ArmorWeight.HEAVY, Family.WELDED, new int[] { 3, 8, 6, 3 }, 2.5F, 0.05F, 30, 12, Sound.NETHERITE),
     BOTSMITH(ArmorWeight.HEAVY, Family.METAL, new int[] { 3, 8, 6, 3 }, 2F, 0.1F, 28, 10, Sound.NETHERITE),
 
+    NCR_RANGER(ArmorWeight.STURDY, Family.COMBAT, new int[] { 3, 7, 5, 2 }, 1.5F, 0F, 22, 12, Sound.CHAIN),
     TRAPPER(ArmorWeight.STURDY, Family.WELDED, new int[] { 2, 6, 5, 2 }, 1F, 0F, 17, 11, Sound.CHAIN),
     STURDY_ROBOT(ArmorWeight.STURDY, Family.METAL, new int[] { 2, 6, 5, 2 }, 1F, 0.05F, 17, 9, Sound.IRON),
     STURDY_RAIDER(ArmorWeight.STURDY, Family.WELDED, new int[] { 2, 5, 5, 2 }, 0.5F, 0F, 14, 9, Sound.CHAIN),

@@ -12,6 +12,24 @@
     "atomicdawn:excavator_left_arm",
     "atomicdawn:excavator_right_arm",
     "atomicdawn:excavator_left_leg",
-    "atomicdawn:excavator_right_leg"
+    "atomicdawn:excavator_right_leg",
+    "atomicdawn:t60_helmet",
+    "atomicdawn:t60_torso",
+    "atomicdawn:t60_left_arm",
+    "atomicdawn:t60_right_arm",
+    "atomicdawn:t60_left_leg",
+    "atomicdawn:t60_right_leg",
+    "atomicdawn:x01_helmet",
+    "atomicdawn:x01_torso",
+    "atomicdawn:x01_left_arm",
+    "atomicdawn:x01_right_arm",
+    "atomicdawn:x01_left_leg",
+    "atomicdawn:x01_right_leg",
+    "atomicdawn:raider_helmet",
+    "atomicdawn:raider_torso",
+    "atomicdawn:raider_left_arm",
+    "atomicdawn:raider_right_arm",
+    "atomicdawn:raider_left_leg",
+    "atomicdawn:raider_right_leg"
   ]
 }

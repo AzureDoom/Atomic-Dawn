@@ -1,0 +1,19 @@
+{
+  "result": "atomicdawn:x01_torso",
+  "count": 1,
+  "cost": [
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 27
+    },
+    {
+      "ingredient": "minecraft:leather",
+      "count": 6
+    },
+    {
+      "ingredient": "minecraft:redstone",
+      "count": 9
+    }
+  ],
+  "order": 19
+}

@@ -66,7 +66,7 @@ public final class PowerArmorRiderLayer implements AzRenderLayer<UUID, PowerArmo
         try {
             RenderUtils.translateToPivotPoint(pose, bone);
             pose.scale(-1F, -1F, 1F);
-            if (HEAD.equals(bone.getName())) {
+            if (HEAD.equals(bone.getName()) && !armor.isTransitioning()) {
                 var bodyYaw = Mth.rotLerp(partialTick, armor.yBodyRotO, armor.yBodyRot);
                 var headYaw = Mth.rotLerp(partialTick, pilot.yHeadRotO, pilot.yHeadRot);
                 var yaw = Mth.clamp(Mth.wrapDegrees(headYaw - bodyYaw), -MAX_HEAD_YAW, MAX_HEAD_YAW);

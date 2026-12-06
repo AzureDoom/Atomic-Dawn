@@ -1,0 +1,18 @@
+{
+  "result": "atomicdawn:ncr_ranger_leggings",
+  "cost": [
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 5
+    },
+    {
+      "ingredient": "minecraft:leather",
+      "count": 3
+    },
+    {
+      "ingredient": "minecraft:brown_dye",
+      "count": 1
+    }
+  ],
+  "order": 122
+}

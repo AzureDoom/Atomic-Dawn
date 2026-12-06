@@ -139,7 +139,7 @@ public final class PipBoyArmLayer extends RenderLayer<AvatarRenderState, PlayerM
     }
 
     @Nullable
-    static HumanoidArm deviceArm(@Nullable Player player, HumanoidArm mainArm, boolean invisible) {
+    public static HumanoidArm deviceArm(@Nullable Player player, HumanoidArm mainArm, boolean invisible) {
         var config = AtomicDawn.CONFIG;
         if (
             invisible || !config.common.pipboy.general.PIPBOY_ENABLED

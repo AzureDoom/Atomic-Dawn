@@ -1,0 +1,19 @@
+{
+  "result": "atomicdawn:t60_right_leg",
+  "count": 1,
+  "cost": [
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 15
+    },
+    {
+      "ingredient": "minecraft:leather",
+      "count": 2
+    },
+    {
+      "ingredient": "minecraft:piston",
+      "count": 1
+    }
+  ],
+  "order": 17
+}

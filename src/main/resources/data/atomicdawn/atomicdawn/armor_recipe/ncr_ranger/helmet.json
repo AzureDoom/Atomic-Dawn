@@ -1,0 +1,22 @@
+{
+  "result": "atomicdawn:ncr_ranger_helmet",
+  "cost": [
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 4
+    },
+    {
+      "ingredient": "minecraft:leather",
+      "count": 2
+    },
+    {
+      "ingredient": "minecraft:brown_dye",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:glass_pane",
+      "count": 2
+    }
+  ],
+  "order": 120
+}

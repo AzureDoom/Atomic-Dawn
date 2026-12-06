@@ -1,0 +1,19 @@
+{
+  "result": "atomicdawn:raider_helmet",
+  "count": 1,
+  "cost": [
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 8
+    },
+    {
+      "ingredient": "minecraft:glass_pane",
+      "count": 2
+    },
+    {
+      "ingredient": "minecraft:redstone",
+      "count": 3
+    }
+  ],
+  "order": 24
+}

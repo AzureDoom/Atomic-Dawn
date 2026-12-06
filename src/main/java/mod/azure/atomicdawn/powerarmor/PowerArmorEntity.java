@@ -692,7 +692,7 @@ public class PowerArmorEntity extends LivingEntity {
             return InteractionResult.PASS;
         }
 
-        if (held.isEmpty() && getPassengers().isEmpty()) {
+        if (getPassengers().isEmpty()) {
             if (hasBoundArmor(player)) {
                 player.sendSystemMessage(Component.translatable("power_armor.atomicdawn.bound_armor"));
                 return InteractionResult.FAIL;
