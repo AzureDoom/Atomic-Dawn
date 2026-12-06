@@ -18,6 +18,7 @@ import java.util.Optional;
 
 import mod.azure.atomicdawn.caps.CapsMerchantMenu;
 import mod.azure.atomicdawn.caps.CapsService;
+import mod.azure.atomicdawn.special.BarterSkill;
 
 public final class NpcMerchant implements Merchant {
 
@@ -37,10 +38,10 @@ public final class NpcMerchant implements Merchant {
 
     @Override
     public void setTradingPlayer(@Nullable Player player) {
-        trading = player;
-        if (player == null) {
+        if (trading != player || player == null) {
             offers = null;
         }
+        trading = player;
     }
 
     @Override
@@ -60,16 +61,20 @@ public final class NpcMerchant implements Merchant {
         var result = new MerchantOffers();
         var shop = npc.config().shop();
         var maxUses = shop.stock() > 0 ? shop.stock() : Integer.MAX_VALUE;
+        var adjustment = trading == null ? 0F : BarterSkill.priceAdjustment(trading, npc);
         for (var i = 0; i < shop.trades().size(); i++) {
             var trade = shop.trades().get(i);
-            var costB = trade.costB().isEmpty()
+            var first = BarterSkill.adjust(trade.costA(), -adjustment);
+            var second = BarterSkill.adjust(trade.costB(), -adjustment);
+            var payout = BarterSkill.adjust(trade.result(), adjustment);
+            var costB = second.isEmpty()
                 ? Optional.<ItemCost>empty()
-                : Optional.of(new ItemCost(trade.costB().getItem(), trade.costB().getCount()));
+                : Optional.of(new ItemCost(second.getItem(), second.getCount()));
             result.add(
                 new MerchantOffer(
-                    new ItemCost(trade.costA().getItem(), trade.costA().getCount()),
+                    new ItemCost(first.getItem(), first.getCount()),
                     costB,
-                    trade.result().copy(),
+                    payout,
                     npc.shopUses(i),
                     maxUses,
                     0,

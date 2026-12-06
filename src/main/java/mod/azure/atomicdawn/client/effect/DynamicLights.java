@@ -26,6 +26,7 @@ import java.util.Map;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.network.DynamicLightPayload;
+import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
 
 @EventBusSubscriber(modid = AtomicDawn.MOD_ID, value = Dist.CLIENT)
 public final class DynamicLights {
@@ -136,6 +137,16 @@ public final class DynamicLights {
                     payload.color()
                 )
             );
+        }
+        for (var entity : current.entitiesForRendering()) {
+            if (
+                entity instanceof PowerArmorEntity armor && armor.isJetpackActive() && armor.isAlive() && !armor
+                    .onGround() && !armor.isTransitioning()
+            ) {
+                var forward = Vec3.directionFromRotation(0F, armor.yBodyRot);
+                var exhaust = armor.position().add(0, 1.1, 0).add(forward.scale(-0.7));
+                sources.add(new Source(BlockPos.containing(exhaust), 13, 0xFFAB45));
+            }
         }
         var player = Minecraft.getInstance().player;
         if (player != null) {

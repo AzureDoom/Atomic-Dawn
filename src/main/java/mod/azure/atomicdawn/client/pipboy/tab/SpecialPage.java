@@ -316,7 +316,7 @@ final class SpecialPage {
                         * AtomicDawn.CONFIG.common.progression.special.attributeBonuses.SPECIAL_ENDURANCE_HEALTH_PER_POINT
                 )
             );
-            case CHARISMA -> Component.translatable(key, value);
+            case CHARISMA -> Component.translatable(key, value, Math.clamp(value * 2, 0, 100));
             case INTELLIGENCE -> Component.translatable(
                 key,
                 pct(
