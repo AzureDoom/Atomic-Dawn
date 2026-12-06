@@ -1,9 +1,7 @@
 package mod.azure.atomicdawn.client.render;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import mod.azure.azurelib.model.AzBone;
-import mod.azure.azurelib.render.AzBufferSource;
 import mod.azure.azurelib.render.AzRendererPipelineContext;
 import mod.azure.azurelib.render.item.AzItemRendererPipelineContext;
 import mod.azure.azurelib.render.layer.AzRenderLayer;
@@ -17,24 +15,15 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 import mod.azure.atomicdawn.client.ClientWeaponState;
 import mod.azure.atomicdawn.client.ghoul.GhoulClient;
 import mod.azure.atomicdawn.client.helper.ADPlayerRenderUtil;
 import mod.azure.atomicdawn.client.powerarmor.PowerArmorClient;
-import mod.azure.atomicdawn.client.powerarmor.PowerArmorFirstPerson;
-import mod.azure.atomicdawn.client.render.powerarmor.PowerArmorArmMesh;
-import mod.azure.atomicdawn.client.render.powerarmor.PowerArmorRiderMesh;
-import mod.azure.atomicdawn.client.render.powerarmor.PowerArmorTextures;
+import mod.azure.atomicdawn.client.render.powerarmor.PowerArmorFirstPersonArms;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
-import mod.azure.atomicdawn.powerarmor.PowerArmorPaint;
-import mod.azure.atomicdawn.powerarmor.PowerArmorPieceItem;
 import mod.azure.atomicdawn.weapon.action.WeaponActions;
 
 public final class FirstPersonArmLayer implements AzRenderLayer<UUID, ItemStack> {
@@ -43,20 +32,9 @@ public final class FirstPersonArmLayer implements AzRenderLayer<UUID, ItemStack>
 
     private static final String FIST_BONE = "fist";
 
-    private record Pending(
-        Matrix4f pose,
-        Matrix3f normal,
-        AbstractClientPlayer player,
-        PowerArmorEntity armor,
-        HumanoidArm side,
-        int light
-    ) {}
-
     private final boolean fist;
 
-    private final List<Pending> pending = new ArrayList<>();
-
-    private boolean layerRendered;
+    private boolean fistSubmitted;
 
     public FirstPersonArmLayer(boolean fist) {
         this.fist = fist;
@@ -72,8 +50,7 @@ public final class FirstPersonArmLayer implements AzRenderLayer<UUID, ItemStack>
 
     @Override
     public void preRender(AzRendererPipelineContext<UUID, ItemStack> context) {
-        pending.clear();
-        layerRendered = false;
+        fistSubmitted = false;
         for (var bone : context.bakedModel().getBonesByName().values()) {
             var name = bone.getName();
             if (!fist && (name.equals("rightArm") || name.equals("leftArm") || name.startsWith("pa_"))) {
@@ -89,42 +66,28 @@ public final class FirstPersonArmLayer implements AzRenderLayer<UUID, ItemStack>
 
     @Override
     public void render(AzRendererPipelineContext<UUID, ItemStack> context) {
-        layerRendered = true;
         var player = Minecraft.getInstance().player;
         var armor = PowerArmorClient.current();
         if (
-            fist && pending.isEmpty() && armor != null && player != null && !player.isInvisible()
-                && firstPerson(context)
+            !fist || fistSubmitted || armor == null || player == null || !firstPerson(context)
         ) {
-            var bone = context.bakedModel().getBoneOrNull(FIST_BONE);
-            if (bone != null) {
-                var pose = context.poseStack();
-                pose.pushPose();
-                try {
-                    pose.rotate(Axis.ZP.rotation(bone.getRotZ()));
-                    pose.rotate(Axis.YP.rotation(bone.getRotY()));
-                    pose.rotate(Axis.XP.rotation(bone.getRotX()));
-                    RenderUtils.translateToPivotPoint(pose, bone);
-                    draw(context, player, armor, mainArm(context), true);
-                } finally {
-                    pose.popPose();
-                }
-            }
-        }
-        if (pending.isEmpty()) {
             return;
         }
-        var buffers = context.multiBufferSource();
+        var bone = context.bakedModel().getBoneOrNull(FIST_BONE);
+        if (bone == null) {
+            return;
+        }
+        var pose = context.poseStack();
+        pose.pushPose();
         try {
-            for (var entry : pending) {
-                var pose = new PoseStack();
-                pose.last().pose().set(entry.pose());
-                pose.last().normal().set(entry.normal());
-                drawArmor(pose, buffers, entry.player(), entry.armor(), entry.side(), entry.light());
-            }
+            pose.rotate(Axis.ZP.rotation(bone.getRotZ()));
+            pose.rotate(Axis.YP.rotation(bone.getRotY()));
+            pose.rotate(Axis.XP.rotation(bone.getRotX()));
+            RenderUtils.translateToPivotPoint(pose, bone);
+            draw(context, player, armor, mainArm(context), true);
+            fistSubmitted = true;
         } finally {
-            pending.clear();
-            context.setVertexConsumer(buffers.getBuffer(context.renderType()));
+            pose.popPose();
         }
     }
 
@@ -137,18 +100,20 @@ public final class FirstPersonArmLayer implements AzRenderLayer<UUID, ItemStack>
     @Override
     public void renderForBone(AzRendererPipelineContext<UUID, ItemStack> context, AzBone bone) {
         var player = Minecraft.getInstance().player;
-        if (!firstPerson(context) || player == null || player.isInvisible()) {
+        var armor = PowerArmorClient.current();
+
+        if (!firstPerson(context) || player == null || (player.isInvisible() && armor == null)) {
             return;
         }
-        var armor = PowerArmorClient.current();
         var main = mainArm(context);
         var pose = context.poseStack();
         if (fist) {
-            if (armor != null && bone.getName().equals(FIST_BONE)) {
+            if (!fistSubmitted && armor != null && bone.getName().equals(FIST_BONE)) {
                 pose.pushPose();
                 try {
                     RenderUtils.translateToPivotPoint(pose, bone);
                     draw(context, player, armor, main, true);
+                    fistSubmitted = true;
                 } finally {
                     pose.popPose();
                 }
@@ -156,7 +121,8 @@ public final class FirstPersonArmLayer implements AzRenderLayer<UUID, ItemStack>
             return;
         }
 
-        if (bone != root(context)) {
+        var rootBone = root(context);
+        if (bone != rootBone) {
             return;
         }
         for (var logical : HumanoidArm.values()) {
@@ -166,10 +132,15 @@ public final class FirstPersonArmLayer implements AzRenderLayer<UUID, ItemStack>
                 var profile = FirstPersonArmRig.get(context.animatable());
                 var aim = WeaponActions.isAiming(player, context.animatable());
 
-                var segment = profile.sample(logical, aim, false);
-                if (segment.apply(pose, false)) {
-                    draw(context, player, null, physical, false);
-                    if (armor != null) {
+                var armored = armor != null;
+                var plated = armored && PowerArmorFirstPersonArms.hasArmor(armor, physical);
+                var segment = profile.sample(logical, aim, armored && !plated);
+                var applied = segment.apply(pose, armored && !plated);
+                if (applied) {
+                    if (!plated) {
+                        draw(context, player, null, physical, false);
+                    }
+                    if (armored) {
                         draw(context, player, armor, physical, false);
                     }
                 }
@@ -186,75 +157,6 @@ public final class FirstPersonArmLayer implements AzRenderLayer<UUID, ItemStack>
             root = model.getBoneOrNull("pistol");
         }
         return root != null ? root : model.getTopLevelBones().stream().findFirst().orElse(null);
-    }
-
-    private static void drawSkin(
-        PoseStack pose,
-        AzBufferSource buffers,
-        AbstractClientPlayer player,
-        HumanoidArm side,
-        int light
-    ) {
-        var slim = ADPlayerRenderUtil.isSlim(player);
-        var buffer = buffers.getBuffer(
-            RenderTypes.entityTranslucent(
-                ADPlayerRenderUtil.skinTexture(player)
-            )
-        );
-
-        for (var segment : PowerArmorRiderMesh.firstPerson(side)) {
-            PowerArmorRiderMesh.emit(
-                pose.last(),
-                buffer,
-                segment,
-                false,
-                slim,
-                light,
-                OverlayTexture.NO_OVERLAY
-            );
-
-            if (player.isModelPartShown(segment.part().overlay())) {
-                PowerArmorRiderMesh.emit(
-                    pose.last(),
-                    buffer,
-                    segment,
-                    true,
-                    slim,
-                    light,
-                    OverlayTexture.NO_OVERLAY
-                );
-            }
-        }
-    }
-
-    private static void drawArmor(
-        PoseStack pose,
-        AzBufferSource buffers,
-        AbstractClientPlayer player,
-        PowerArmorEntity armor,
-        HumanoidArm side,
-        int light
-    ) {
-        var slot = PowerArmorFirstPerson.slot(side);
-        var set = armor.getPiece(slot).getItem() instanceof PowerArmorPieceItem piece ? piece.set() : null;
-        PowerArmorArmMesh.renderFrame(
-            pose,
-            buffers.getBuffer(RenderTypes.entityCutout(PowerArmorTextures.texture(armor))),
-            side,
-            light,
-            OverlayTexture.NO_OVERLAY
-        );
-        if (PowerArmorArmMesh.hasSet(set)) {
-            var texture = PowerArmorTextures.texture(PowerArmorTextures.sheet(set), PowerArmorPaint.colors(armor));
-            PowerArmorArmMesh.renderSet(
-                pose,
-                buffers.getBuffer(RenderTypes.entityCutout(texture)),
-                side,
-                set,
-                light,
-                OverlayTexture.NO_OVERLAY
-            );
-        }
     }
 
     private void draw(
@@ -285,13 +187,10 @@ public final class FirstPersonArmLayer implements AzRenderLayer<UUID, ItemStack>
             pose.pushPose();
             try {
                 if (!fist) {
-
-                    pose.scale(1.15F, 1F, 1.15F);
-                    pose.translate(0F, -PowerArmorArmMesh.WEAPON_HAND_OFFSET / 16F, -1F / 16F);
+                    PowerArmorFirstPersonArms.applyWeaponGrip(pose);
                 }
 
-                drawArmor(pose, buffers, player, armor, side, light);
-                context.setVertexConsumer(buffers.getBuffer(context.renderType()));
+                PowerArmorFirstPersonArms.draw(pose, buffers, armor, side, light);
             } finally {
                 pose.popPose();
             }

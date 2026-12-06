@@ -57,8 +57,8 @@ public final class ADEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<PowerArmorEntity>> POWER_ARMOR = REGISTER.register(
         "power_armor",
         id -> EntityType.Builder.of(PowerArmorEntity::new, MobCategory.MISC)
-            .sized(1.0F, 2.3F)
-            .eyeHeight(2.05F)
+            .sized(PowerArmorEntity.MODEL_SCALE, 2.3F * PowerArmorEntity.MODEL_SCALE)
+            .eyeHeight(2.05F * PowerArmorEntity.MODEL_SCALE)
             .clientTrackingRange(10)
             .build(ResourceKey.create(Registries.ENTITY_TYPE, id))
     );

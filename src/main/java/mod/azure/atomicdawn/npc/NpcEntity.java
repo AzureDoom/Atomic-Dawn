@@ -53,6 +53,7 @@ import java.util.UUID;
 
 import mod.azure.atomicdawn.helper.ADEntityUtil;
 import mod.azure.atomicdawn.helper.ADSerialization;
+import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
 import mod.azure.atomicdawn.registry.ADDamageTypes;
 import mod.azure.atomicdawn.registry.ADDataSerializers;
 import mod.azure.atomicdawn.story.StoryService;
@@ -106,8 +107,10 @@ public class NpcEntity extends PathfinderMob {
         EntityDataSerializers.STRING
     );
 
-    public static final EntityDimensions POWER_ARMOR_DIMENSIONS = EntityDimensions.scalable(1.0F, 2.3F)
-        .withEyeHeight(2.05F);
+    public static final EntityDimensions POWER_ARMOR_DIMENSIONS = EntityDimensions.scalable(
+        PowerArmorEntity.MODEL_SCALE,
+        2.3F * PowerArmorEntity.MODEL_SCALE
+    ).withEyeHeight(2.05F * PowerArmorEntity.MODEL_SCALE);
 
     private static final EquipmentSlot[] EQUIPMENT = {
         EquipmentSlot.MAINHAND,

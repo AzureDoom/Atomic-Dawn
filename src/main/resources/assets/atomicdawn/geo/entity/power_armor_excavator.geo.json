@@ -900,8 +900,13 @@
 					]
 				},
 				{
-					"name": "back_wheel",
+					"name": "back_hatch",
 					"parent": "chest",
+					"pivot": [0, 27.0665, 0.65591]
+				},
+				{
+					"name": "back_wheel",
+					"parent": "back_hatch",
 					"pivot": [0, 1.71599, 1.02365]
 				},
 				{
@@ -919,11 +924,6 @@
 					"name": "core",
 					"parent": "wheel_mount",
 					"pivot": [0, 19.02338, 0.14779]
-				},
-				{
-					"name": "back_hatch",
-					"parent": "chest",
-					"pivot": [0, 27.0665, 0.65591]
 				},
 				{
 					"name": "spine",
@@ -1029,8 +1029,13 @@
 					]
 				},
 				{
-					"name": "head",
+					"name": "helmet_open_hinge",
 					"parent": "chest",
+					"pivot": [0, 28.4, -3.8]
+				},
+				{
+					"name": "head",
+					"parent": "helmet_open_hinge",
 					"pivot": [0, 28.4, 3.8]
 				},
 				{

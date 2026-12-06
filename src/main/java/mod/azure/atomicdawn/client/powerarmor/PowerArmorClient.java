@@ -1,14 +1,10 @@
 package mod.azure.atomicdawn.client.powerarmor;
 
-import com.mojang.math.Axis;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -28,12 +24,11 @@ import org.jetbrains.annotations.Nullable;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.client.input.ADKeyMappings;
-import mod.azure.atomicdawn.client.render.powerarmor.PowerArmorArmMesh;
+import mod.azure.atomicdawn.client.render.powerarmor.PowerArmorFirstPersonArms;
 import mod.azure.atomicdawn.client.render.powerarmor.PowerArmorTextures;
 import mod.azure.atomicdawn.network.PowerArmorActionPayload;
 import mod.azure.atomicdawn.network.PowerArmorLandingPayload;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
-import mod.azure.atomicdawn.powerarmor.PowerArmorPaint;
 import mod.azure.atomicdawn.powerarmor.PowerArmorPieceItem;
 import mod.azure.atomicdawn.powerarmor.PowerArmorSets;
 import mod.azure.atomicdawn.powerarmor.PowerCoreItem;
@@ -282,50 +277,14 @@ public final class PowerArmorClient {
             return;
         }
         var pose = event.getPoseStack();
-        pose.pushPose();
-        var right = player.getMainArm() == HumanoidArm.RIGHT;
-        var side = right ? 1F : -1F;
-        var swing = event.getSwingProgress();
-        var root = Mth.sqrt(swing);
-        var dx = -0.3F * Mth.sin(root * Mth.PI);
-        var dy = 0.4F * Mth.sin(root * Mth.PI * 2F);
-        var dz = -0.4F * Mth.sin(swing * Mth.PI);
-        pose.translate(side * (dx + 0.48F), dy - 0.30F + event.getEquipProgress() * -0.6F, dz - 1.02F);
         var arm = player.getMainArm();
-        var light = event.getPackedLight();
-        var slot = PowerArmorFirstPerson.slot(arm);
-        var set = armor.getPiece(slot).getItem() instanceof PowerArmorPieceItem piece ? piece.set() : null;
-        pose.rotate(Axis.YP.rotationDegrees(side * -15F));
-        pose.rotate(Axis.XP.rotationDegrees(105F));
-        pose.translate(0F, -3.65F / 16F, -1F / 16F);
-        var collector = event.getSubmitNodeCollector();
-        collector.submitCustomGeometry(
-            pose,
-            RenderTypes.entityTranslucent(PowerArmorTextures.texture(armor)),
-            (transform, consumer) -> PowerArmorArmMesh.renderFrame(
-                transform,
-                consumer,
-                arm,
-                light,
-                OverlayTexture.NO_OVERLAY
-            )
-        );
-        if (PowerArmorArmMesh.hasSet(set)) {
-            var texture = PowerArmorTextures.texture(PowerArmorTextures.sheet(set), PowerArmorPaint.colors(armor));
-            collector.submitCustomGeometry(
-                pose,
-                RenderTypes.entityTranslucent(texture),
-                (transform, consumer) -> PowerArmorArmMesh.renderSet(
-                    transform,
-                    consumer,
-                    arm,
-                    set,
-                    light,
-                    OverlayTexture.NO_OVERLAY
-                )
-            );
+        pose.pushPose();
+        try {
+            PowerArmorFirstPersonArms.applyEmptyHandPose(pose, arm, event.getEquipProgress(), event.getSwingProgress());
+            PowerArmorFirstPersonArms.submit(pose, event.getSubmitNodeCollector(), armor, arm, event.getPackedLight());
+        } finally {
+            pose.popPose();
         }
-        pose.popPose();
     }
 
     @SubscribeEvent

@@ -68,7 +68,9 @@ public class PowerArmorEntity extends LivingEntity {
 
     public static final int SLOT_COUNT = PowerArmorSlot.COUNT + 1;
 
-    public static final float RIDER_FOOT_OFFSET = 0.14F;
+    public static final float MODEL_SCALE = 1.10F;
+
+    public static final float RIDER_FOOT_OFFSET = 0.14F + 3F / 16F;
 
     public static final float WALK_SPEED = 0.11F;
 
@@ -134,8 +136,11 @@ public class PowerArmorEntity extends LivingEntity {
 
     public static final float SPRINT_SPEED_MULTIPLIER = 1.5F;
 
-    private static final EntityDimensions CROUCH_DIMENSIONS = EntityDimensions.scalable(0.78F, 1.85F)
-        .withEyeHeight(1.65F);
+    private static final EntityDimensions CROUCH_DIMENSIONS = EntityDimensions.scalable(
+        0.78F * MODEL_SCALE,
+        1.85F * MODEL_SCALE
+    )
+        .withEyeHeight(1.65F * MODEL_SCALE);
 
     public static final double FLY_VERTICAL_SPEED = 0.3;
 
@@ -618,7 +623,7 @@ public class PowerArmorEntity extends LivingEntity {
 
     @Override
     public @NotNull Vec3 getDismountLocationForPassenger(@NotNull LivingEntity passenger) {
-        var behind = Vec3.directionFromRotation(0F, getYRot()).scale(-1.3);
+        var behind = Vec3.directionFromRotation(0F, getYRot()).scale(-1.3 * MODEL_SCALE);
         var target = position().add(behind.x, 0, behind.z);
         var box = passenger.getBoundingBox().move(target.subtract(passenger.position()));
         return level().noCollision(passenger, box) ? target : super.getDismountLocationForPassenger(passenger);
@@ -908,9 +913,9 @@ public class PowerArmorEntity extends LivingEntity {
         var motion = getDeltaMovement();
         for (int side = -1; side <= 1; side += 2) {
             var nozzle = position()
-                .add(0, 21.0 / 16.0, 0)
-                .add(forward.scale(-(mount + 4.3) / 16.0))
-                .add(lateral.scale(side * 4.9 / 16.0));
+                .add(0, 21.0 * MODEL_SCALE / 16.0, 0)
+                .add(forward.scale(-(mount + 4.3) * MODEL_SCALE / 16.0))
+                .add(lateral.scale(side * 4.9 * MODEL_SCALE / 16.0));
             for (int i = 0; i < 4; i++) {
                 var spread = (random.nextDouble() - 0.5) * 0.09;
                 var spawn = nozzle.add(lateral.scale(spread))

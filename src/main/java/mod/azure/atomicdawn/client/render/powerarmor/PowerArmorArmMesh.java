@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.world.entity.HumanoidArm;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Map;
 
@@ -4362,11 +4363,11 @@ public final class PowerArmorArmMesh {
         "excavator",
         RIGHT_EXCAVATOR,
         "t60",
-        AdditionalPowerArmorArmMeshes.rightT60(),
+        forearm(AdditionalPowerArmorArmMeshes.rightT60()),
         "x01",
-        AdditionalPowerArmorArmMeshes.rightX01(),
+        forearm(AdditionalPowerArmorArmMeshes.rightX01()),
         "raider",
-        AdditionalPowerArmorArmMeshes.rightRAIDER()
+        forearm(AdditionalPowerArmorArmMeshes.rightRAIDER())
     );
 
     private static final Map<String, float[][]> LEFT = Map.of(
@@ -4375,12 +4376,31 @@ public final class PowerArmorArmMesh {
         "excavator",
         LEFT_EXCAVATOR,
         "t60",
-        AdditionalPowerArmorArmMeshes.leftT60(),
+        forearm(AdditionalPowerArmorArmMeshes.leftT60()),
         "x01",
-        AdditionalPowerArmorArmMeshes.leftX01(),
+        forearm(AdditionalPowerArmorArmMeshes.leftX01()),
         "raider",
-        AdditionalPowerArmorArmMeshes.leftRAIDER()
+        forearm(AdditionalPowerArmorArmMeshes.leftRAIDER())
     );
+
+    private static float[][] forearm(float[][] quads) {
+        var result = new ArrayList<float[]>();
+        for (var start = 0; start < quads.length; start += 6) {
+            var end = Math.min(start + 6, quads.length);
+            var maxY = Float.NEGATIVE_INFINITY;
+            for (var i = start; i < end; i++) {
+                for (var vertex = 0; vertex < 4; vertex++) {
+                    maxY = Math.max(maxY, quads[i][vertex * 5 + 1]);
+                }
+            }
+            if (maxY <= 13.1F) {
+                for (var i = start; i < end; i++) {
+                    result.add(quads[i]);
+                }
+            }
+        }
+        return result.toArray(float[][]::new);
+    }
 
     private PowerArmorArmMesh() {}
 
