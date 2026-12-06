@@ -13,13 +13,13 @@ public record GhoulState(
     PlayerForm form,
     float glow,
     float stability,
-    long lastFormChangeMillis,
+    long lastFormChangeTick,
     boolean transformedBefore,
     int appearanceVariant,
     boolean cosmeticVisible
 ) {
 
-    public static final int CURRENT_SCHEMA = 1;
+    public static final int CURRENT_SCHEMA = 2;
 
     public static final int APPEARANCE_VARIANTS = 4;
 
@@ -36,11 +36,11 @@ public record GhoulState(
 
     public static final MapCodec<GhoulState> MAP_CODEC = RecordCodecBuilder.<GhoulState>mapCodec(
         instance -> instance.group(
-            Codec.INT.optionalFieldOf("schema", CURRENT_SCHEMA).forGetter(GhoulState::schemaVersion),
+            Codec.INT.optionalFieldOf("schema", 1).forGetter(GhoulState::schemaVersion),
             PlayerForm.CODEC.optionalFieldOf("form", PlayerForm.HUMAN).forGetter(GhoulState::form),
             Codec.FLOAT.optionalFieldOf("glow", 0F).forGetter(GhoulState::glow),
             Codec.FLOAT.optionalFieldOf("stability", 100F).forGetter(GhoulState::stability),
-            Codec.LONG.optionalFieldOf("last_form_change", 0L).forGetter(GhoulState::lastFormChangeMillis),
+            Codec.LONG.optionalFieldOf("last_form_change", 0L).forGetter(GhoulState::lastFormChangeTick),
             Codec.BOOL.optionalFieldOf("transformed_before", false).forGetter(GhoulState::transformedBefore),
             Codec.INT.optionalFieldOf("appearance_variant", 0).forGetter(GhoulState::appearanceVariant),
             Codec.BOOL.optionalFieldOf("cosmetic_visible", true).forGetter(GhoulState::cosmeticVisible)
@@ -52,7 +52,7 @@ public record GhoulState(
             buffer.writeByte(state.form.ordinal());
             buffer.writeFloat(state.glow);
             buffer.writeFloat(state.stability);
-            buffer.writeLong(state.lastFormChangeMillis);
+            buffer.writeLong(state.lastFormChangeTick);
             buffer.writeBoolean(state.transformedBefore);
             buffer.writeByte(state.appearanceVariant);
             buffer.writeBoolean(state.cosmeticVisible);
@@ -75,7 +75,7 @@ public record GhoulState(
             state.form == null ? PlayerForm.HUMAN : state.form,
             Math.max(0F, finite(state.glow, 0F)),
             Math.max(0F, finite(state.stability, 100F)),
-            Math.max(0L, state.lastFormChangeMillis),
+            state.schemaVersion < CURRENT_SCHEMA ? 0L : Math.max(0L, state.lastFormChangeTick),
             state.transformedBefore || state.form == PlayerForm.GHOUL,
             clampVariant(state.appearanceVariant),
             state.cosmeticVisible
@@ -105,7 +105,7 @@ public record GhoulState(
             form,
             cleanGlow,
             cleanStability,
-            Math.max(0L, lastFormChangeMillis),
+            Math.max(0L, lastFormChangeTick),
             transformedBefore,
             clampVariant(appearanceVariant),
             cosmeticVisible
@@ -131,7 +131,7 @@ public record GhoulState(
             form,
             value,
             stability,
-            lastFormChangeMillis,
+            lastFormChangeTick,
             transformedBefore,
             appearanceVariant,
             cosmeticVisible
@@ -144,7 +144,7 @@ public record GhoulState(
             form,
             glow,
             value,
-            lastFormChangeMillis,
+            lastFormChangeTick,
             transformedBefore,
             appearanceVariant,
             cosmeticVisible
@@ -170,7 +170,7 @@ public record GhoulState(
             form,
             glow,
             stability,
-            lastFormChangeMillis,
+            lastFormChangeTick,
             transformedBefore,
             clampVariant(variant),
             visible

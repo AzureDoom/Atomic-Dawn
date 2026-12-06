@@ -1308,7 +1308,7 @@ public class ADConfig {
                     public boolean ALLOW_REVERSION = true;
 
                     @Comment(
-                        "Real-world hours (server wall clock) required between completed form changes (0 disables the cooldown)."
+                        "Minecraft hours (1000 game ticks per hour) required between completed form changes (0 disables the cooldown)."
                     )
                     @Configurable
                     @Configurable.Synchronized

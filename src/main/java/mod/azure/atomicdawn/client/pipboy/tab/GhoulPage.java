@@ -119,7 +119,7 @@ final class GhoulPage {
             Component.translatable(state.form().translationKey()),
             PipBoyTheme.text()
         );
-        var remaining = GhoulService.cooldownRemainingMillis(player, System.currentTimeMillis());
+        var remaining = GhoulService.cooldownRemainingTicks(player);
         y = pair(
             graphics,
             screen,

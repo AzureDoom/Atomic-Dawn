@@ -192,25 +192,19 @@ public final class GhoulService {
         return (float) AtomicDawn.CONFIG.common.progression.ghoul.stability.STABILIZER_RESTORE * (1F + boost);
     }
 
-    public static long cooldownMillis() {
+    public static long cooldownTicks() {
         return Math.round(
-            Math.max(0.0, AtomicDawn.CONFIG.common.progression.ghoul.general.FORM_CHANGE_COOLDOWN_HOURS) * 3_600_000.0
+            Math.max(0.0, AtomicDawn.CONFIG.common.progression.ghoul.general.FORM_CHANGE_COOLDOWN_HOURS) * 1000.0
         );
     }
 
-    public static long cooldownRemainingMillis(Player player, long now) {
-        var cooldown = cooldownMillis();
-        var last = state(player).lastFormChangeMillis();
+    public static long cooldownRemainingTicks(Player player) {
+        var cooldown = cooldownTicks();
+        var last = state(player).lastFormChangeTick();
         if (cooldown <= 0L || last <= 0L) {
             return 0L;
         }
-        var elapsed = now - last;
-        if (elapsed < 0L) {
-            if (-elapsed > cooldown) {
-                return 0L;
-            }
-            elapsed = 0L;
-        }
+        var elapsed = Math.max(0L, player.level().getGameTime() + 1L - last);
         return Math.max(0L, cooldown - elapsed);
     }
 
@@ -241,7 +235,7 @@ public final class GhoulService {
         if (dimensionBlocked(player)) {
             return TransformationResult.DIMENSION_BLOCKED;
         }
-        if (cooldownRemainingMillis(player, System.currentTimeMillis()) > 0L) {
+        if (cooldownRemainingTicks(player) > 0L) {
             return TransformationResult.ON_COOLDOWN;
         }
         return TransformationResult.SUCCESS;
@@ -263,7 +257,7 @@ public final class GhoulService {
         if (dimensionBlocked(player)) {
             return TransformationResult.DIMENSION_BLOCKED;
         }
-        if (cooldownRemainingMillis(player, System.currentTimeMillis()) > 0L) {
+        if (cooldownRemainingTicks(player) > 0L) {
             return TransformationResult.ON_COOLDOWN;
         }
         return TransformationResult.SUCCESS;
@@ -277,7 +271,7 @@ public final class GhoulService {
         if (!context.requirement().getAsBoolean()) {
             return TransformationResult.MISSING_REQUIREMENT;
         }
-        var next = state(player).withForm(PlayerForm.GHOUL, System.currentTimeMillis(), maxStability());
+        var next = state(player).withForm(PlayerForm.GHOUL, player.level().getGameTime() + 1L, maxStability());
         player.setData(ADAttachments.GHOUL.get(), next);
         RUNTIME.remove(player.getUUID());
         RadiationService.set(player, 0F);
@@ -296,7 +290,7 @@ public final class GhoulService {
         if (!context.requirement().getAsBoolean()) {
             return TransformationResult.MISSING_REQUIREMENT;
         }
-        var next = state(player).withForm(PlayerForm.HUMAN, System.currentTimeMillis(), maxStability());
+        var next = state(player).withForm(PlayerForm.HUMAN, player.level().getGameTime() + 1L, maxStability());
         player.setData(ADAttachments.GHOUL.get(), next);
         RUNTIME.remove(player.getUUID());
         reconcile(player);
@@ -402,7 +396,7 @@ public final class GhoulService {
 
     public static void resync(ServerPlayer player) {
         var state = state(player);
-        player.setData(ADAttachments.GHOUL.get(), state.withLastFormChange(state.lastFormChangeMillis()));
+        player.setData(ADAttachments.GHOUL.get(), state.withLastFormChange(state.lastFormChangeTick()));
         var appearance = appearance(player);
         player.setData(
             ADAttachments.GHOUL_APPEARANCE.get(),

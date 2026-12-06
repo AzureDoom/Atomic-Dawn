@@ -93,7 +93,7 @@ public final class GhoulCommands {
     private static int status(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var player = player(context);
         var state = GhoulService.state(player);
-        var remaining = GhoulService.cooldownRemainingMillis(player, System.currentTimeMillis());
+        var remaining = GhoulService.cooldownRemainingTicks(player);
         var text = Component.translatable(
             "commands.atomicdawn.ghoul.status",
             player.getDisplayName(),

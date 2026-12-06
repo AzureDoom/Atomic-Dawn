@@ -99,7 +99,7 @@ public final class GhoulTreatmentService {
 
     public static void report(ServerPlayer player, TransformationResult result) {
         if (result == TransformationResult.ON_COOLDOWN) {
-            var remaining = GhoulService.cooldownRemainingMillis(player, System.currentTimeMillis());
+            var remaining = GhoulService.cooldownRemainingTicks(player);
             player.sendSystemMessage(
                 Component.translatable(result.translationKey(), formatDuration(remaining))
                     .withStyle(ChatFormatting.RED),
@@ -110,9 +110,9 @@ public final class GhoulTreatmentService {
         player.sendSystemMessage(Component.translatable(result.translationKey()).withStyle(ChatFormatting.RED), true);
     }
 
-    public static String formatDuration(long millis) {
-        var minutes = Math.max(1L, (millis + 59_999L) / 60_000L);
+    public static String formatDuration(long ticks) {
+        var minutes = Math.max(1L, (ticks * 60L + 999L) / 1000L);
         var hours = minutes / 60L;
-        return hours > 0L ? hours + "h " + (minutes % 60L) + "m" : minutes + "m";
+        return (hours > 0L ? hours + "h " + (minutes % 60L) + "m" : minutes + "m") + " (MC)";
     }
 }
