@@ -4,7 +4,8 @@
   "color": "#E8B23A",
   "allies": [
     "atomicdawn:free_states",
-    "atomicdawn:settlers"
+    "atomicdawn:settlers",
+    "atomicdawn:vault_dwellers"
   ],
   "enemies": [
     "atomicdawn:raiders"

@@ -1,0 +1,75 @@
+{
+  "start": "greeting",
+  "nodes": {
+    "greeting": {
+      "text": "npc.atomicdawn.wasteland_raider.greeting",
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_raider.ask_business",
+          "next": "business"
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_raider.ask_cut",
+          "check": {
+            "type": "special",
+            "stat": "luck",
+            "value": 6,
+            "mode": "chance",
+            "success": "cut",
+            "failure": "no_cut"
+          }
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_raider.bye"
+        }
+      ]
+    },
+    "business": {
+      "text": "npc.atomicdawn.wasteland_raider.business",
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_raider.back",
+          "next": "greeting"
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_raider.bye"
+        }
+      ]
+    },
+    "cut": {
+      "text": "npc.atomicdawn.wasteland_raider.cut",
+      "actions": [
+        {
+          "type": "give_item",
+          "id": "atomicdawn:bottle_cap",
+          "amount": 15
+        },
+        {
+          "type": "reputation",
+          "id": "atomicdawn:raiders",
+          "amount": 10
+        }
+      ],
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_raider.bye"
+        }
+      ]
+    },
+    "no_cut": {
+      "text": "npc.atomicdawn.wasteland_raider.no_cut",
+      "actions": [
+        {
+          "type": "reputation",
+          "id": "atomicdawn:raiders",
+          "amount": -10
+        }
+      ],
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_raider.bye"
+        }
+      ]
+    }
+  }
+}

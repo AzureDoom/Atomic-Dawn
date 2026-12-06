@@ -115,6 +115,30 @@ public final class ADItems {
         properties -> properties.spawnEgg(ADEntities.BRAHMIN.get())
     );
 
+    public static final DeferredItem<SpawnEggItem> SETTLER_SPAWN_EGG = REGISTER.registerItem(
+        "settler_spawn_egg",
+        SpawnEggItem::new,
+        properties -> properties.spawnEgg(ADEntities.SETTLER.get())
+    );
+
+    public static final DeferredItem<SpawnEggItem> VAULT_DWELLER_SPAWN_EGG = REGISTER.registerItem(
+        "vault_dweller_spawn_egg",
+        SpawnEggItem::new,
+        properties -> properties.spawnEgg(ADEntities.VAULT_DWELLER.get())
+    );
+
+    public static final DeferredItem<SpawnEggItem> BROTHERHOOD_SOLDIER_SPAWN_EGG = REGISTER.registerItem(
+        "brotherhood_soldier_spawn_egg",
+        SpawnEggItem::new,
+        properties -> properties.spawnEgg(ADEntities.BROTHERHOOD_SOLDIER.get())
+    );
+
+    public static final DeferredItem<SpawnEggItem> RAIDER_SPAWN_EGG = REGISTER.registerItem(
+        "raider_spawn_egg",
+        SpawnEggItem::new,
+        properties -> properties.spawnEgg(ADEntities.RAIDER.get())
+    );
+
     public static final DeferredItem<AmmoContainerItem> AMMO_CONTAINER = REGISTER.registerItem(
         "ammo_container",
         AmmoContainerItem::new,
@@ -223,6 +247,11 @@ public final class ADItems {
     public static final DeferredItem<Item> BOBBY_PIN = REGISTER.registerSimpleItem(
         "bobby_pin",
         properties -> properties.stacksTo(64)
+    );
+
+    public static final DeferredItem<Item> BOTTLE_CAP = REGISTER.registerSimpleItem(
+        "bottle_cap",
+        properties -> properties.stacksTo(99)
     );
 
     public static final Map<LockLevel, DeferredItem<PadlockItem>> PADLOCKS = padlocks();

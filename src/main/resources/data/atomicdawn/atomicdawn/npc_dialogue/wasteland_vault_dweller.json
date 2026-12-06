@@ -1,0 +1,89 @@
+{
+  "start": "greeting",
+  "nodes": {
+    "greeting": {
+      "text": "npc.atomicdawn.wasteland_vault_dweller.greeting",
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_vault_dweller.ask_vault",
+          "next": "vault"
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_vault_dweller.ask_outside",
+          "next": "outside"
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_vault_dweller.ask_tech",
+          "check": {
+            "type": "special",
+            "stat": "intelligence",
+            "value": 6,
+            "once": true,
+            "success": "tech",
+            "failure": "confused",
+            "xp": 25
+          }
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_vault_dweller.bye"
+        }
+      ]
+    },
+    "vault": {
+      "text": "npc.atomicdawn.wasteland_vault_dweller.vault",
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_vault_dweller.back",
+          "next": "greeting"
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_vault_dweller.bye"
+        }
+      ]
+    },
+    "outside": {
+      "text": "npc.atomicdawn.wasteland_vault_dweller.outside",
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_vault_dweller.back",
+          "next": "greeting"
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_vault_dweller.bye"
+        }
+      ]
+    },
+    "tech": {
+      "text": "npc.atomicdawn.wasteland_vault_dweller.tech",
+      "actions": [
+        {
+          "type": "give_item",
+          "id": "atomicdawn:circuit_board",
+          "amount": 1
+        },
+        {
+          "type": "reputation",
+          "id": "atomicdawn:vault_dwellers",
+          "amount": 10
+        }
+      ],
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_vault_dweller.bye"
+        }
+      ]
+    },
+    "confused": {
+      "text": "npc.atomicdawn.wasteland_vault_dweller.confused",
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_vault_dweller.back",
+          "next": "greeting"
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_vault_dweller.bye"
+        }
+      ]
+    }
+  }
+}

@@ -10,6 +10,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.caps.CapsService;
 import mod.azure.atomicdawn.pipboy.PipBoyInventoryActions;
 
 public record PipBoyItemPayload(
@@ -26,7 +27,9 @@ public record PipBoyItemPayload(
         HOLD,
         EQUIP_POWER_ARMOR,
         UNEQUIP_POWER_ARMOR,
-        DEPLOY_CHASSIS;
+        DEPLOY_CHASSIS,
+        WITHDRAW_CAPS,
+        DEPOSIT_CAPS;
 
         private static final Action[] VALUES = values();
 
@@ -68,6 +71,8 @@ public record PipBoyItemPayload(
             );
             case UNEQUIP_POWER_ARMOR -> PipBoyInventoryActions.unequipPowerArmorPiece(player, payload.slot());
             case DEPLOY_CHASSIS -> PipBoyInventoryActions.deployChassis(player, payload.slot(), payload.item());
+            case WITHDRAW_CAPS -> CapsService.withdraw(player, payload.slot());
+            case DEPOSIT_CAPS -> CapsService.depositAll(player);
         }
     }
 }

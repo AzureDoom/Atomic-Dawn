@@ -3,12 +3,16 @@
   "description": "faction.atomicdawn.settlers.desc",
   "color": "#4FA3FF",
   "allies": [
-    "atomicdawn:responders"
+    "atomicdawn:responders",
+    "atomicdawn:vault_dwellers"
   ],
   "enemies": [
     "atomicdawn:raiders"
   ],
   "npcs": [
     "atomicdawn:example_settler"
+  ],
+  "entities": [
+    "atomicdawn:settler"
   ]
 }

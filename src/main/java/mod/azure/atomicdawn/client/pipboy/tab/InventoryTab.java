@@ -1,6 +1,7 @@
 package mod.azure.atomicdawn.client.pipboy.tab;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -19,11 +20,13 @@ import java.util.Map;
 
 import mod.azure.atomicdawn.ammunition.AmmoInventory;
 import mod.azure.atomicdawn.ammunition.AmmoItem;
+import mod.azure.atomicdawn.caps.CapsService;
 import mod.azure.atomicdawn.client.helper.ADGuiGraphics;
 import mod.azure.atomicdawn.client.pipboy.PipBoyClientState;
 import mod.azure.atomicdawn.client.pipboy.PipBoyScreen;
 import mod.azure.atomicdawn.client.pipboy.PipBoyTheme;
 import mod.azure.atomicdawn.client.pipboy.Rect;
+import mod.azure.atomicdawn.helper.ADRegistryUtil;
 import mod.azure.atomicdawn.network.PipBoyActionPayload;
 import mod.azure.atomicdawn.network.PipBoyItemPayload;
 import mod.azure.atomicdawn.pipboy.PipBoyCategory;
@@ -41,6 +44,17 @@ public final class InventoryTab implements PipBoyTab {
     private static final int ROW = 13;
 
     private static final int TOOLBAR = 15;
+
+    private static final int TAKE_BOX_WIDTH = 48;
+
+    private static boolean takePrompt;
+
+    @Nullable
+    private static EditBox takeBox;
+
+    private static int capsRight;
+
+    private static final Identifier NO_ITEM = ADRegistryUtil.vanillaId("air");
 
     private static final List<String> SUBTABS = Arrays.stream(PipBoyCategory.values()).map(Enum::name).toList();
 
@@ -251,6 +265,7 @@ public final class InventoryTab implements PipBoyTab {
                 % PipBoyClientState.InvSort.values().length];
             screen.refresh();
         });
+        capsButtons(screen, area);
 
         var entries = entries(player, category);
         var first = Math.clamp(entries.size() - 1, 0, PipBoyClientState.scroll(scrollKey(subtab)));
@@ -313,6 +328,90 @@ public final class InventoryTab implements PipBoyTab {
         }
     }
 
+    private static void capsButtons(PipBoyScreen screen, Rect area) {
+        var right = area.right();
+        var depositLabel = Component.translatable("pipboy.atomicdawn.caps.deposit");
+        var depositWidth = screen.font().width(depositLabel) + 10;
+        right -= depositWidth;
+        screen.button(
+            depositLabel,
+            right,
+            area.y(),
+            depositWidth,
+            12,
+            true,
+            () -> ClientPacketDistributor.sendToServer(
+                new PipBoyItemPayload(PipBoyItemPayload.Action.DEPOSIT_CAPS, 0, NO_ITEM)
+            )
+        );
+        if (!takePrompt) {
+            takeBox = null;
+            var takeLabel = Component.translatable("pipboy.atomicdawn.caps.take");
+            var takeWidth = screen.font().width(takeLabel) + 10;
+            right -= takeWidth + 4;
+            screen.button(takeLabel, right, area.y(), takeWidth, 12, true, () -> {
+                takePrompt = true;
+                screen.refresh();
+            });
+            capsRight = right - 6;
+            return;
+        }
+        var cancelLabel = Component.translatable("pipboy.atomicdawn.caps.cancel");
+        var cancelWidth = screen.font().width(cancelLabel) + 10;
+        right -= cancelWidth + 4;
+        screen.button(cancelLabel, right, area.y(), cancelWidth, 12, true, () -> {
+            takePrompt = false;
+            screen.refresh();
+        });
+        var confirmLabel = Component.translatable("pipboy.atomicdawn.caps.confirm");
+        var confirmWidth = screen.font().width(confirmLabel) + 10;
+        right -= confirmWidth + 4;
+        screen.button(confirmLabel, right, area.y(), confirmWidth, 12, true, () -> confirmTake(screen));
+        right -= TAKE_BOX_WIDTH + 4;
+        var box = new EditBox(
+            screen.font(),
+            right,
+            area.y(),
+            TAKE_BOX_WIDTH,
+            12,
+            Component.translatable("pipboy.atomicdawn.caps.take")
+        );
+        box.setMaxLength(7);
+        box.setResponder(value -> {
+            var filtered = value.replaceAll("[^0-9]", "");
+            if (!value.equals(filtered)) {
+                box.setValue(filtered);
+            }
+        });
+        box.setHint(Component.translatable("pipboy.atomicdawn.caps.amount_hint", CapsService.MAX_WITHDRAW));
+        box.setValue(takeBox == null ? "" : takeBox.getValue());
+        takeBox = screen.widget(box);
+        screen.setFocused(takeBox);
+        capsRight = right - 6;
+    }
+
+    private static void confirmTake(PipBoyScreen screen) {
+        var value = takeBox == null ? "" : takeBox.getValue().strip();
+        int amount;
+        try {
+            amount = value.isEmpty() ? 0 : Integer.parseInt(value);
+        } catch (NumberFormatException exception) {
+            amount = 0;
+        }
+        if (amount > 0) {
+            ClientPacketDistributor.sendToServer(
+                new PipBoyItemPayload(
+                    PipBoyItemPayload.Action.WITHDRAW_CAPS,
+                    Math.min(amount, CapsService.MAX_WITHDRAW),
+                    NO_ITEM
+                )
+            );
+        }
+        takePrompt = false;
+        takeBox = null;
+        screen.refresh();
+    }
+
     private static Entry selected(List<Entry> entries) {
         var id = PipBoyClientState.selectedItem;
         if (id == null) {
@@ -364,6 +463,14 @@ public final class InventoryTab implements PipBoyTab {
         }
         var entries = entries(player, PipBoyCategory.valueOf(subtab));
         var listW = listWidth(area);
+        var capsText = Component.translatable("pipboy.atomicdawn.caps.balance", CapsService.balance(player));
+        screen.text(
+            graphics,
+            capsText,
+            capsRight - screen.font().width(capsText),
+            area.y() + 2,
+            PipBoyTheme.text()
+        );
         if (entries.isEmpty()) {
             screen.text(
                 graphics,

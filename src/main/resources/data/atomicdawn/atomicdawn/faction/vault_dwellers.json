@@ -1,0 +1,16 @@
+{
+  "name": "faction.atomicdawn.vault_dwellers",
+  "description": "faction.atomicdawn.vault_dwellers.desc",
+  "color": "#3F7FD8",
+  "allies": [
+    "atomicdawn:settlers",
+    "atomicdawn:responders"
+  ],
+  "enemies": [
+    "atomicdawn:raiders"
+  ],
+  "spillover": 0.25,
+  "entities": [
+    "atomicdawn:vault_dweller"
+  ]
+}

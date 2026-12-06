@@ -366,7 +366,14 @@ public final class NpcDialogueService {
             : npc.getType().getDescription();
         ADNetwork.sendTo(
             player,
-            new NpcDialoguePayload(true, npc.getId(), name, Component.literal(npc.title()), text, options)
+            new NpcDialoguePayload(
+                true,
+                npc.getId(),
+                name,
+                Component.translatableWithFallback(npc.title(), npc.title()),
+                text,
+                options
+            )
         );
     }
 

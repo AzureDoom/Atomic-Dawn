@@ -44,6 +44,14 @@
     {
       "id": "atomicdawn:abandoned",
       "weight": 40
+    },
+    {
+      "id": "atomicdawn:settler_occupied",
+      "weight": 35
+    },
+    {
+      "id": "atomicdawn:brotherhood_outpost",
+      "weight": 15
     }
   ],
   "road_palette": {

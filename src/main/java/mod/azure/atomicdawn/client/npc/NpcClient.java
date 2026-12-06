@@ -120,7 +120,7 @@ public final class NpcClient {
             }
             try {
                 var entity = ADEntityUtil.create(type, level, EntitySpawnReason.LOAD);
-                if (entity instanceof LivingEntity) {
+                if (entity instanceof LivingEntity && !(entity instanceof NpcEntity)) {
                     result.add(id);
                 }
                 if (entity != null) {

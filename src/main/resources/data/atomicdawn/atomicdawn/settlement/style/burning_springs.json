@@ -68,6 +68,14 @@
     {
       "id": "atomicdawn:abandoned",
       "weight": 20
+    },
+    {
+      "id": "atomicdawn:raider_occupied",
+      "weight": 30
+    },
+    {
+      "id": "atomicdawn:settler_occupied",
+      "weight": 15
     }
   ],
   "road_palette": {

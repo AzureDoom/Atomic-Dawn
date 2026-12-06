@@ -72,6 +72,10 @@
     {
       "id": "atomicdawn:robot_security",
       "weight": 25
+    },
+    {
+      "id": "atomicdawn:raider_occupied",
+      "weight": 25
     }
   ],
   "road_palette": {

@@ -55,6 +55,10 @@
     {
       "id": "atomicdawn:chemical_spill",
       "weight": 30
+    },
+    {
+      "id": "atomicdawn:city_brotherhood_patrol",
+      "weight": 20
     }
   ],
   "road_palette": {

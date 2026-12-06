@@ -1,0 +1,12 @@
+{
+  "spawns": [
+    {
+      "entity": "atomicdawn:brotherhood_soldier",
+      "weight": 1,
+      "min_count": 1,
+      "max_count": 3
+    }
+  ],
+  "building_chance": 0.25,
+  "street_markers": 3
+}

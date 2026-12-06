@@ -1,0 +1,73 @@
+{
+  "start": "greeting",
+  "nodes": {
+    "greeting": {
+      "text": "npc.atomicdawn.wasteland_brotherhood_soldier.greeting",
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_brotherhood_soldier.ask_mission",
+          "next": "mission"
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_brotherhood_soldier.ask_help",
+          "check": {
+            "type": "special",
+            "stat": "strength",
+            "value": 6,
+            "once": true,
+            "success": "accepted",
+            "failure": "dismissed",
+            "xp": 25
+          }
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_brotherhood_soldier.bye"
+        }
+      ]
+    },
+    "mission": {
+      "text": "npc.atomicdawn.wasteland_brotherhood_soldier.mission",
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_brotherhood_soldier.back",
+          "next": "greeting"
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_brotherhood_soldier.bye"
+        }
+      ]
+    },
+    "accepted": {
+      "text": "npc.atomicdawn.wasteland_brotherhood_soldier.accepted",
+      "actions": [
+        {
+          "type": "give_item",
+          "id": "atomicdawn:fusion_cell",
+          "amount": 10
+        },
+        {
+          "type": "reputation",
+          "id": "atomicdawn:brotherhood",
+          "amount": 25
+        }
+      ],
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_brotherhood_soldier.bye"
+        }
+      ]
+    },
+    "dismissed": {
+      "text": "npc.atomicdawn.wasteland_brotherhood_soldier.dismissed",
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_brotherhood_soldier.back",
+          "next": "greeting"
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_brotherhood_soldier.bye"
+        }
+      ]
+    }
+  }
+}

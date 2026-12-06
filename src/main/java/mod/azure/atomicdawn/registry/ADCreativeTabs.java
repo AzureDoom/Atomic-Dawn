@@ -31,6 +31,7 @@ public final class ADCreativeTabs {
                 output.accept(ADItems.AMMO_CONTAINER.get());
                 output.accept(ADItems.REPAIR_KIT.get());
                 output.accept(ADItems.BOBBY_PIN.get());
+                output.accept(ADItems.BOTTLE_CAP.get());
                 ADItems.PADLOCKS.values().forEach(padlock -> output.accept(padlock.get()));
                 output.accept(ADItems.LEGENDARY_MODULE.get());
                 output.accept(ADItems.RADAWAY.get());
@@ -40,6 +41,10 @@ public final class ADCreativeTabs {
                 output.accept(ADItems.SCORCHBEAST_SPAWN_EGG.get());
                 output.accept(ADItems.MISTER_HANDY_SPAWN_EGG.get());
                 output.accept(ADItems.BRAHMIN_SPAWN_EGG.get());
+                output.accept(ADItems.SETTLER_SPAWN_EGG.get());
+                output.accept(ADItems.VAULT_DWELLER_SPAWN_EGG.get());
+                output.accept(ADItems.BROTHERHOOD_SOLDIER_SPAWN_EGG.get());
+                output.accept(ADItems.RAIDER_SPAWN_EGG.get());
                 output.accept(ADItems.RAD_X.get());
                 output.accept(ADItems.STIMPAK.get());
                 output.accept(ADItems.DOCTORS_BAG.get());

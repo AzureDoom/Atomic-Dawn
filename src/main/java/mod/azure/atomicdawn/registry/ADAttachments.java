@@ -17,6 +17,7 @@ import mod.azure.atomicdawn.legendary.PendingExplosions;
 import mod.azure.atomicdawn.limb.LimbState;
 import mod.azure.atomicdawn.lock.LockMap;
 import mod.azure.atomicdawn.mutation.Mutations;
+import mod.azure.atomicdawn.npc.wasteland.VaultPopulationLog;
 import mod.azure.atomicdawn.pipboy.PipBoyData;
 import mod.azure.atomicdawn.pipboy.PipBoyStats;
 import mod.azure.atomicdawn.pipboy.bestiary.BestiaryLog;
@@ -53,6 +54,15 @@ public final class ADAttachments {
                 .sync((holder, to) -> holder == to, AmmoReserve.STREAM_CODEC)
                 .build()
         );
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> CAPS = REGISTER.register(
+        "caps",
+        () -> AttachmentType.builder(() -> 0)
+            .serialize(Codec.INT.fieldOf("value"))
+            .copyOnDeath()
+            .sync((holder, to) -> holder == to, ByteBufCodecs.VAR_INT)
+            .build()
+    );
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Float>> FOURTH_STAR_SPEED = REGISTER
         .register(
@@ -250,6 +260,12 @@ public final class ADAttachments {
         REGISTER.register(
             "settlement_markers",
             () -> AttachmentType.builder(() -> SettlementMarkers.EMPTY).serialize(SettlementMarkers.MAP_CODEC).build()
+        );
+
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<VaultPopulationLog>> VAULT_POPULATION =
+        REGISTER.register(
+            "vault_population",
+            () -> AttachmentType.builder(() -> VaultPopulationLog.EMPTY).serialize(VaultPopulationLog.MAP_CODEC).build()
         );
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<LegendaryData>> LEGENDARY = REGISTER.register(

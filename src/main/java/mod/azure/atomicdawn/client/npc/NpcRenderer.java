@@ -9,9 +9,11 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.IllagerRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.client.effect.LaserBeamRenderer;
 import mod.azure.atomicdawn.npc.NpcAppearance;
 import mod.azure.atomicdawn.npc.NpcBehavior;
 import mod.azure.atomicdawn.npc.NpcEntity;
@@ -23,9 +25,18 @@ public class NpcRenderer extends EntityRenderer<NpcEntity, NpcRenderState> {
 
     private final NpcAzRenderer azure;
 
+    private final NpcPowerArmorRenderer powerArmor;
+
+    private final NpcSkinRenderer wideSkin;
+
+    private final NpcSkinRenderer slimSkin;
+
     public NpcRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.azure = new NpcAzRenderer(context);
+        this.powerArmor = new NpcPowerArmorRenderer(context);
+        this.wideSkin = new NpcSkinRenderer(context, false);
+        this.slimSkin = new NpcSkinRenderer(context, true);
         this.shadowRadius = 0.5F;
     }
 
@@ -47,6 +58,12 @@ public class NpcRenderer extends EntityRenderer<NpcEntity, NpcRenderState> {
         var appearance = NpcClient.appearance(npc);
         state.modelScale = appearance.scale();
         try {
+            if (npc.hasPowerArmor()) {
+                state.azure = true;
+                state.delegate = powerArmor;
+                state.delegateState = capture(powerArmor, npc, partialTick);
+                return;
+            }
             if (
                 appearance.kind() == NpcAppearance.Kind.AZURE
                     && NpcModels.get(npc.level().registryAccess(), appearance.model()).isPresent()
@@ -58,6 +75,20 @@ public class NpcRenderer extends EntityRenderer<NpcEntity, NpcRenderState> {
             }
             var puppet = NpcPuppets.get(npc, appearance);
             if (puppet == null) {
+                return;
+            }
+            if (puppet instanceof LivingEntity living) {
+                LaserBeamRenderer.registerHeldWeapon(npc.getId(), living.getMainHandItem());
+            }
+            var skin = appearance.skinOverride().orElse(null);
+            if (skin != null) {
+                var skinRenderer = appearance.slimSkin() ? slimSkin : wideSkin;
+                state.delegate = skinRenderer;
+                state.delegateState = captureSkin(skinRenderer, puppet, partialTick);
+                if (state.delegateState instanceof NpcSkinRenderState skinState) {
+                    skinState.skinOverride = skin;
+                }
+                applyPose(npc, state);
                 return;
             }
             var renderer = entityRenderDispatcher.getRenderer(puppet);
@@ -90,6 +121,11 @@ public class NpcRenderer extends EntityRenderer<NpcEntity, NpcRenderState> {
         E entity,
         float partialTick
     ) {
+        return renderer.createRenderState(entity, partialTick);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static EntityRenderState captureSkin(NpcSkinRenderer renderer, Entity entity, float partialTick) {
         return renderer.createRenderState(entity, partialTick);
     }
 

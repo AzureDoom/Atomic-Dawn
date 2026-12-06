@@ -612,6 +612,41 @@ public class ADConfig {
         @Configurable
         public Settlement settlement = new Settlement();
 
+        @Configurable
+        public Economy economy = new Economy();
+
+        public static class Economy {
+
+            @Configurable
+            public BottleCaps bottleCaps = new BottleCaps();
+
+            public static class BottleCaps {
+
+                @Comment("Most bottle caps a player can keep stored in their Pip-Boy.")
+                @Configurable
+                @Configurable.Synchronized
+                @Range(min = 0, max = 100000000)
+                public int CAPS_MAX_BALANCE = 1000000;
+
+                @Comment("Bottle caps picked up from the ground go straight into the Pip-Boy balance.")
+                @Configurable
+                @Configurable.Synchronized
+                public boolean CAPS_AUTO_DEPOSIT_PICKUPS = true;
+
+                @Comment("NPC trades that cost bottle caps draw them from the Pip-Boy balance.")
+                @Configurable
+                @Configurable.Synchronized
+                public boolean CAPS_TRADES_USE_BALANCE = true;
+
+                @Comment("Bottle caps received from NPC trades go straight into the Pip-Boy balance.")
+                @Configurable
+                @Configurable.Synchronized
+                public boolean CAPS_TRADE_EARNINGS_TO_BALANCE = true;
+
+            }
+
+        }
+
         public static class Combat {
 
             @Configurable
@@ -3160,6 +3195,9 @@ public class ADConfig {
             @Configurable
             public Bosses bosses = new Bosses();
 
+            @Configurable
+            public Humans humans = new Humans();
+
             public static class Mutants {
 
                 @Configurable
@@ -3576,6 +3614,651 @@ public class ADConfig {
                         @Configurable
                         @DecimalRange(min = 0.0, max = 1.0)
                         public double MELEE_WEAPON_CHANCE = 0.65;
+
+                    }
+
+                }
+
+            }
+
+            public static class Humans {
+
+                @Configurable
+                public Settlers settlers = new Settlers();
+
+                @Configurable
+                public VaultDwellers vaultDwellers = new VaultDwellers();
+
+                @Configurable
+                public Brotherhood brotherhood = new Brotherhood();
+
+                @Configurable
+                public Raiders raiders = new Raiders();
+
+                public static class Settlers {
+
+                    @Configurable
+                    public Attributes attributes = new Attributes();
+
+                    @Configurable
+                    public Combat combat = new Combat();
+
+                    @Configurable
+                    public Behavior behavior = new Behavior();
+
+                    @Configurable
+                    public Gear gear = new Gear();
+
+                    @Configurable
+                    public Spawning spawning = new Spawning();
+
+                    @Configurable
+                    public Trading trading = new Trading();
+
+                    public static class Attributes {
+
+                        @Comment("Max health of a settler.")
+                        @Configurable
+                        @DecimalRange(min = 1.0, max = 1024.0)
+                        public double MAX_HEALTH = 20.0;
+
+                        @Comment("Armor points of a settler out of power armor.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 30.0)
+                        public double ARMOR = 2.0;
+
+                        @Comment("Movement speed attribute of a settler.")
+                        @Configurable
+                        @DecimalRange(min = 0.05, max = 2.0)
+                        public double MOVEMENT_SPEED = 0.45;
+
+                    }
+
+                    public static class Combat {
+
+                        @Comment("Unarmed and vanilla melee damage of a settler.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 256.0)
+                        public double MELEE_DAMAGE = 3.0;
+
+                        @Comment("Multiplier on weapon damage dealt by a settler.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 20.0)
+                        public double DAMAGE_MULTIPLIER = 0.8;
+
+                        @Comment("Degrees of aim spread when a settler fires a gun.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 45.0)
+                        public double AIM_SPREAD = 7.0;
+
+                        @Comment("Radius in which allies join the fight when a settler is attacked.")
+                        @Configurable
+                        @Range(min = 0, max = 64)
+                        public int ALERT_RADIUS = 16;
+
+                    }
+
+                    public static class Behavior {
+
+                        @Comment("Wander radius of a settler around its home or patrol position.")
+                        @Configurable
+                        @Range(min = 1, max = 64)
+                        public int WANDER_RADIUS = 12;
+
+                    }
+
+                    public static class Gear {
+
+                        @Comment("Chance a settler spawns carrying a gun.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double GUN_CHANCE = 0.45;
+
+                        @Comment("Chance a settler without a gun carries a melee weapon instead.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double MELEE_WEAPON_CHANCE = 0.4;
+
+                        @Comment("Chance for each armor slot of a settler to be filled.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double ARMOR_PIECE_CHANCE = 0.3;
+
+                        @Comment("Chance each piece of equipment a settler carries drops on death.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double EQUIPMENT_DROP_CHANCE = 0.2;
+
+                    }
+
+                    public static class Spawning {
+
+                        @Comment("Spawn roaming settler groups around players in wasteland biomes.")
+                        @Configurable
+                        public boolean PATROLS_ENABLED = true;
+
+                        @Comment("Seconds between roaming settler spawn attempts for each player.")
+                        @Configurable
+                        @Range(min = 10, max = 3600)
+                        public int SPAWN_INTERVAL_SECONDS = 150;
+
+                        @Comment("Chance each roaming settler spawn attempt succeeds.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double SPAWN_CHANCE = 0.3;
+
+                        @Comment("Fewest members in a roaming settler group.")
+                        @Configurable
+                        @Range(min = 1, max = 16)
+                        public int GROUP_MIN = 1;
+
+                        @Comment("Most members in a roaming settler group.")
+                        @Configurable
+                        @Range(min = 1, max = 16)
+                        public int GROUP_MAX = 3;
+
+                        @Comment("Most settler NPCs within 96 blocks of a player before roaming spawns stop.")
+                        @Configurable
+                        @Range(min = 0, max = 64)
+                        public int MAX_NEARBY = 6;
+
+                    }
+
+                    public static class Trading {
+
+                        @Comment("Chance a settler spawns with something to trade.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double TRADER_CHANCE = 0.45;
+
+                        @Comment("Fewest trades a trading settler offers.")
+                        @Configurable
+                        @Range(min = 1, max = 12)
+                        public int TRADE_COUNT_MIN = 3;
+
+                        @Comment("Most trades a trading settler offers.")
+                        @Configurable
+                        @Range(min = 1, max = 12)
+                        public int TRADE_COUNT_MAX = 6;
+
+                        @Comment("Uses of each trade before a settler has to restock.")
+                        @Configurable
+                        @Range(min = 1, max = 64)
+                        public int TRADE_STOCK = 6;
+
+                        @Comment("Minutes before a settler restocks its trades.")
+                        @Configurable
+                        @Range(min = 1, max = 1440)
+                        public int RESTOCK_MINUTES = 20;
+
+                    }
+
+                }
+
+                public static class VaultDwellers {
+
+                    @Configurable
+                    public Attributes attributes = new Attributes();
+
+                    @Configurable
+                    public Combat combat = new Combat();
+
+                    @Configurable
+                    public Behavior behavior = new Behavior();
+
+                    @Configurable
+                    public Gear gear = new Gear();
+
+                    @Configurable
+                    public Spawning spawning = new Spawning();
+
+                    @Configurable
+                    public Trading trading = new Trading();
+
+                    public static class Attributes {
+
+                        @Comment("Max health of a vault dweller.")
+                        @Configurable
+                        @DecimalRange(min = 1.0, max = 1024.0)
+                        public double MAX_HEALTH = 20.0;
+
+                        @Comment("Armor points of a vault dweller out of power armor.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 30.0)
+                        public double ARMOR = 1.0;
+
+                        @Comment("Movement speed attribute of a vault dweller.")
+                        @Configurable
+                        @DecimalRange(min = 0.05, max = 2.0)
+                        public double MOVEMENT_SPEED = 0.45;
+
+                    }
+
+                    public static class Combat {
+
+                        @Comment("Unarmed and vanilla melee damage of a vault dweller.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 256.0)
+                        public double MELEE_DAMAGE = 2.5;
+
+                        @Comment("Multiplier on weapon damage dealt by a vault dweller.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 20.0)
+                        public double DAMAGE_MULTIPLIER = 0.8;
+
+                        @Comment("Degrees of aim spread when a vault dweller fires a gun.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 45.0)
+                        public double AIM_SPREAD = 6.0;
+
+                        @Comment("Radius in which allies join the fight when a vault dweller is attacked.")
+                        @Configurable
+                        @Range(min = 0, max = 64)
+                        public int ALERT_RADIUS = 20;
+
+                    }
+
+                    public static class Behavior {
+
+                        @Comment("Wander radius of a vault dweller around its home or patrol position.")
+                        @Configurable
+                        @Range(min = 1, max = 64)
+                        public int WANDER_RADIUS = 8;
+
+                    }
+
+                    public static class Gear {
+
+                        @Comment("Chance a vault dweller spawns carrying a gun.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double GUN_CHANCE = 0.4;
+
+                        @Comment("Chance a vault dweller without a gun carries a melee weapon instead.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double MELEE_WEAPON_CHANCE = 0.3;
+
+                        @Comment("Chance for each armor slot of a vault dweller to be filled.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double ARMOR_PIECE_CHANCE = 0.15;
+
+                        @Comment("Chance each piece of equipment a vault dweller carries drops on death.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double EQUIPMENT_DROP_CHANCE = 0.2;
+
+                    }
+
+                    public static class Spawning {
+
+                        @Comment("Let some vaults be inhabited by vault dwellers. The rest stay abandoned.")
+                        @Configurable
+                        public boolean VAULT_POPULATION_ENABLED = true;
+
+                        @Comment("Chance a vault is inhabited. Rolled once per vault from the world seed.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double INHABITED_VAULT_CHANCE = 0.35;
+
+                        @Comment("Fewest vault dwellers inside an inhabited vault.")
+                        @Configurable
+                        @Range(min = 0, max = 16)
+                        public int VAULT_DWELLERS_MIN = 3;
+
+                        @Comment("Most vault dwellers inside an inhabited vault.")
+                        @Configurable
+                        @Range(min = 0, max = 16)
+                        public int VAULT_DWELLERS_MAX = 6;
+
+                        @Comment("Most vault dwellers found outside the entrance of an inhabited vault.")
+                        @Configurable
+                        @Range(min = 0, max = 8)
+                        public int OUTSIDE_DWELLERS_MAX = 2;
+
+                    }
+
+                    public static class Trading {
+
+                        @Comment("Chance a vault dweller spawns with something to trade.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double TRADER_CHANCE = 0.5;
+
+                        @Comment("Fewest trades a trading vault dweller offers.")
+                        @Configurable
+                        @Range(min = 1, max = 12)
+                        public int TRADE_COUNT_MIN = 3;
+
+                        @Comment("Most trades a trading vault dweller offers.")
+                        @Configurable
+                        @Range(min = 1, max = 12)
+                        public int TRADE_COUNT_MAX = 6;
+
+                        @Comment("Uses of each trade before a vault dweller has to restock.")
+                        @Configurable
+                        @Range(min = 1, max = 64)
+                        public int TRADE_STOCK = 6;
+
+                        @Comment("Minutes before a vault dweller restocks its trades.")
+                        @Configurable
+                        @Range(min = 1, max = 1440)
+                        public int RESTOCK_MINUTES = 20;
+
+                    }
+
+                }
+
+                public static class Brotherhood {
+
+                    @Configurable
+                    public Attributes attributes = new Attributes();
+
+                    @Configurable
+                    public Combat combat = new Combat();
+
+                    @Configurable
+                    public Behavior behavior = new Behavior();
+
+                    @Configurable
+                    public Gear gear = new Gear();
+
+                    @Configurable
+                    public Spawning spawning = new Spawning();
+
+                    @Configurable
+                    public PowerArmor powerArmor = new PowerArmor();
+
+                    public static class Attributes {
+
+                        @Comment("Max health of a Brotherhood soldier.")
+                        @Configurable
+                        @DecimalRange(min = 1.0, max = 1024.0)
+                        public double MAX_HEALTH = 30.0;
+
+                        @Comment("Armor points of a Brotherhood soldier out of power armor.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 30.0)
+                        public double ARMOR = 6.0;
+
+                        @Comment("Movement speed attribute of a Brotherhood soldier.")
+                        @Configurable
+                        @DecimalRange(min = 0.05, max = 2.0)
+                        public double MOVEMENT_SPEED = 0.45;
+
+                    }
+
+                    public static class Combat {
+
+                        @Comment("Unarmed and vanilla melee damage of a Brotherhood soldier.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 256.0)
+                        public double MELEE_DAMAGE = 4.0;
+
+                        @Comment("Multiplier on weapon damage dealt by a Brotherhood soldier.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 20.0)
+                        public double DAMAGE_MULTIPLIER = 1.0;
+
+                        @Comment("Degrees of aim spread when a Brotherhood soldier fires a gun.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 45.0)
+                        public double AIM_SPREAD = 4.0;
+
+                        @Comment("Radius in which allies join the fight when a Brotherhood soldier is attacked.")
+                        @Configurable
+                        @Range(min = 0, max = 64)
+                        public int ALERT_RADIUS = 24;
+
+                    }
+
+                    public static class Behavior {
+
+                        @Comment("Wander radius of a Brotherhood soldier around its home or patrol position.")
+                        @Configurable
+                        @Range(min = 1, max = 64)
+                        public int WANDER_RADIUS = 6;
+
+                    }
+
+                    public static class Gear {
+
+                        @Comment("Chance a Brotherhood soldier spawns carrying a gun.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double GUN_CHANCE = 0.9;
+
+                        @Comment("Chance a Brotherhood soldier without a gun carries a melee weapon instead.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double MELEE_WEAPON_CHANCE = 1.0;
+
+                        @Comment("Chance for each armor slot of a Brotherhood soldier to be filled.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double ARMOR_PIECE_CHANCE = 0.6;
+
+                        @Comment("Chance each piece of equipment a Brotherhood soldier carries drops on death.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double EQUIPMENT_DROP_CHANCE = 0.15;
+
+                    }
+
+                    public static class Spawning {
+
+                        @Comment("Spawn roaming Brotherhood groups around players in wasteland biomes.")
+                        @Configurable
+                        public boolean PATROLS_ENABLED = true;
+
+                        @Comment("Seconds between roaming Brotherhood spawn attempts for each player.")
+                        @Configurable
+                        @Range(min = 10, max = 3600)
+                        public int SPAWN_INTERVAL_SECONDS = 300;
+
+                        @Comment("Chance each roaming Brotherhood spawn attempt succeeds.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double SPAWN_CHANCE = 0.25;
+
+                        @Comment("Fewest members in a roaming Brotherhood group.")
+                        @Configurable
+                        @Range(min = 1, max = 16)
+                        public int GROUP_MIN = 3;
+
+                        @Comment("Most members in a roaming Brotherhood group.")
+                        @Configurable
+                        @Range(min = 1, max = 16)
+                        public int GROUP_MAX = 5;
+
+                        @Comment("Most Brotherhood NPCs within 96 blocks of a player before roaming spawns stop.")
+                        @Configurable
+                        @Range(min = 0, max = 64)
+                        public int MAX_NEARBY = 8;
+
+                    }
+
+                    public static class PowerArmor {
+
+                        @Comment("Every roaming Brotherhood patrol is led by a soldier in T-60 power armor.")
+                        @Configurable
+                        public boolean LEADER_POWER_ARMOR = true;
+
+                        @Comment("Chance any other Brotherhood soldier spawns in power armor.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double POWER_ARMOR_CHANCE = 0.15;
+
+                        @Comment("Extra max health of a Brotherhood soldier in power armor.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1024.0)
+                        public double POWER_ARMOR_HEALTH_BONUS = 40.0;
+
+                        @Comment("Armor points of a Brotherhood soldier in power armor.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 30.0)
+                        public double POWER_ARMOR_ARMOR = 20.0;
+
+                        @Comment("Chance a Brotherhood soldier in power armor drops a damaged power armor piece.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double POWER_ARMOR_PIECE_DROP_CHANCE = 0.1;
+
+                    }
+
+                }
+
+                public static class Raiders {
+
+                    @Configurable
+                    public Attributes attributes = new Attributes();
+
+                    @Configurable
+                    public Combat combat = new Combat();
+
+                    @Configurable
+                    public Behavior behavior = new Behavior();
+
+                    @Configurable
+                    public Gear gear = new Gear();
+
+                    @Configurable
+                    public Spawning spawning = new Spawning();
+
+                    @Configurable
+                    public PowerArmor powerArmor = new PowerArmor();
+
+                    public static class Attributes {
+
+                        @Comment("Max health of a raider.")
+                        @Configurable
+                        @DecimalRange(min = 1.0, max = 1024.0)
+                        public double MAX_HEALTH = 24.0;
+
+                        @Comment("Armor points of a raider out of power armor.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 30.0)
+                        public double ARMOR = 3.0;
+
+                        @Comment("Movement speed attribute of a raider.")
+                        @Configurable
+                        @DecimalRange(min = 0.05, max = 2.0)
+                        public double MOVEMENT_SPEED = 0.47;
+
+                    }
+
+                    public static class Combat {
+
+                        @Comment("Unarmed and vanilla melee damage of a raider.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 256.0)
+                        public double MELEE_DAMAGE = 4.0;
+
+                        @Comment("Multiplier on weapon damage dealt by a raider.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 20.0)
+                        public double DAMAGE_MULTIPLIER = 0.9;
+
+                        @Comment("Degrees of aim spread when a raider fires a gun.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 45.0)
+                        public double AIM_SPREAD = 8.0;
+
+                        @Comment("Radius in which allies join the fight when a raider is attacked.")
+                        @Configurable
+                        @Range(min = 0, max = 64)
+                        public int ALERT_RADIUS = 24;
+
+                    }
+
+                    public static class Behavior {
+
+                        @Comment("Wander radius of a raider around its home or patrol position.")
+                        @Configurable
+                        @Range(min = 1, max = 64)
+                        public int WANDER_RADIUS = 8;
+
+                    }
+
+                    public static class Gear {
+
+                        @Comment("Chance a raider spawns carrying a gun.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double GUN_CHANCE = 0.65;
+
+                        @Comment("Chance a raider without a gun carries a melee weapon instead.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double MELEE_WEAPON_CHANCE = 0.9;
+
+                        @Comment("Chance for each armor slot of a raider to be filled.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double ARMOR_PIECE_CHANCE = 0.45;
+
+                        @Comment("Chance each piece of equipment a raider carries drops on death.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double EQUIPMENT_DROP_CHANCE = 0.2;
+
+                    }
+
+                    public static class Spawning {
+
+                        @Comment("Spawn roaming raider groups around players in wasteland biomes.")
+                        @Configurable
+                        public boolean PATROLS_ENABLED = true;
+
+                        @Comment("Seconds between roaming raider spawn attempts for each player.")
+                        @Configurable
+                        @Range(min = 10, max = 3600)
+                        public int SPAWN_INTERVAL_SECONDS = 240;
+
+                        @Comment("Chance each roaming raider spawn attempt succeeds.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double SPAWN_CHANCE = 0.3;
+
+                        @Comment("Fewest members in a roaming raider group.")
+                        @Configurable
+                        @Range(min = 1, max = 16)
+                        public int GROUP_MIN = 2;
+
+                        @Comment("Most members in a roaming raider group.")
+                        @Configurable
+                        @Range(min = 1, max = 16)
+                        public int GROUP_MAX = 5;
+
+                        @Comment("Most raider NPCs within 96 blocks of a player before roaming spawns stop.")
+                        @Configurable
+                        @Range(min = 0, max = 64)
+                        public int MAX_NEARBY = 8;
+
+                    }
+
+                    public static class PowerArmor {
+
+                        @Comment("Chance any other raider spawns in power armor.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double POWER_ARMOR_CHANCE = 0.03;
+
+                        @Comment("Extra max health of a raider in power armor.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1024.0)
+                        public double POWER_ARMOR_HEALTH_BONUS = 30.0;
+
+                        @Comment("Armor points of a raider in power armor.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 30.0)
+                        public double POWER_ARMOR_ARMOR = 16.0;
+
+                        @Comment("Chance a raider in power armor drops a damaged power armor piece.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double POWER_ARMOR_PIECE_DROP_CHANCE = 0.15;
 
                     }
 

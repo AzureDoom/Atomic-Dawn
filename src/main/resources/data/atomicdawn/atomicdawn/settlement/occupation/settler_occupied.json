@@ -1,0 +1,18 @@
+{
+  "spawns": [
+    {
+      "entity": "atomicdawn:settler",
+      "weight": 4,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "entity": "atomicdawn:brahmin",
+      "weight": 1,
+      "min_count": 1,
+      "max_count": 1
+    }
+  ],
+  "building_chance": 0.7,
+  "street_markers": 3
+}

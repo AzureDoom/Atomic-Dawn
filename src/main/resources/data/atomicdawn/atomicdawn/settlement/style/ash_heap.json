@@ -60,6 +60,10 @@
     {
       "id": "atomicdawn:super_mutant_occupied",
       "weight": 30
+    },
+    {
+      "id": "atomicdawn:raider_occupied",
+      "weight": 30
     }
   ],
   "road_palette": {

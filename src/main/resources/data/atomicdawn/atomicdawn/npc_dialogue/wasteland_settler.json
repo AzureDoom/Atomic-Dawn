@@ -1,0 +1,89 @@
+{
+  "start": "greeting",
+  "nodes": {
+    "greeting": {
+      "text": "npc.atomicdawn.wasteland_settler.greeting",
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_settler.ask_life",
+          "next": "life"
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_settler.ask_rumors",
+          "next": "rumors"
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_settler.ask_spare",
+          "check": {
+            "type": "special",
+            "stat": "charisma",
+            "value": 5,
+            "once": true,
+            "success": "gift",
+            "failure": "refuse",
+            "xp": 15
+          }
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_settler.bye"
+        }
+      ]
+    },
+    "life": {
+      "text": "npc.atomicdawn.wasteland_settler.life",
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_settler.back",
+          "next": "greeting"
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_settler.bye"
+        }
+      ]
+    },
+    "rumors": {
+      "text": "npc.atomicdawn.wasteland_settler.rumors",
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_settler.back",
+          "next": "greeting"
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_settler.bye"
+        }
+      ]
+    },
+    "gift": {
+      "text": "npc.atomicdawn.wasteland_settler.gift",
+      "actions": [
+        {
+          "type": "give_item",
+          "id": "atomicdawn:stimpak",
+          "amount": 1
+        },
+        {
+          "type": "reputation",
+          "id": "atomicdawn:settlers",
+          "amount": 5
+        }
+      ],
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_settler.bye"
+        }
+      ]
+    },
+    "refuse": {
+      "text": "npc.atomicdawn.wasteland_settler.refuse",
+      "options": [
+        {
+          "text": "npc.atomicdawn.wasteland_settler.back",
+          "next": "greeting"
+        },
+        {
+          "text": "npc.atomicdawn.wasteland_settler.bye"
+        }
+      ]
+    }
+  }
+}

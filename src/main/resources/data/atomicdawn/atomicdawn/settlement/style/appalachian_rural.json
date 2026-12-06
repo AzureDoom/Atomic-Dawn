@@ -51,15 +51,23 @@
   "occupations": [
     {
       "id": "atomicdawn:abandoned",
-      "weight": 55
+      "weight": 22
     },
     {
       "id": "atomicdawn:feral_infested",
-      "weight": 30
+      "weight": 18
     },
     {
       "id": "atomicdawn:robot_security",
-      "weight": 15
+      "weight": 8
+    },
+    {
+      "id": "atomicdawn:settler_occupied",
+      "weight": 32
+    },
+    {
+      "id": "atomicdawn:raider_occupied",
+      "weight": 20
     }
   ],
   "road_palette": {

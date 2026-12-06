@@ -7,6 +7,8 @@ import net.minecraft.world.entity.MobCategory;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.List;
+
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.entity.ExplosiveProjectileEntity;
 import mod.azure.atomicdawn.entity.brahmin.BrahminEntity;
@@ -18,6 +20,8 @@ import mod.azure.atomicdawn.entity.scorchbeast.SonicBlastEntity;
 import mod.azure.atomicdawn.entity.scorched.ScorchedEntity;
 import mod.azure.atomicdawn.entity.supermutant.SuperMutantEntity;
 import mod.azure.atomicdawn.npc.NpcEntity;
+import mod.azure.atomicdawn.npc.wasteland.WastelandArchetype;
+import mod.azure.atomicdawn.npc.wasteland.WastelandNpcEntity;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
 import mod.azure.atomicdawn.radiation.FalloutCloudEntity;
 
@@ -66,6 +70,26 @@ public final class ADEntities {
             .eyeHeight(1.62F)
             .clientTrackingRange(10)
             .build(ResourceKey.create(Registries.ENTITY_TYPE, id))
+    );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<WastelandNpcEntity>> SETTLER = human(
+        WastelandArchetype.SETTLER,
+        MobCategory.CREATURE
+    );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<WastelandNpcEntity>> VAULT_DWELLER = human(
+        WastelandArchetype.VAULT_DWELLER,
+        MobCategory.CREATURE
+    );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<WastelandNpcEntity>> BROTHERHOOD_SOLDIER = human(
+        WastelandArchetype.BROTHERHOOD,
+        MobCategory.CREATURE
+    );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<WastelandNpcEntity>> RAIDER = human(
+        WastelandArchetype.RAIDER,
+        MobCategory.MONSTER
     );
 
     public static final DeferredHolder<EntityType<?>, EntityType<FeralGhoulEntity>> FERAL_GHOUL = REGISTER.register(
@@ -144,4 +168,34 @@ public final class ADEntities {
         );
 
     private ADEntities() {}
+
+    private static DeferredHolder<EntityType<?>, EntityType<WastelandNpcEntity>> human(
+        WastelandArchetype archetype,
+        MobCategory category
+    ) {
+        return REGISTER.register(
+            archetype.getSerializedName(),
+            id -> EntityType.Builder.<WastelandNpcEntity>of(
+                (type, level) -> new WastelandNpcEntity(type, level, archetype),
+                category
+            )
+                .sized(0.6F, 1.8F)
+                .eyeHeight(1.62F)
+                .clientTrackingRange(10)
+                .build(ResourceKey.create(Registries.ENTITY_TYPE, id))
+        );
+    }
+
+    public static List<EntityType<WastelandNpcEntity>> humans() {
+        return List.of(SETTLER.get(), VAULT_DWELLER.get(), BROTHERHOOD_SOLDIER.get(), RAIDER.get());
+    }
+
+    public static EntityType<WastelandNpcEntity> human(WastelandArchetype archetype) {
+        return switch (archetype) {
+            case SETTLER -> SETTLER.get();
+            case VAULT_DWELLER -> VAULT_DWELLER.get();
+            case BROTHERHOOD -> BROTHERHOOD_SOLDIER.get();
+            case RAIDER -> RAIDER.get();
+        };
+    }
 }

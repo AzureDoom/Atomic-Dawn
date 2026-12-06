@@ -101,6 +101,14 @@ public class NpcEntity extends PathfinderMob {
         EntityDataSerializers.BOOLEAN
     );
 
+    private static final EntityDataAccessor<String> DATA_POWER_ARMOR = SynchedEntityData.defineId(
+        NpcEntity.class,
+        EntityDataSerializers.STRING
+    );
+
+    public static final EntityDimensions POWER_ARMOR_DIMENSIONS = EntityDimensions.scalable(1.0F, 2.3F)
+        .withEyeHeight(2.05F);
+
     private static final EquipmentSlot[] EQUIPMENT = {
         EquipmentSlot.MAINHAND,
         EquipmentSlot.OFFHAND,
@@ -154,12 +162,23 @@ public class NpcEntity extends PathfinderMob {
 
     private int clientRedispatchAt = -1;
 
+    private String clientPowerArmor = "";
+
+    @Nullable
+    private String powerArmorSet;
+
     public NpcEntity(EntityType<? extends NpcEntity> type, Level level) {
         super(type, level);
-        setPersistenceRequired();
+        if (persistentByDefault()) {
+            setPersistenceRequired();
+        }
         if (!level.isClientSide()) {
             rebuildGoals();
         }
+    }
+
+    protected boolean persistentByDefault() {
+        return true;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -181,6 +200,7 @@ public class NpcEntity extends PathfinderMob {
         builder.define(DATA_EMOTE, "");
         builder.define(DATA_EMOTE_ID, 0);
         builder.define(DATA_DOWNED, false);
+        builder.define(DATA_POWER_ARMOR, "");
     }
 
     private void rebuildGoals() {
@@ -208,6 +228,7 @@ public class NpcEntity extends PathfinderMob {
         if (wander) {
             goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         }
+        registerExtraGoals();
 
         if (!hostility.fights()) {
             return;
@@ -254,7 +275,12 @@ public class NpcEntity extends PathfinderMob {
                 )
             );
         }
+        registerExtraTargets();
     }
+
+    protected void registerExtraGoals() {}
+
+    protected void registerExtraTargets() {}
 
     private boolean isEnemyOfGuards(LivingEntity target) {
         if (target instanceof NpcEntity npc) {
@@ -385,9 +411,27 @@ public class NpcEntity extends PathfinderMob {
             }
         }
         if (entity instanceof NpcEntity npc) {
-            return npc.isHostile() == isHostile();
+            return alliedWith(npc) && npc.alliedWith(this);
         }
         return false;
+    }
+
+    protected boolean alliedWith(NpcEntity npc) {
+        return npc.isHostile() == isHostile();
+    }
+
+    public String powerArmor() {
+        return entityData.get(DATA_POWER_ARMOR);
+    }
+
+    public boolean hasPowerArmor() {
+        return powerArmorSet != null && !powerArmorSet.isEmpty();
+    }
+
+    public void setPowerArmor(@Nullable String set) {
+        powerArmorSet = set == null ? "" : set;
+        entityData.set(DATA_POWER_ARMOR, powerArmorSet);
+        refreshDimensions();
     }
 
     public boolean canShoot(Entity entity, LivingEntity target) {
@@ -442,11 +486,17 @@ public class NpcEntity extends PathfinderMob {
         if (DATA_APPEARANCE.equals(accessor)) {
             appearance = NpcAppearance.fromTag(entityData.get(DATA_APPEARANCE));
             refreshDimensions();
+        } else if (DATA_POWER_ARMOR.equals(accessor)) {
+            powerArmorSet = entityData.get(DATA_POWER_ARMOR);
+            refreshDimensions();
         }
     }
 
     @Override
     public @NotNull EntityDimensions getDefaultDimensions(@NotNull Pose pose) {
+        if (hasPowerArmor()) {
+            return POWER_ARMOR_DIMENSIONS.scale(appearance().scale());
+        }
         var level = level();
         return NpcModels.dimensions(level.registryAccess(), appearance());
     }
@@ -620,6 +670,25 @@ public class NpcEntity extends PathfinderMob {
     }
 
     private void clientAnimations() {
+        var armor = powerArmor();
+        if (!armor.isEmpty()) {
+            int state = entityData.get(DATA_STATE);
+            var animation = powerArmorAnimation(NpcAnimationState.byIndex(state));
+            if (state != clientState || !armor.equals(clientPowerArmor)) {
+                clientState = state;
+                clientPowerArmor = armor;
+                clientAppearance = null;
+                clientRedispatchAt = tickCount + 10;
+                NpcAnimations.loop(this, animation);
+            } else if (tickCount == clientRedispatchAt) {
+                NpcAnimations.loop(this, animation);
+            }
+            return;
+        }
+        if (!clientPowerArmor.isEmpty()) {
+            clientPowerArmor = "";
+            clientState = -1;
+        }
         var current = appearance();
         if (current.kind() != NpcAppearance.Kind.AZURE) {
             clientAppearance = current;
@@ -643,6 +712,15 @@ public class NpcEntity extends PathfinderMob {
             clientEmote = emoteId;
             NpcAnimations.play(this, definition.emote(emote()));
         }
+    }
+
+    private static String powerArmorAnimation(NpcAnimationState state) {
+        return switch (state) {
+            case WALK -> "walk";
+            case RUN -> "run";
+            case CROUCH -> "crouch_idle";
+            default -> "idle";
+        };
     }
 
     @Override
@@ -828,6 +906,9 @@ public class NpcEntity extends PathfinderMob {
         ADSerialization.store(output, "NpcShopUses", Codec.INT.listOf(), Arrays.stream(shopUses).boxed().toList());
         output.putLong("NpcLastRestock", lastRestock);
         output.putInt("NpcRespawnTicks", respawnTicks);
+        if (hasPowerArmor()) {
+            output.putString("NpcPowerArmor", powerArmor());
+        }
     }
 
     @Override
@@ -849,6 +930,7 @@ public class NpcEntity extends PathfinderMob {
         shopUses = Arrays.copyOf(uses.stream().mapToInt(Integer::intValue).toArray(), config().shop().trades().size());
         lastRestock = ADSerialization.getLong(input, "NpcLastRestock", 0L);
         respawnTicks = ADSerialization.getInt(input, "NpcRespawnTicks", 0);
+        setPowerArmor(ADSerialization.getString(input, "NpcPowerArmor", ""));
         if (respawnTicks > 0) {
             entityData.set(DATA_DOWNED, true);
             setInvisible(true);

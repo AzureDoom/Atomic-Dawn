@@ -9,5 +9,41 @@
     "atomicdawn:raiders"
   ],
   "spillover": 0.25,
-  "npcs": []
+  "npcs": [],
+  "entities": [
+    "atomicdawn:brotherhood_soldier"
+  ],
+  "ranks": [
+    {
+      "min": -1000,
+      "name": "faction.atomicdawn.rank.vilified",
+      "hostile": true
+    },
+    {
+      "min": -500,
+      "name": "faction.atomicdawn.rank.hated",
+      "hostile": true
+    },
+    {
+      "min": -150,
+      "name": "faction.atomicdawn.rank.disliked",
+      "hostile": true
+    },
+    {
+      "min": -50,
+      "name": "faction.atomicdawn.rank.neutral"
+    },
+    {
+      "min": 150,
+      "name": "faction.atomicdawn.rank.liked"
+    },
+    {
+      "min": 400,
+      "name": "faction.atomicdawn.rank.accepted"
+    },
+    {
+      "min": 750,
+      "name": "faction.atomicdawn.rank.idolized"
+    }
+  ]
 }

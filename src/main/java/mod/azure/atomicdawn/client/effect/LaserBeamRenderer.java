@@ -59,6 +59,13 @@ public final class LaserBeamRenderer {
         }
     }
 
+    public static void registerHeldWeapon(int ownerId, ItemStack stack) {
+        var current = Minecraft.getInstance().level;
+        if (current != null && !stack.isEmpty()) {
+            OWNERS.put(stack, new HeldWeapon(ownerId, current.getGameTime()));
+        }
+    }
+
     public static void captureMuzzle(ItemStack stack, boolean firstPerson, Vec3 position) {
         var minecraft = Minecraft.getInstance();
         var current = minecraft.level;

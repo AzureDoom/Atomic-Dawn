@@ -1,0 +1,12 @@
+{
+  "entity": "atomicdawn:raider",
+  "category": "monster",
+  "threat": 2,
+  "weaknesses": [
+    "headshots",
+    "melee"
+  ],
+  "resistances": [],
+  "study_kills": 5,
+  "sort": 36
+}

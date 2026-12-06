@@ -22,7 +22,9 @@ import org.jetbrains.annotations.Nullable;
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.helper.ADEntityUtil;
 import mod.azure.atomicdawn.registry.ADDamageTypes;
+import mod.azure.atomicdawn.weapon.combat.LaserBeams;
 import mod.azure.atomicdawn.weapon.combat.SpreadModel;
+import mod.azure.atomicdawn.weapon.definition.WeaponCategory;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
 import mod.azure.atomicdawn.weapon.instance.Weapons;
 
@@ -111,6 +113,7 @@ public final class NpcWeapons {
         var cone = definition.accuracy().baseSpread() + npc.config().combat().aimSpread();
         var random = npc.getRandom();
         var pending = new Object2FloatLinkedOpenHashMap<Entity>();
+        var muzzle = muzzle(npc, forward);
         for (var pellet = 0; pellet < damage.pellets(); pellet++) {
             var direction = SpreadModel.randomDirection(forward, cone, random);
             var maxEnd = eye.add(direction.scale(damage.range()));
@@ -132,7 +135,11 @@ public final class NpcWeapons {
                 pending.addTo(hit.getEntity(), amount);
                 end = hit.getLocation();
             }
-            tracer(level, eye, end);
+            if (definition.category() == WeaponCategory.ENERGY && definition.tracer().isPresent()) {
+                LaserBeams.send(level, npc, muzzle, end, definition.tracer().get());
+            } else {
+                tracer(level, eye, end);
+            }
         }
         var multiplier = (float) AtomicDawn.CONFIG.common.combat.weapons.DAMAGE_MULTIPLIER * npc.config()
             .combat()
@@ -170,6 +177,12 @@ public final class NpcWeapons {
             0.02,
             0.0
         );
+    }
+
+    private static Vec3 muzzle(NpcEntity npc, Vec3 forward) {
+        var right = forward.cross(new Vec3(0, 1, 0));
+        right = right.lengthSqr() < 1.0E-6 ? Vec3.ZERO : right.normalize();
+        return npc.getEyePosition().add(forward.scale(0.8)).add(right.scale(0.3)).add(0, -0.2, 0);
     }
 
     private static void tracer(ServerLevel level, Vec3 from, Vec3 to) {

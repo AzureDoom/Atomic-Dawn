@@ -4,6 +4,10 @@
     "atomicdawn:brahmin",
     "atomicdawn:mister_handy",
     "atomicdawn:power_armor",
-    "atomicdawn:npc"
+    "atomicdawn:npc",
+    "atomicdawn:settler",
+    "atomicdawn:vault_dweller",
+    "atomicdawn:brotherhood_soldier",
+    "atomicdawn:raider"
   ]
 }

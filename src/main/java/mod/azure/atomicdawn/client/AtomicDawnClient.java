@@ -75,6 +75,7 @@ import mod.azure.atomicdawn.client.thirst.DrinkPromptClient;
 import mod.azure.atomicdawn.client.thirst.ThirstHud;
 import mod.azure.atomicdawn.client.vats.VatsHud;
 import mod.azure.atomicdawn.client.weapon.ScopeClient;
+import mod.azure.atomicdawn.npc.NpcEntity;
 import mod.azure.atomicdawn.registry.ADBlockEntities;
 import mod.azure.atomicdawn.registry.ADEntities;
 import mod.azure.atomicdawn.registry.ADFluids;
@@ -163,6 +164,9 @@ public final class AtomicDawnClient {
         event.registerEntityRenderer(ADEntities.FALLOUT_CLOUD.get(), NoopRenderer::new);
         event.registerEntityRenderer(ADEntities.POWER_ARMOR.get(), PowerArmorRenderer::new);
         event.registerEntityRenderer(ADEntities.NPC.get(), NpcRenderer::new);
+        for (var type : ADEntities.humans()) {
+            event.<NpcEntity>registerEntityRenderer(type, NpcRenderer::new);
+        }
         event.registerEntityRenderer(ADEntities.FERAL_GHOUL.get(), FeralGhoulRenderer::new);
         event.registerEntityRenderer(ADEntities.SCORCHED.get(), ScorchedRenderer::new);
         event.registerEntityRenderer(ADEntities.SUPER_MUTANT.get(), SuperMutantRenderer::new);

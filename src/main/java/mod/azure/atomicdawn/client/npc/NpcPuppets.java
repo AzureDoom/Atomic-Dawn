@@ -89,6 +89,10 @@ public final class NpcPuppets {
             if (entity == null) {
                 return null;
             }
+            if (entity instanceof NpcEntity) {
+                entity.discard();
+                return null;
+            }
             var data = appearance.kind() == NpcAppearance.Kind.ENTITY ? appearance.data() : null;
             if (data != null && !data.isEmpty()) {
                 ADSerialization.loadEntity(entity, data, level.registryAccess());

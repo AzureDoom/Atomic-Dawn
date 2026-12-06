@@ -71,19 +71,31 @@
   "occupations": [
     {
       "id": "atomicdawn:abandoned",
-      "weight": 40
+      "weight": 20
     },
     {
       "id": "atomicdawn:feral_infested",
-      "weight": 40
+      "weight": 22
     },
     {
       "id": "atomicdawn:robot_security",
-      "weight": 10
+      "weight": 8
     },
     {
       "id": "atomicdawn:super_mutant_occupied",
-      "weight": 10
+      "weight": 8
+    },
+    {
+      "id": "atomicdawn:settler_occupied",
+      "weight": 25
+    },
+    {
+      "id": "atomicdawn:raider_occupied",
+      "weight": 15
+    },
+    {
+      "id": "atomicdawn:brotherhood_outpost",
+      "weight": 7
     }
   ],
   "road_palette": {

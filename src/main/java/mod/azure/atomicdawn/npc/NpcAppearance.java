@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 import mod.azure.atomicdawn.helper.ADRegistryUtil;
+import mod.azure.atomicdawn.helper.ADSerialization;
 
 @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 public record NpcAppearance(
@@ -40,6 +41,8 @@ public record NpcAppearance(
     public static final float MAX_SCALE = 5F;
 
     public static final Identifier DEFAULT_MODEL = ADRegistryUtil.vanillaId("mannequin");
+
+    public static final String SLIM_SKIN_KEY = "atomicdawn_slim_skin";
 
     public static final NpcAppearance DEFAULT = new NpcAppearance(
         Kind.ENTITY,
@@ -78,6 +81,14 @@ public record NpcAppearance(
             return DEFAULT;
         }
         return CODEC.parse(NbtOps.INSTANCE, tag).result().orElse(DEFAULT);
+    }
+
+    public Optional<Identifier> skinOverride() {
+        return kind == Kind.ENTITY && DEFAULT_MODEL.equals(model) ? texture : Optional.empty();
+    }
+
+    public boolean slimSkin() {
+        return ADSerialization.getBoolean(data, SLIM_SKIN_KEY, false);
     }
 
     public NpcAppearance withKind(Kind value, Identifier newModel) {

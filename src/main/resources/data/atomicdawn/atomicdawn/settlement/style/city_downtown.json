@@ -83,6 +83,14 @@
     {
       "id": "atomicdawn:city_mutant_stronghold",
       "weight": 25
+    },
+    {
+      "id": "atomicdawn:city_raider_gang",
+      "weight": 30
+    },
+    {
+      "id": "atomicdawn:city_brotherhood_patrol",
+      "weight": 20
     }
   ],
   "road_palette": {
