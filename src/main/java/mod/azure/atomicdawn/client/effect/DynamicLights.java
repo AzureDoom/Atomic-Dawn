@@ -229,9 +229,15 @@ public final class DynamicLights {
         return current.engine() == engine ? Math.max(original, current.light().get(pos.asLong())) : original;
     }
 
+    public static boolean hasColoredEmitters() {
+        return LightingBackend.coloredLight() && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().level == level && !frame.sources().isEmpty();
+    }
+
     public static int[] appendColored(int[] original) {
         var current = frame.sources();
-        if (!LightingBackend.coloredLight() || Minecraft.getInstance().level == null || current.isEmpty()) {
+        var currentLevel = Minecraft.getInstance().level;
+        if (!LightingBackend.coloredLight() || currentLevel == null || currentLevel != level || current.isEmpty()) {
             return original;
         }
         var result = Arrays.copyOf(original, original.length + current.size() * 5);

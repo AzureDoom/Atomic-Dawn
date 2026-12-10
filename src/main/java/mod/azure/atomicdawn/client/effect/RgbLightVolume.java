@@ -14,7 +14,7 @@ import java.util.List;
 
 public final class RgbLightVolume {
 
-    private static final int SIZE = 64;
+    static final int SIZE = 64;
 
     private static final int HEADER = 16;
 
@@ -30,7 +30,7 @@ public final class RgbLightVolume {
 
     private static final ByteBuffer HEADER_BYTES = ByteBuffer.allocateDirect(HEADER).order(ByteOrder.LITTLE_ENDIAN);
 
-    private record Volume(
+    record Volume(
         BlockPos origin,
         byte[] cells
     ) {}
@@ -48,11 +48,11 @@ public final class RgbLightVolume {
 
     static boolean needsUpdate(ClientLevel level) {
         var current = volume;
-        return LightingBackend.nativeRgb() && current != null && !current.origin().equals(origin());
+        return LightingBackend.rgbVolume() && current != null && !current.origin().equals(origin());
     }
 
     static void update(ClientLevel level, List<DynamicLights.Source> sources) {
-        if (!LightingBackend.nativeRgb() || sources.isEmpty()) {
+        if (!LightingBackend.rgbVolume() || sources.isEmpty()) {
             clear();
             return;
         }
@@ -83,12 +83,16 @@ public final class RgbLightVolume {
         volume = new Volume(origin, cells);
     }
 
+    static Volume snapshot() {
+        return volume;
+    }
+
     public static void clear() {
         volume = null;
     }
 
     public static void upload(Vec3 camera) {
-        var current = LightingBackend.nativeRgb() ? volume : null;
+        var current = (LightingBackend.nativeRgb() || LightingBackend.sodiumRgb()) ? volume : null;
         ensureBuffer();
         var encoder = RenderSystem.getDevice().createCommandEncoder();
         if (current != null && current != uploaded) {

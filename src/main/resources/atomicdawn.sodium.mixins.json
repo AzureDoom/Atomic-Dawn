@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "mod.azure.atomicdawn.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "client.SodiumRgbLayoutMixin",
+    "client.SodiumRgbDrawMixin"
+  ]
+}

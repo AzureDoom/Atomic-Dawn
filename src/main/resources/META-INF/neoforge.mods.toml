@@ -49,3 +49,15 @@ description = '''${mod_description}'''
 
 [[mixins]]
     config = "atomicdawn.mixins.json"
+
+[[mixins]]
+    config = "atomicdawn.iris.mixins.json"
+    requiredMods = ["iris"]
+
+[[mixins]]
+    config = "atomicdawn.coloredlight.mixins.json"
+    requiredMods = ["coloredlight"]
+
+[[mixins]]
+    config = "atomicdawn.sodium.mixins.json"
+    requiredMods = ["sodium"]

@@ -166,6 +166,8 @@
   "death.attack.atomicdawn.legendary_explosion.player": "%1$s was blown up whilst trying to escape %2$s",
   "config.atomicdawn.option.DYNAMIC_LIGHTING_BACKEND": "Dynamic Lighting Backend",
   "config.atomicdawn.option.effects.DYNAMIC_LIGHTING_BACKEND": "Dynamic Lighting Backend",
+  "config.atomicdawn.option.IRIS_RGB_LIGHTING": "Enable Standalone Iris RGB Lightning",
+  "config.atomicdawn.option.effects.IRIS_RGB_LIGHTING": "Enable Standalone Iris RGB Lightning",
   "atomicdawn.configuration.scrapLearnChance": "Scrap Learn Chance",
   "atomicdawn.configuration.legendaryModulesPerStar": "Legendary Modules per Star",
   "atomicdawn.configuration.legendaryModuleDropChance": "Legendary Module Drop Chance",

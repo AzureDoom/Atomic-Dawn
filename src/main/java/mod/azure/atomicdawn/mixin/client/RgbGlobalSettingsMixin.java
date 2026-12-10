@@ -16,7 +16,7 @@ public abstract class RgbGlobalSettingsMixin {
 
     @Inject(method = "update", at = @At("TAIL"))
     private void atomicdawn$uploadVolume(CallbackInfo ci, @Local(argsOnly = true, name = "cameraPos") Vec3 camera) {
-        if (LightingBackend.canInstallNative()) {
+        if (LightingBackend.canInstallNative() || LightingBackend.canInstallSodium()) {
             RgbLightVolume.upload(camera);
         }
     }

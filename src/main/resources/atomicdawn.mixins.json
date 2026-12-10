@@ -10,7 +10,6 @@
   "client": [
     "client.AtomicDawnArmMixin",
     "client.DynamicBlockLightMixin",
-    "client.ColoredLightMixin",
     "client.RgbShaderManagerMixin",
     "client.RgbBindGroupLayoutsMixin",
     "client.RgbGlobalSettingsMixin",

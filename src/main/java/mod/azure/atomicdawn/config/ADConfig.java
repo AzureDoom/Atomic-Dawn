@@ -475,6 +475,9 @@ public class ADConfig {
             @Configurable(side = Configurable.Side.CLIENT)
             public DynamicLightingBackend DYNAMIC_LIGHTING_BACKEND = DynamicLightingBackend.AUTO;
 
+            @Configurable(side = Configurable.Side.CLIENT)
+            public boolean IRIS_RGB_LIGHTING = false;
+
             @Configurable
             public Ghoul ghoul = new Ghoul();
 

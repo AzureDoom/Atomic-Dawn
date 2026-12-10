@@ -49,6 +49,33 @@ public final class RgbShader {
     private RgbShader() {}
 
     public static String patch(String name, String source) {
+        if (
+            LightingBackend.canInstallSodium() && source != null && name.startsWith("sodium:")
+                && source.contains("vec3 position = (_vert_position + translation) - u_CameraOffset;")
+                && source.contains("v_Color = _vert_color * texture(u_LightTex, _vert_tex_light_coord);")
+                && !source.contains("AtomicDawnLightVolume")
+        ) {
+            int main = source.indexOf("void main(");
+            if (main >= 0) {
+                var changed = source.replace(
+                    "v_Color = _vert_color * texture(u_LightTex, _vert_tex_light_coord);",
+                    """
+                        vec4 adOriginal = texture(u_LightTex, _vert_tex_light_coord);
+                        vec3 adRgb = ad_rgb(position);
+                        float adPeak = max(adRgb.r, max(adRgb.g, adRgb.b));
+                        if (adPeak > 0.0001) {
+                            float adSky = clamp((_vert_tex_light_coord.y * 16.0 - 0.5) / 15.0, 0.0, 1.0);
+                            float adWeight = clamp(adPeak * 2.0, 0.0, 1.0) / (1.0 + adSky);
+                            adOriginal.rgb *= mix(vec3(1.0), adRgb / adPeak, adWeight);
+                            adOriginal = ad_light(u_LightTex, ivec2(_vert_tex_light_coord * 256.0), position, adOriginal);
+                        }
+                        v_Color = _vert_color * adOriginal;
+                        """
+                );
+                LightingBackend.sodiumPatched();
+                return changed.substring(0, main) + GLSL + "\n" + changed.substring(main);
+            }
+        }
         if (!LightingBackend.canInstallNative() || source == null || source.contains("AtomicDawnLightVolume")) {
             return source;
         }
