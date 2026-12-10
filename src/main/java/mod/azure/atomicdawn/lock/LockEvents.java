@@ -17,6 +17,7 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.command.LockCommands;
 import mod.azure.atomicdawn.item.PadlockItem;
+import mod.azure.atomicdawn.registry.ADItems;
 
 @SuppressWarnings("unused")
 @EventBusSubscriber(modid = AtomicDawn.MOD_ID)
@@ -33,6 +34,29 @@ public final class LockEvents {
         var pos = event.getPos();
         var stack = player.getItemInHand(event.getHand());
         var located = LockService.find(level, pos);
+        if (player.isCreative() && event.getHand() == InteractionHand.MAIN_HAND) {
+            if (
+                player.isSecondaryUseActive() && stack.getItem() instanceof PadlockItem padlock
+                    && LockService.lockable(level, pos, level.getBlockState(pos))
+            ) {
+                var target = located.map(LockService.Located::pos)
+                    .orElseGet(() -> LockService.anchor(level.getBlockState(pos), pos));
+                LockService.put(level, target, Lock.world(padlock.level()));
+                LockService.notify(
+                    player,
+                    "lock.atomicdawn.installed",
+                    ChatFormatting.GREEN,
+                    padlock.level().component()
+                );
+                cancel(event, InteractionResult.SUCCESS);
+                return;
+            }
+            if (player.isSecondaryUseActive() && located.isPresent() && stack.is(ADItems.BOBBY_PIN.get())) {
+                cancel(event, InteractionResult.SUCCESS);
+                LockpickService.begin(player, located.get(), true);
+                return;
+            }
+        }
         if (located.isEmpty()) {
             if (
                 stack.getItem() instanceof PadlockItem padlock

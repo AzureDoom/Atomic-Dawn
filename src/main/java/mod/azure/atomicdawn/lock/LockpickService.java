@@ -24,20 +24,6 @@ import mod.azure.atomicdawn.special.SpecialService;
 
 public final class LockpickService {
 
-    private static final long SESSION_TICKS = 6000L;
-
-    private static final long PROBE_COOLDOWN = 2L;
-
-    private static final long STRAIN_COOLDOWN = 3L;
-
-    private static final long MIN_TURN_TICKS = 4L;
-
-    private static final double REACH_SQR = 8.0 * 8.0;
-
-    private static final float SWEET_SPOT_RANGE = 80F;
-
-    private static final float MIN_TURN = 0.05F;
-
     private static final class Session {
 
         final ResourceKey<Level> dimension;
@@ -56,6 +42,8 @@ public final class LockpickService {
 
         final long expiresAt;
 
+        final boolean preview;
+
         float pinHealth = 1F;
 
         float lastMax;
@@ -72,7 +60,8 @@ public final class LockpickService {
             float fullWidth,
             float partialWidth,
             float strainDamage,
-            long expiresAt
+            long expiresAt,
+            boolean preview
         ) {
             this.dimension = dimension;
             this.pos = pos;
@@ -82,6 +71,7 @@ public final class LockpickService {
             this.partialWidth = partialWidth;
             this.strainDamage = strainDamage;
             this.expiresAt = expiresAt;
+            this.preview = preview;
         }
     }
 
@@ -94,16 +84,21 @@ public final class LockpickService {
     }
 
     public static void begin(ServerPlayer player, LockService.Located located) {
+        begin(player, located, false);
+    }
+
+    public static void begin(ServerPlayer player, LockService.Located located, boolean preview) {
+        preview = preview && player.isCreative();
         var lock = located.lock();
         var config = AtomicDawn.CONFIG.common.settlement.locks;
-        if (lock.owner().isPresent() && !config.locking.LOCKS_ALLOW_PICKING_PLAYER_LOCKS) {
+        if (!preview && lock.owner().isPresent() && !config.locking.LOCKS_ALLOW_PICKING_PLAYER_LOCKS) {
             LockService.notify(player, "lock.atomicdawn.locked_owned", ChatFormatting.RED);
             denied(player, located.pos());
             return;
         }
         var required = lock.level().requiredTier();
         var extra = 0;
-        if (config.lockpicking.LOCKPICK_REQUIRE_PERKS) {
+        if (!preview && config.lockpicking.LOCKPICK_REQUIRE_PERKS) {
             var tier = tier(player);
             if (tier < required) {
                 LockService.notify(
@@ -137,11 +132,12 @@ public final class LockpickService {
             level.dimension(),
             located.pos().immutable(),
             lock.level(),
-            (random.nextFloat() * 2F - 1F) * SWEET_SPOT_RANGE,
+            (random.nextFloat() * 2F - 1F) * 80F,
             full,
             partial,
             strain,
-            level.getGameTime() + SESSION_TICKS
+            level.getGameTime() + 6000L,
+            preview
         );
         SESSIONS.put(player.getUUID(), session);
         ADNetwork.sendTo(player, new LockpickOpenPayload(session.pos, lock.level().ordinal(), pins));
@@ -153,7 +149,7 @@ public final class LockpickService {
             return;
         }
         var now = player.level().getGameTime();
-        if (!Float.isFinite(angle) || (session.lastProbe >= 0L && now - session.lastProbe < PROBE_COOLDOWN)) {
+        if (!Float.isFinite(angle) || (session.lastProbe >= 0L && now - session.lastProbe < 2L)) {
             reply(player, session, LockpickStatePayload.Status.REJECTED, 0F);
             return;
         }
@@ -162,10 +158,10 @@ public final class LockpickService {
         if (distance <= session.fullWidth) {
             max = 1F;
         } else if (distance >= session.partialWidth) {
-            max = MIN_TURN;
+            max = 0.05F;
         } else {
             var t = (distance - session.fullWidth) / (session.partialWidth - session.fullWidth);
-            max = Math.clamp(1F - t, MIN_TURN, 0.95F);
+            max = Math.clamp(1F - t, 0.05F, 0.95F);
         }
         session.lastMax = max;
         session.lastProbe = now;
@@ -179,7 +175,7 @@ public final class LockpickService {
         }
         var level = player.level();
         var now = level.getGameTime();
-        if (session.lastStrain >= 0L && now - session.lastStrain < STRAIN_COOLDOWN) {
+        if (session.lastStrain >= 0L && now - session.lastStrain < 3L) {
             return;
         }
         session.lastStrain = now;
@@ -210,11 +206,16 @@ public final class LockpickService {
         }
         var level = player.level();
         var now = level.getGameTime();
-        if (session.lastProbe < 0L || session.lastMax < 1F || now - session.lastProbe < MIN_TURN_TICKS) {
+        if (session.lastProbe < 0L || session.lastMax < 1F || now - session.lastProbe < 4L) {
             reply(player, session, LockpickStatePayload.Status.REJECTED, 0F);
             return;
         }
         SESSIONS.remove(player.getUUID());
+        if (session.preview) {
+            level.playSound(null, session.pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.8F, 1.3F);
+            reply(player, session, LockpickStatePayload.Status.SUCCESS, 1F);
+            return;
+        }
         LockService.grantAccess(level, session.pos, player.getUUID());
         var xp = (long) AtomicDawn.CONFIG.common.settlement.locks.lockpicking.LOCKPICK_XP * (session.level.ordinal()
             + 1L);
@@ -243,8 +244,8 @@ public final class LockpickService {
         }
         var level = player.level();
         var stillValid = level.dimension().equals(session.dimension) && level.getGameTime() <= session.expiresAt
-            && player.isAlive() && player.distanceToSqr(Vec3.atCenterOf(session.pos)) <= REACH_SQR
-            && BobbyPins.available(player);
+            && player.isAlive() && player.distanceToSqr(Vec3.atCenterOf(session.pos)) <= 8.0 * 8.0
+            && BobbyPins.available(player) && (!session.preview || player.isCreative());
         if (stillValid) {
             var located = LockService.find(level, session.pos);
             stillValid = located.isPresent() && located.get().pos().equals(session.pos)

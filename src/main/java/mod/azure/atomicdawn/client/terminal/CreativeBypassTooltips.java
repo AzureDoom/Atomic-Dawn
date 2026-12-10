@@ -19,6 +19,10 @@ public final class CreativeBypassTooltips {
 
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
+        var player = event.getEntity();
+        if (player == null || !player.isCreative()) {
+            return;
+        }
         var stack = event.getItemStack();
         String key = null;
         if (stack.is(ADItems.TERMINAL.get())) {
@@ -29,9 +33,7 @@ public final class CreativeBypassTooltips {
                     : "tooltip.atomicdawn.creative_bypass.terminal";
             }
         } else if (stack.is(ADItems.BOBBY_PIN.get()) || stack.getItem() instanceof PadlockItem) {
-            if (AtomicDawn.CONFIG.common.settlement.locks.locking.LOCKS_CREATIVE_BYPASS) {
-                key = "tooltip.atomicdawn.creative_bypass.lock";
-            }
+            key = "tooltip.atomicdawn.creative_bypass.lock";
         }
         if (key != null) {
             event.getToolTip()
