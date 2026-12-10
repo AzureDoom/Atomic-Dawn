@@ -19,6 +19,7 @@ import java.util.Optional;
 
 import mod.azure.atomicdawn.helper.ADRegistryUtil;
 import mod.azure.atomicdawn.registry.ADRegistries;
+import mod.azure.atomicdawn.util.ItemAvailability;
 
 public record ArmorRecipe(
     Item result,
@@ -75,7 +76,12 @@ public record ArmorRecipe(
 
     public static List<Holder.Reference<ArmorRecipe>> all(RegistryAccess access) {
         return ADRegistryUtil.optionalRegistry(access, ADRegistries.ARMOR_RECIPE)
-            .map(registry -> registry.listElements().sorted(ORDER).toList())
+            .map(
+                registry -> registry.listElements()
+                    .filter(holder -> ItemAvailability.available(holder.value().result()))
+                    .sorted(ORDER)
+                    .toList()
+            )
             .orElse(List.of());
     }
 
@@ -84,6 +90,13 @@ public record ArmorRecipe(
     }
 
     public static Optional<ArmorRecipe> forResult(RegistryAccess access, Item item) {
-        return all(access).stream().map(Holder.Reference::value).filter(recipe -> recipe.result() == item).findFirst();
+        return ADRegistryUtil.optionalRegistry(access, ADRegistries.ARMOR_RECIPE)
+            .flatMap(
+                registry -> registry.listElements()
+                    .sorted(ORDER)
+                    .map(Holder.Reference::value)
+                    .filter(recipe -> recipe.result() == item)
+                    .findFirst()
+            );
     }
 }

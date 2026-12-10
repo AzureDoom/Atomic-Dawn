@@ -21,6 +21,7 @@ import mod.azure.atomicdawn.item.WeaponItem;
 import mod.azure.atomicdawn.powerarmor.PowerArmorPieceItem;
 import mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorLegendary;
 import mod.azure.atomicdawn.progression.LegendaryRolls;
+import mod.azure.atomicdawn.util.ItemAvailability;
 import mod.azure.atomicdawn.weapon.instance.Weapons;
 
 public final class LegendaryLoot {
@@ -106,7 +107,9 @@ public final class LegendaryLoot {
         for (var item : BuiltInRegistries.ITEM) {
             var stack = new ItemStack(item);
             if (
-                !stack.isEmpty() && stack.is(category.tag) && !stack.is(LegendaryTags.LOOT_EXCLUDED) && supports(
+                !stack.isEmpty() && ItemAvailability.available(stack) && stack.is(category.tag) && !stack.is(
+                    LegendaryTags.LOOT_EXCLUDED
+                ) && supports(
                     level,
                     category,
                     stack,

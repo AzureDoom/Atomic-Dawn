@@ -11,6 +11,7 @@ import java.util.List;
 
 import mod.azure.atomicdawn.powerarmor.PowerArmorSets;
 import mod.azure.atomicdawn.registry.ADItems;
+import mod.azure.atomicdawn.util.ItemAvailability;
 import mod.azure.atomicdawn.weapon.instance.Weapons;
 
 public final class WastelandLoadouts {
@@ -108,11 +109,22 @@ public final class WastelandLoadouts {
         boolean powerArmor
     ) {
         npc.clearEquipment();
-        npc.setItemSlot(EquipmentSlot.MAINHAND, weapon(level, archetype, settings, random, powerArmor));
+        var weapon = weapon(level, archetype, settings, random, powerArmor);
+        if (ItemAvailability.available(weapon)) {
+            npc.setItemSlot(EquipmentSlot.MAINHAND, weapon);
+        }
         if (powerArmor) {
             return;
         }
-        var kits = armorKits(archetype);
+        var kits = armorKits(archetype).stream()
+            .filter(
+                kit -> ItemAvailability.available(kit.helmet()) && ItemAvailability.available(kit.chestplate())
+                    && ItemAvailability.available(kit.leggings()) && ItemAvailability.available(kit.boots())
+            )
+            .toList();
+        if (kits.isEmpty()) {
+            return;
+        }
         var kit = kits.get(random.nextInt(kits.size()));
         for (var slot : ARMOR_SLOTS) {
             if (random.nextDouble() < settings.armorPieceChance()) {

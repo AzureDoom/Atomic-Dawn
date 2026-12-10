@@ -28,6 +28,7 @@ import mod.azure.atomicdawn.network.ArmorBenchActionPayload;
 import mod.azure.atomicdawn.powerarmor.PowerArmorService;
 import mod.azure.atomicdawn.registry.ADItems;
 import mod.azure.atomicdawn.registry.ADRegistries;
+import mod.azure.atomicdawn.util.ItemAvailability;
 import mod.azure.atomicdawn.util.PlayerItems;
 import mod.azure.atomicdawn.util.RepairKits;
 import mod.azure.atomicdawn.weapon.modification.WeaponModding;
@@ -59,7 +60,7 @@ public final class ArmorBenchService {
     private static void fabricate(ServerPlayer player, Identifier id) {
         var recipe = ADRegistryUtil.registry(player.level().registryAccess(), ADRegistries.ARMOR_RECIPE)
             .get(ResourceKey.create(ADRegistries.ARMOR_RECIPE, id));
-        if (recipe.isEmpty()) {
+        if (recipe.isEmpty() || !ItemAvailability.available(recipe.get().value().result())) {
             return;
         }
         var value = recipe.get().value();

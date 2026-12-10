@@ -14,11 +14,14 @@ import net.minecraft.world.item.trading.MerchantOffers;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import mod.azure.atomicdawn.caps.CapsMerchantMenu;
 import mod.azure.atomicdawn.caps.CapsService;
 import mod.azure.atomicdawn.special.BarterSkill;
+import mod.azure.atomicdawn.util.ItemAvailability;
 
 public final class NpcMerchant implements Merchant {
 
@@ -31,6 +34,8 @@ public final class NpcMerchant implements Merchant {
 
     @Nullable
     private MerchantOffers offers;
+
+    private final List<Integer> tradeIndices = new ArrayList<>();
 
     NpcMerchant(NpcEntity npc) {
         this.npc = npc;
@@ -59,17 +64,25 @@ public final class NpcMerchant implements Merchant {
 
     private MerchantOffers build() {
         var result = new MerchantOffers();
+        tradeIndices.clear();
         var shop = npc.config().shop();
         var maxUses = shop.stock() > 0 ? shop.stock() : Integer.MAX_VALUE;
         var adjustment = trading == null ? 0F : BarterSkill.priceAdjustment(trading, npc);
         for (var i = 0; i < shop.trades().size(); i++) {
             var trade = shop.trades().get(i);
+            if (
+                !ItemAvailability.available(trade.result()) || !ItemAvailability.available(trade.costA())
+                    || !ItemAvailability.available(trade.costB())
+            ) {
+                continue;
+            }
             var first = BarterSkill.adjust(trade.costA(), -adjustment);
             var second = BarterSkill.adjust(trade.costB(), -adjustment);
             var payout = BarterSkill.adjust(trade.result(), adjustment);
             var costB = second.isEmpty()
                 ? Optional.<ItemCost>empty()
                 : Optional.of(new ItemCost(second.getItem(), second.getCount()));
+            tradeIndices.add(i);
             result.add(
                 new MerchantOffer(
                     new ItemCost(first.getItem(), first.getCount()),
@@ -116,7 +129,9 @@ public final class NpcMerchant implements Merchant {
     public void notifyTrade(@NotNull MerchantOffer offer) {
         offer.increaseUses();
         var index = getOffers().indexOf(offer);
-        npc.recordShopUse(index, offer.getUses());
+        if (index >= 0 && index < tradeIndices.size()) {
+            npc.recordShopUse(tradeIndices.get(index), offer.getUses());
+        }
         npc.emote("swing");
         var result = offer.getResult();
         if (

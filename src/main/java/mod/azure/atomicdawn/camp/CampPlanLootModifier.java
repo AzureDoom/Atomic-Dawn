@@ -21,6 +21,7 @@ import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.item.CampPlanItem;
 import mod.azure.atomicdawn.registry.ADDataComponents;
 import mod.azure.atomicdawn.registry.ADItems;
+import mod.azure.atomicdawn.util.AvailabilityLootModifier;
 
 public class CampPlanLootModifier extends LootModifier {
 
@@ -42,6 +43,9 @@ public class CampPlanLootModifier extends LootModifier {
 
     public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<CampPlanLootModifier>> TYPE =
         REGISTER.register("camp_plans", () -> CODEC);
+
+    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<AvailabilityLootModifier>> AVAILABILITY =
+        REGISTER.register("availability", () -> AvailabilityLootModifier.CODEC);
 
     private final float chance;
 

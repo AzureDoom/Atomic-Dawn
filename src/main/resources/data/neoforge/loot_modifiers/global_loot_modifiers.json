@@ -1,6 +1,7 @@
 {
   "replace": false,
   "entries": [
-    "atomicdawn:camp_plans"
+    "atomicdawn:camp_plans",
+    "atomicdawn:availability"
   ]
 }

@@ -57,6 +57,7 @@ import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
 import mod.azure.atomicdawn.registry.ADDamageTypes;
 import mod.azure.atomicdawn.registry.ADDataSerializers;
 import mod.azure.atomicdawn.story.StoryService;
+import mod.azure.atomicdawn.util.ItemAvailability;
 import mod.azure.atomicdawn.weapon.instance.Weapons;
 
 @SuppressWarnings("unused")
@@ -540,7 +541,10 @@ public class NpcEntity extends PathfinderMob {
 
     public void copyEquipmentFrom(Player player) {
         for (var slot : EQUIPMENT) {
-            setItemSlot(slot, player.getItemBySlot(slot).copy());
+            var stack = player.getItemBySlot(slot);
+            if (ItemAvailability.available(stack)) {
+                setItemSlot(slot, stack.copy());
+            }
         }
     }
 

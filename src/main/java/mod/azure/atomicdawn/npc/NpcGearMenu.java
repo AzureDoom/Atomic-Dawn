@@ -15,6 +15,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import mod.azure.atomicdawn.registry.ADMenus;
+import mod.azure.atomicdawn.util.ItemAvailability;
 
 public class NpcGearMenu extends AbstractContainerMenu {
 
@@ -95,6 +96,9 @@ public class NpcGearMenu extends AbstractContainerMenu {
     }
 
     public static boolean accepts(EquipmentSlot slot, ItemStack stack) {
+        if (!ItemAvailability.available(stack)) {
+            return false;
+        }
         if (slot.getType() == EquipmentSlot.Type.HAND) {
             return true;
         }
@@ -128,7 +132,10 @@ public class NpcGearMenu extends AbstractContainerMenu {
                 }
             }
             for (var i = 0; i < SLOTS.length && !moved; i++) {
-                if (SLOTS[i].getType() == EquipmentSlot.Type.HAND && !slots.get(i).hasItem()) {
+                if (
+                    SLOTS[i].getType() == EquipmentSlot.Type.HAND && !slots.get(i).hasItem()
+                        && accepts(SLOTS[i], source)
+                ) {
                     moved = moveItemStackTo(source, i, i + 1, false);
                 }
             }

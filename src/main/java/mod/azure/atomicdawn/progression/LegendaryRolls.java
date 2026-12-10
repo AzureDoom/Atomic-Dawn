@@ -15,6 +15,7 @@ import mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorLegendary;
 import mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorUpgrades;
 import mod.azure.atomicdawn.registry.ADDataComponents;
 import mod.azure.atomicdawn.registry.ADItems;
+import mod.azure.atomicdawn.util.ItemAvailability;
 import mod.azure.atomicdawn.weapon.definition.WeaponCategory;
 import mod.azure.atomicdawn.weapon.instance.Weapons;
 import mod.azure.atomicdawn.weapon.legendary.LegendaryEffect;
@@ -34,7 +35,7 @@ public final class LegendaryRolls {
     }
 
     public static ItemStack randomLegendaryArmor(Level level, RandomSource random) {
-        var pieces = ADItems.armorPieces().toList();
+        var pieces = ADItems.armorPieces().filter(ItemAvailability::available).toList();
         if (pieces.isEmpty()) {
             return ItemStack.EMPTY;
         }
@@ -90,6 +91,9 @@ public final class LegendaryRolls {
     }
 
     public static ItemStack legendaryArmor(Level level, Item item, int stars, RandomSource random) {
+        if (!ItemAvailability.available(item)) {
+            return ItemStack.EMPTY;
+        }
         var stack = new ItemStack(item);
         var access = level.registryAccess();
         var upgrades = ArmorUpgrades.EMPTY;
