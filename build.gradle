@@ -71,16 +71,20 @@ sourceSets.main.resources {
 }
 
 dependencies {
-    implementation "mod.azure.azurelib:azurelib-neo-${minecraft_version}:${azurelib_version}"
+    implementation "mod.azure.azurelib:azurelib-neo-${minecraft_version}:${azurelib_version}" // 4.1.12 is 26.4 Neoforge
     compileOnly 'org.jetbrains:annotations:24.1.0'
-    implementation "curse.maven:lithostitched-936015:9154967"
-    jarJar(implementation("com.azure.azurecortex:azurecortex-neoforge-${minecraft_version}:${azurecortex_version}")) {
+    implementation "curse.maven:lithostitched-936015:9154967" // Waiting on 26.4 Neoforge release
+    jarJar(implementation("com.azure.azurecortex:azurecortex-neoforge-${minecraft_version}:${azurecortex_version}")) { // 4.1.12 is 26.4 Neoforge
         version {
             strictly "[${azurecortex_version}]"
             prefer azurecortex_version
         }
     }
-    compileOnly "curse.maven:waystones-245755:10031503"
+    // Compat Testing
+    implementation "curse.maven:waystones-245755:10031503" // 10145860 is 26.4 Neoforge
+    implementation "curse.maven:shogi-1475746:8978491" // 10147067 is 26.4 Neoforge
+    implementation "curse.maven:balm-531761:10032253" // 10143377 is 26.4 Neoforge
+    implementation "curse.maven:terralith-513688:8994277" // Waiting on 26.4 Neoforge release
 }
 
 def expandProps = [
