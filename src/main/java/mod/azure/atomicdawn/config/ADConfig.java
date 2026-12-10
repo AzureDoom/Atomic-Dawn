@@ -563,7 +563,7 @@ public class ADConfig {
                     "Show terminals on a monitor in the middle of the screen with the world visible behind, instead of fullscreen."
                 )
                 @Configurable(side = Configurable.Side.CLIENT)
-                public boolean TERMINAL_MONITOR_VIEW = false;
+                public boolean TERMINAL_MONITOR_VIEW = true;
 
                 @Comment("Use an amber phosphor instead of green on terminal screens.")
                 @Configurable(side = Configurable.Side.CLIENT)
