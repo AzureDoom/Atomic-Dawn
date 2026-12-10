@@ -272,7 +272,8 @@ public final class ADItems {
         "circuit_board",
         "vacuum_tube",
         "light_bulb",
-        "baseball"
+        "baseball",
+        "nuclear_material"
     );
 
     public static final Map<String, DeferredItem<Item>> JUNK = junk();

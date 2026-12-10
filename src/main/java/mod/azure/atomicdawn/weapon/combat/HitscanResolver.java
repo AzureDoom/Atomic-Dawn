@@ -21,6 +21,7 @@ import java.util.HashSet;
 import java.util.Map;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.entity.supermutant.SuiciderShot;
 import mod.azure.atomicdawn.weapon.action.ShooterState;
 import mod.azure.atomicdawn.weapon.definition.WeaponCategory;
 import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
@@ -47,6 +48,7 @@ public final class HitscanResolver {
         var pending = new Object2FloatLinkedOpenHashMap<Entity>();
         Map<Entity, Vec3> hitPositions = new HashMap<>();
         var headshots = new HashSet<Entity>();
+        var weakPoints = new HashSet<Entity>();
 
         for (var pellet = 0; pellet < damage.pellets(); pellet++) {
             var direction = SpreadModel.randomDirection(forward, coneDegrees, random);
@@ -67,6 +69,12 @@ public final class HitscanResolver {
                 eye.distanceToSqr(end)
             );
 
+            var weakPoint = SuiciderShot.trace(level, eye, end, entityHit, target -> canHit(shooter, target));
+            if (weakPoint != null) {
+                entityHit = weakPoint;
+                weakPoints.add(weakPoint.getEntity());
+                hitPositions.put(weakPoint.getEntity(), weakPoint.getLocation());
+            }
             var tracerEnd = end;
             if (entityHit != null) {
                 var target = entityHit.getEntity();
@@ -106,7 +114,8 @@ public final class HitscanResolver {
                 state,
                 target,
                 hitPositions.get(target),
-                entry.getFloatValue()
+                entry.getFloatValue(),
+                weakPoints.contains(target)
             );
             if (headshots.contains(target) && AtomicDawn.CONFIG.common.combat.weapons.IMPACT_PARTICLES) {
                 level.sendParticles(

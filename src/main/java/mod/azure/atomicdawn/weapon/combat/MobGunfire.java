@@ -17,10 +17,12 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.function.Predicate;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.entity.supermutant.SuiciderShot;
 import mod.azure.atomicdawn.entity.supermutant.SuperMutantDisturbances;
 import mod.azure.atomicdawn.helper.ADEntityUtil;
 import mod.azure.atomicdawn.legendary.LegendaryAbility;
@@ -106,6 +108,7 @@ public final class MobGunfire {
         var random = shooter.getRandom();
         var pending = new Object2FloatLinkedOpenHashMap<Entity>();
         Map<Entity, Vec3> hitPositions = new HashMap<>();
+        var weakPoints = new HashSet<Entity>();
         var muzzle = muzzle(shooter, forward);
         for (var pellet = 0; pellet < damage.pellets(); pellet++) {
             var direction = SpreadModel.randomDirection(forward, cone, random);
@@ -123,6 +126,18 @@ public final class MobGunfire {
                 entity -> entity != shooter && entity.isPickable() && !entity.isSpectator() && canHit.test(entity),
                 eye.distanceToSqr(end)
             );
+            var weakPoint = SuiciderShot.trace(
+                level,
+                eye,
+                end,
+                hit,
+                entity -> entity != shooter && entity.isPickable() && !entity.isSpectator() && canHit.test(entity)
+            );
+            if (weakPoint != null) {
+                hit = weakPoint;
+                weakPoints.add(weakPoint.getEntity());
+                hitPositions.put(weakPoint.getEntity(), weakPoint.getLocation());
+            }
             if (hit != null) {
                 var hitPos = hit.getLocation();
                 var amount = damage.base() * damage.falloffMultiplier(eye.distanceTo(hitPos));
@@ -159,7 +174,7 @@ public final class MobGunfire {
                 living.setInvulnerableTime(0);
             }
             var type = ADDamageTypes.forTarget(damage.type(), entity);
-            LimbHits.begin(entity, null, hitPositions.get(entity));
+            LimbHits.begin(entity, null, hitPositions.get(entity), weakPoints.contains(entity));
             try {
                 ADEntityUtil.hurt(
                     entity,

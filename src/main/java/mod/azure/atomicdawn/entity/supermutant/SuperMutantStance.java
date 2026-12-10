@@ -4,7 +4,8 @@ public enum SuperMutantStance {
 
     NONE(""),
     ONE_HANDED("animation.super_mutant.one_handed_hold"),
-    RIFLE("animation.super_mutant.rifle_hold");
+    RIFLE("animation.super_mutant.rifle_hold"),
+    SUICIDER("animation.super_mutant.suicider_hold");
 
     private static final SuperMutantStance[] VALUES = values();
 

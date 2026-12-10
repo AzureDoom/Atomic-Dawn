@@ -38,7 +38,7 @@ public final class VatsTargeting {
         for (var hit : AzHitboxes.getActiveHitboxes(target)) {
             var hitbox = hit.hitbox();
             var part = LimbProfiles.classify(target, hitbox.name(), hitbox.bone(), hitbox::hasTag);
-            if (part != null && !parts.containsKey(part)) {
+            if (part != null && (!parts.containsKey(part) || hitbox.name().equals("suicider_nuke"))) {
                 parts.put(
                     part,
                     new PartPoint(part, hit.location(), hitbox.damageMultiplier(), part.hitChanceMultiplier(), true)

@@ -6009,6 +6009,49 @@
 					}
 				}
 			}
+		},
+		"animation.super_mutant.suicider_hold": {
+			"loop": true,
+			"override_previous_animation": true,
+			"animation_length": 1,
+			"bones": {
+				"right_arm": {
+					"rotation": {
+						"0": {
+							"vector": [
+								-28,
+								0,
+								-8
+							]
+						},
+						"1": {
+							"vector": [
+								-28,
+								0,
+								-8
+							]
+						}
+					}
+				},
+				"right_forearm": {
+					"rotation": {
+						"0": {
+							"vector": [
+								-65,
+								0,
+								0
+							]
+						},
+						"1": {
+							"vector": [
+								-65,
+								0,
+								0
+							]
+						}
+					}
+				}
+			}
 		}
 	}
 }

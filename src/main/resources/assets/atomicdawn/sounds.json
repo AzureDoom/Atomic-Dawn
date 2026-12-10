@@ -760,6 +760,15 @@
       }
     ]
   },
+  "super_mutant.suicider_beep": {
+    "subtitle": "subtitles.atomicdawn.super_mutant.suicider_beep",
+    "sounds": [
+      {
+        "name": "atomicdawn:super_mutant/suicider_beep",
+        "attenuation_distance": 32
+      }
+    ]
+  },
   "super_mutant.step": {
     "subtitle": "subtitles.atomicdawn.super_mutant.step",
     "sounds": [

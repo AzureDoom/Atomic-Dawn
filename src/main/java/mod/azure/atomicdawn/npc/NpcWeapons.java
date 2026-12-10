@@ -19,8 +19,13 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
+import java.util.HashSet;
+
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.entity.supermutant.SuiciderShot;
 import mod.azure.atomicdawn.helper.ADEntityUtil;
+import mod.azure.atomicdawn.limb.LimbHits;
 import mod.azure.atomicdawn.registry.ADDamageTypes;
 import mod.azure.atomicdawn.weapon.combat.LaserBeams;
 import mod.azure.atomicdawn.weapon.combat.SpreadModel;
@@ -113,6 +118,8 @@ public final class NpcWeapons {
         var cone = definition.accuracy().baseSpread() + npc.config().combat().aimSpread();
         var random = npc.getRandom();
         var pending = new Object2FloatLinkedOpenHashMap<Entity>();
+        var weakPoints = new HashSet<Entity>();
+        var hitPositions = new HashMap<Entity, Vec3>();
         var muzzle = muzzle(npc, forward);
         for (var pellet = 0; pellet < damage.pellets(); pellet++) {
             var direction = SpreadModel.randomDirection(forward, cone, random);
@@ -130,6 +137,18 @@ public final class NpcWeapons {
                 entity -> entity != npc && entity.isPickable() && !entity.isSpectator() && npc.canShoot(entity, target),
                 eye.distanceToSqr(end)
             );
+            var weakPoint = SuiciderShot.trace(
+                level,
+                eye,
+                end,
+                hit,
+                entity -> entity != npc && entity.isPickable() && !entity.isSpectator() && npc.canShoot(entity, target)
+            );
+            if (weakPoint != null) {
+                hit = weakPoint;
+                weakPoints.add(weakPoint.getEntity());
+                hitPositions.put(weakPoint.getEntity(), weakPoint.getLocation());
+            }
             if (hit != null) {
                 var amount = damage.base() * damage.falloffMultiplier(eye.distanceTo(hit.getLocation()));
                 pending.addTo(hit.getEntity(), amount);
@@ -149,12 +168,21 @@ public final class NpcWeapons {
             if (entity instanceof LivingEntity living) {
                 living.setInvulnerableTime(0);
             }
-            ADEntityUtil.hurt(
-                entity,
-                level,
-                ADDamageTypes.source(level, damage.type(), npc),
-                entry.getFloatValue() * multiplier
-            );
+            if (weakPoints.contains(entity)) {
+                LimbHits.begin(entity, null, hitPositions.get(entity), true);
+            }
+            try {
+                ADEntityUtil.hurt(
+                    entity,
+                    level,
+                    ADDamageTypes.source(level, damage.type(), npc),
+                    entry.getFloatValue() * multiplier
+                );
+            } finally {
+                if (weakPoints.contains(entity)) {
+                    LimbHits.end();
+                }
+            }
         }
         level.playSound(
             null,

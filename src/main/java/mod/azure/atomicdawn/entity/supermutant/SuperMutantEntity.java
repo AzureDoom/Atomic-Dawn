@@ -1,15 +1,18 @@
 package mod.azure.atomicdawn.entity.supermutant;
 
+import mod.azure.azurelib.hitbox.AzHitboxHit;
 import mod.azure.azurelib.hitbox.AzHitboxHolder;
 import mod.azure.azurelib.hitbox.AzHitboxSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -24,6 +27,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,7 +42,13 @@ import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.entity.supermutant.ai.SuperMutantBrain;
 import mod.azure.atomicdawn.helper.ADEntityUtil;
 import mod.azure.atomicdawn.helper.ADSerialization;
+import mod.azure.atomicdawn.limb.LimbHits;
+import mod.azure.atomicdawn.registry.ADDamageTypes;
+import mod.azure.atomicdawn.registry.ADItems;
 import mod.azure.atomicdawn.registry.ADSounds;
+import mod.azure.atomicdawn.weapon.combat.Detonation;
+import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
+import mod.azure.atomicdawn.weapon.instance.Weapons;
 
 @SuppressWarnings({ "unused", "deprecation" })
 public class SuperMutantEntity extends Monster implements AzHitboxHolder {
@@ -66,6 +76,16 @@ public class SuperMutantEntity extends Monster implements AzHitboxHolder {
     private static final EntityDataAccessor<Integer> DATA_ACTION_ID = SynchedEntityData.defineId(
         SuperMutantEntity.class,
         EntityDataSerializers.INT
+    );
+
+    private static final EntityDataAccessor<Boolean> DATA_SUICIDER = SynchedEntityData.defineId(
+        SuperMutantEntity.class,
+        EntityDataSerializers.BOOLEAN
+    );
+
+    private static final EntityDataAccessor<Boolean> DATA_DETONATED = SynchedEntityData.defineId(
+        SuperMutantEntity.class,
+        EntityDataSerializers.BOOLEAN
     );
 
     private static final double RUN_THRESHOLD_SQR = 0.15 * 0.15;
@@ -116,7 +136,7 @@ public class SuperMutantEntity extends Monster implements AzHitboxHolder {
 
     @Override
     public AzHitboxSet getHitboxSet() {
-        return SuperMutantHitboxes.SET;
+        return isSuicider() && !detonated() ? SuperMutantHitboxes.SUICIDER : SuperMutantHitboxes.SET;
     }
 
     @Override
@@ -132,6 +152,92 @@ public class SuperMutantEntity extends Monster implements AzHitboxHolder {
         builder.define(DATA_STANCE, SuperMutantStance.NONE.ordinal());
         builder.define(DATA_ACTION, SuperMutantAction.NONE.ordinal());
         builder.define(DATA_ACTION_ID, 0);
+        builder.define(DATA_SUICIDER, false);
+        builder.define(DATA_DETONATED, false);
+    }
+
+    public boolean isSuicider() {
+        return entityData.get(DATA_SUICIDER);
+    }
+
+    public boolean detonated() {
+        return entityData.get(DATA_DETONATED);
+    }
+
+    public void setSuicider(boolean value) {
+        entityData.set(DATA_SUICIDER, value);
+        if (value) {
+            setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+            setStance(SuperMutantStance.SUICIDER);
+        } else if (stance() == SuperMutantStance.SUICIDER) {
+            setStance(SuperMutantStance.NONE);
+        }
+    }
+
+    @Override
+    public @NotNull Component getName() {
+        return isSuicider() && !hasCustomName()
+            ? Component.translatable("entity.atomicdawn.super_mutant_suicider")
+            : super.getName();
+    }
+
+    public boolean armedSuicider() {
+        return isSuicider() && !detonated() && isAlive();
+    }
+
+    public boolean detonate(ServerLevel level, DamageSource source) {
+        return detonate(level, source, false);
+    }
+
+    private boolean detonate(ServerLevel level, DamageSource source, boolean acceptedProjectile) {
+        if (!isSuicider() || detonated() || isRemoved() || (!acceptedProjectile && !isAlive())) {
+            return false;
+        }
+        entityData.set(DATA_DETONATED, true);
+        var center = getBoundingBox().getCenter();
+        if (!acceptedProjectile && source.getEntity() != this) {
+            setInvulnerableTime(0);
+            if (!super.hurtServer(level, source, Math.max(1000F, getMaxHealth() * 10F))) {
+                entityData.set(DATA_DETONATED, false);
+                return false;
+            }
+            if (isAlive()) {
+                setHealth(0F);
+                die(source);
+            }
+        } else {
+            setHealth(0F);
+            die(source);
+        }
+        getNavigation().stop();
+        var weapon = new ItemStack(ADItems.FAT_MAN.get());
+        var definition = Weapons.baseDefinition(level, weapon);
+        var fallback = new WeaponDefinition.Projectile(1F, 0F, 10F, 12F, true, true, 200, 0F);
+        var parameters = definition == null
+            ? fallback
+            : definition.projectile().filter(WeaponDefinition.Projectile::nuclear).orElse(fallback);
+        Detonation.detonate(
+            level,
+            this,
+            this,
+            weapon,
+            null,
+            parameters,
+            definition == null ? 120F : definition.damage().base(),
+            center
+        );
+        return true;
+    }
+
+    @Override
+    public void onHitboxDamaged(AzHitboxHit hit, DamageSource source, float amount) {
+        if (
+            isSuicider() && !detonated() && amount > 0F && hit.hitbox().name().equals("suicider_nuke")
+                && source.is(DamageTypeTags.IS_PROJECTILE) && level() instanceof ServerLevel server
+        ) {
+            detonate(server, source, true);
+        }
     }
 
     @Nullable
@@ -311,8 +417,15 @@ public class SuperMutantEntity extends Monster implements AzHitboxHolder {
         if (brain != null && isAlive() && !isNoAi()) {
             brain.tick();
             var target = brain.target();
-            if (getTarget() != target) {
+            if (isAlive() && getTarget() != target) {
                 setTarget(target);
+            }
+        }
+        if (armedSuicider()) {
+            var target = getTarget();
+            var interval = target == null ? 24 : distanceToSqr(target) < 36 ? 5 : 12;
+            if (tickCount % interval == 0) {
+                playSound(ADSounds.SUPER_MUTANT_SUICIDER_BEEP.get(), 1.6F, 1F);
             }
         }
         updateState();
@@ -361,12 +474,19 @@ public class SuperMutantEntity extends Monster implements AzHitboxHolder {
 
     @Override
     public boolean hurtServer(@NotNull ServerLevel level, @NotNull DamageSource source, float amount) {
-        if (source.getEntity() instanceof SuperMutantEntity) {
+        var hit = LimbHits.current(this);
+        if (
+            armedSuicider() && amount > 0F && hit != null && hit.suiciderWeakPoint()
+                && !isInvulnerableTo(level, source)
+        ) {
+            return detonate(level, source);
+        }
+        if (source.getEntity() instanceof SuperMutantEntity && !source.is(ADDamageTypes.NUCLEAR)) {
             return false;
         }
         var hurt = super.hurtServer(level, source, amount);
         if (hurt && isAlive()) {
-            if (!busy() && random.nextInt(3) == 0) {
+            if (!isSuicider() && !busy() && random.nextInt(3) == 0) {
                 playAction(SuperMutantAction.HURT);
             }
             if (brain != null && source.getEntity() instanceof LivingEntity attacker) {
@@ -403,7 +523,10 @@ public class SuperMutantEntity extends Monster implements AzHitboxHolder {
         var config = AtomicDawn.CONFIG.server.entities.mutants.superMutants.behavior;
         var egg = reason == EntitySpawnReason.SPAWN_ITEM_USE || reason == EntitySpawnReason.DISPENSER;
         setVariant(egg ? SuperMutantVariant.random(random) : SuperMutantSpawning.variantFor(level, blockPosition()));
-        if (getMainHandItem().isEmpty()) {
+        if (random.nextDouble() < AtomicDawn.CONFIG.server.entities.mutants.superMutants.spawning.SUICIDER_CHANCE) {
+            setSuicider(true);
+        }
+        if (!isSuicider() && getMainHandItem().isEmpty()) {
             setItemSlot(EquipmentSlot.MAINHAND, SuperMutantWeapons.roll(level.getLevel(), random));
         }
         if (reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION) {
@@ -419,6 +542,8 @@ public class SuperMutantEntity extends Monster implements AzHitboxHolder {
     protected void addAdditionalSaveData(@NotNull ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putString("Variant", variant().serializedName());
+        output.putBoolean("Suicider", isSuicider());
+        output.putBoolean("Detonated", detonated());
         output.putInt("PatrolRadius", patrolRadius);
         if (home != null) {
             output.putBoolean("HasHome", true);
@@ -432,6 +557,8 @@ public class SuperMutantEntity extends Monster implements AzHitboxHolder {
     protected void readAdditionalSaveData(@NotNull ValueInput input) {
         super.readAdditionalSaveData(input);
         setVariant(SuperMutantVariant.byName(ADSerialization.getString(input, "Variant", "")));
+        setSuicider(ADSerialization.getBoolean(input, "Suicider", false));
+        entityData.set(DATA_DETONATED, ADSerialization.getBoolean(input, "Detonated", false));
         patrolRadius = ADSerialization.getInt(
             input,
             "PatrolRadius",

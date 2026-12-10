@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.NonNull;
 
+import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.entity.supermutant.SuperMutantEntity;
 
 public class SuperMutantRenderer extends AzEntityRenderer<SuperMutantEntity> {
@@ -17,6 +18,14 @@ public class SuperMutantRenderer extends AzEntityRenderer<SuperMutantEntity> {
             AzEntityRendererConfig.builder(SuperMutantRenderer::model, SuperMutantRenderer::texture)
                 .setAnimatorProvider(SuperMutantAnimator::new)
                 .addRenderLayer(new SuperMutantItemLayer())
+                .setPrerenderEntry(render -> {
+                    var model = render.bakedModel();
+                    var bone = model == null ? null : model.getBoneOrNull("suicider_nuke");
+                    if (bone != null) {
+                        bone.setHidden(render.animatable().detonated());
+                    }
+                    return render;
+                })
                 .setDeathMaxRotation(0F)
                 .setShadowRadius(0.9F)
                 .build(),
@@ -25,11 +34,15 @@ public class SuperMutantRenderer extends AzEntityRenderer<SuperMutantEntity> {
     }
 
     private static Identifier model(SuperMutantEntity mutant) {
-        return mutant.variant().model();
+        return mutant.isSuicider()
+            ? AtomicDawn.id("geo/entity/" + mutant.variant().serializedName() + "_suicider.geo.json")
+            : mutant.variant().model();
     }
 
     private static Identifier texture(SuperMutantEntity mutant) {
-        return mutant.variant().texture();
+        return mutant.isSuicider()
+            ? AtomicDawn.id("textures/entity/super_mutant/" + mutant.variant().serializedName() + "_suicider.png")
+            : mutant.variant().texture();
     }
 
     @Override

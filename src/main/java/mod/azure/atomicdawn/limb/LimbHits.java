@@ -11,7 +11,8 @@ public final class LimbHits {
     public record Pending(
         Entity target,
         @Nullable BodyPart part,
-        Vec3 position
+        Vec3 position,
+        boolean suiciderWeakPoint
     ) {}
 
     private static Pending pending;
@@ -19,7 +20,11 @@ public final class LimbHits {
     private LimbHits() {}
 
     public static void begin(Entity target, @Nullable BodyPart part, Vec3 position) {
-        pending = new Pending(target, part, position);
+        begin(target, part, position, false);
+    }
+
+    public static void begin(Entity target, @Nullable BodyPart part, Vec3 position, boolean suiciderWeakPoint) {
+        pending = new Pending(target, part, position, suiciderWeakPoint);
     }
 
     public static void end() {

@@ -246,7 +246,8 @@ public final class VatsActions {
                 shooter,
                 target,
                 part.position(),
-                amount
+                amount,
+                part.part() == BodyPart.RIGHT_ARM && !definition.isMelee() && !definition.category().melee()
             );
             if (dealt > 0F) {
                 if (

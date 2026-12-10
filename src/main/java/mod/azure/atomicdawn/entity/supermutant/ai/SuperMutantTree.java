@@ -30,6 +30,10 @@ final class SuperMutantTree {
         return PrioritySelector.<SuperMutantEntity, Void>of(
             node(idle),
             new Condition<SuperMutantEntity, Void>(
+                (agent, blackboard, cooldowns) -> agent.isSuicider() && SuperMutantTask.hunting(blackboard),
+                node(new SuperMutantSuiciderTask())
+            ),
+            new Condition<SuperMutantEntity, Void>(
                 (agent, blackboard, cooldowns) -> SuperMutantPatrolTask.ready(blackboard, cooldowns),
                 node(patrol)
             ),

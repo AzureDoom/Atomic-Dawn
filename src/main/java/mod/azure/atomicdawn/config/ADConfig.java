@@ -3610,6 +3610,10 @@ public class ADConfig {
                         @DecimalRange(min = 0.0, max = 1.0)
                         public double RANGED_CHANCE = 0.45;
 
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double SUICIDER_CHANCE = 0.10;
+
                         @Comment("Chance a Super Mutant without a gun spawns with a melee weapon instead of fists.")
                         @Configurable
                         @DecimalRange(min = 0.0, max = 1.0)

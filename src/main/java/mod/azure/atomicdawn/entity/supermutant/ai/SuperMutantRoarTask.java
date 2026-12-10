@@ -21,14 +21,16 @@ final class SuperMutantRoarTask extends SuperMutantTask {
     }
 
     static boolean alertReady(SuperMutantEntity agent, Blackboard blackboard, CooldownTracker cooldowns) {
-        return hunting(blackboard) && visible(blackboard) && Boolean.TRUE.equals(
+        return !agent.isSuicider() && hunting(blackboard) && visible(blackboard) && Boolean.TRUE.equals(
             blackboard.get(SuperMutantBlackboardKeys.NEW_TARGET)
         ) && cooldowns.ready(SuperMutantBrain.ALERT_COOLDOWN) && !agent.inReach(target(blackboard), 1.0);
     }
 
     static boolean tauntReady(SuperMutantEntity agent, Blackboard blackboard, CooldownTracker cooldowns) {
         var target = target(blackboard);
-        return target != null && visible(blackboard) && cooldowns.ready(SuperMutantBrain.TAUNT_COOLDOWN) && !agent
+        return !agent.isSuicider() && target != null && visible(blackboard) && cooldowns.ready(
+            SuperMutantBrain.TAUNT_COOLDOWN
+        ) && !agent
             .busy() && !agent.inReach(target, 3.0) && agent.distanceToSqr(target) < 30.0 * 30.0;
     }
 

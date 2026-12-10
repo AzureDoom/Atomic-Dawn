@@ -39,6 +39,20 @@ public final class DamageApplier {
         Vec3 hitPosition,
         float amount
     ) {
+        return apply(level, attacker, weapon, definition, shooter, target, hitPosition, amount, false);
+    }
+
+    public static float apply(
+        ServerLevel level,
+        ServerPlayer attacker,
+        ItemStack weapon,
+        WeaponDefinition definition,
+        ShooterState shooter,
+        Entity target,
+        Vec3 hitPosition,
+        float amount,
+        boolean suiciderWeakPoint
+    ) {
         var behaviors = new ArrayList<LegendaryBehavior>();
         for (var effect : ModificationResolver.legendary(level.registryAccess(), weapon)) {
             effect.value().behavior().ifPresent(behaviors::add);
@@ -74,7 +88,7 @@ public final class DamageApplier {
         boolean accepted;
         resetInvulnerability(target);
         PerkCombat.beginWeaponHit();
-        LimbHits.begin(target, vats ? shooter.vatsPart() : null, hitPosition);
+        LimbHits.begin(target, vats ? shooter.vatsPart() : null, hitPosition, suiciderWeakPoint);
         try {
             accepted = hurt(level, attacker, definition, target, total, penetration);
         } finally {

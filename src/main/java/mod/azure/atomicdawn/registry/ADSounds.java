@@ -189,6 +189,10 @@ public final class ADSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SUPER_MUTANT_STEP = register("super_mutant.step");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> SUPER_MUTANT_SUICIDER_BEEP = register(
+        "super_mutant.suicider_beep"
+    );
+
     public static final DeferredHolder<SoundEvent, SoundEvent> SCORCHBEAST_AMBIENT = register("scorchbeast.ambient");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SCORCHBEAST_SCREECH = register("scorchbeast.screech");

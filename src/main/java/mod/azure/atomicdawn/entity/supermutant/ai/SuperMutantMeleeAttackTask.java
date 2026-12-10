@@ -29,7 +29,11 @@ final class SuperMutantMeleeAttackTask extends SuperMutantTask {
 
     static boolean ready(SuperMutantEntity agent, Blackboard blackboard, CooldownTracker cooldowns) {
         var target = target(blackboard);
-        if (!hunting(blackboard) || !visible(blackboard) || !cooldowns.ready(SuperMutantBrain.MELEE_COOLDOWN)) {
+        if (
+            agent.isSuicider() || !hunting(blackboard) || !visible(blackboard) || !cooldowns.ready(
+                SuperMutantBrain.MELEE_COOLDOWN
+            )
+        ) {
             return false;
         }
         var gun = SuperMutantWeapons.kind(agent) == SuperMutantWeapons.Kind.GUN;

@@ -49,6 +49,9 @@ public final class SuperMutantWeapons {
     }
 
     public static SuperMutantStance stance(SuperMutantEntity mutant) {
+        if (mutant.isSuicider()) {
+            return SuperMutantStance.SUICIDER;
+        }
         return switch (kind(mutant)) {
             case FISTS -> SuperMutantStance.NONE;
             case MELEE -> SuperMutantStance.ONE_HANDED;
