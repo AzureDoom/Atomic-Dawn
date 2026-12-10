@@ -3,11 +3,15 @@ package mod.azure.atomicdawn.client.sky;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -16,9 +20,12 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
+import java.util.ArrayList;
+
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.helper.ADWorldgenUtil;
 import mod.azure.atomicdawn.worldgen.ADBiomes;
+import mod.azure.atomicdawn.worldgen.SkylineStormEvents;
 
 @SuppressWarnings("unused")
 @EventBusSubscriber(modid = AtomicDawn.MOD_ID, value = Dist.CLIENT)
@@ -36,7 +43,76 @@ public final class SkylineSkyRenderer {
 
     private static float previousStrength;
 
+    private static ClientLevel sampledLevel;
+
+    private static Vec3 stormCenter;
+
+    private static Vec3 targetCenter;
+
+    private static float localBlend;
+
+    private static float previousLocalBlend;
+
+    private static int scanTicks;
+
+    private static boolean localStorm;
+
     private SkylineSkyRenderer() {}
+
+    private static Vec3 findStorm(ClientLevel level, BlockPos origin, int range) {
+        var samples = new ArrayList<BlockPos>();
+        BlockPos best = null;
+        var bestDistance = Double.MAX_VALUE;
+        var step = 16;
+        var startX = Math.floorDiv(origin.getX() - range, step) * step + step / 2;
+        var startZ = Math.floorDiv(origin.getZ() - range, step) * step + step / 2;
+        for (var x = startX; x <= origin.getX() + range; x += step) {
+            for (var z = startZ; z <= origin.getZ() + range; z += step) {
+                var dx = (double) x - origin.getX();
+                var dz = (double) z - origin.getZ();
+                var distance = dx * dx + dz * dz;
+                if (distance > (double) range * range) {
+                    continue;
+                }
+                var probe = new BlockPos(x, origin.getY(), z);
+                if (!SkylineStormEvents.hasChunkAt(level, probe)) {
+                    continue;
+                }
+                var surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+                probe = new BlockPos(x, surface, z);
+                if (ADWorldgenUtil.biomeIs(level, probe, ADBiomes.SKYLINE_VALLEY)) {
+                    samples.add(probe);
+                    if (distance < bestDistance) {
+                        best = probe;
+                        bestDistance = distance;
+                    }
+                }
+            }
+        }
+        if (best == null) {
+            return null;
+        }
+        var nearest = best;
+        var nearby = samples.stream().filter(sample -> {
+            var dx = sample.getX() - nearest.getX();
+            var dz = sample.getZ() - nearest.getZ();
+            return dx * dx + dz * dz <= 96 * 96;
+        }).toList();
+        var averageX = nearby.stream().mapToInt(BlockPos::getX).average().orElse(nearest.getX());
+        var averageZ = nearby.stream().mapToInt(BlockPos::getZ).average().orElse(nearest.getZ());
+        var center = nearest;
+        var centerDistance = Double.MAX_VALUE;
+        for (var sample : nearby) {
+            var dx = sample.getX() - averageX;
+            var dz = sample.getZ() - averageZ;
+            var distance = dx * dx + dz * dz;
+            if (distance < centerDistance) {
+                centerDistance = distance;
+                center = sample;
+            }
+        }
+        return Vec3.atCenterOf(center);
+    }
 
     private static RenderType type(Identifier texture) {
         return RenderTypes.entityTranslucent(texture);
@@ -46,18 +122,48 @@ public final class SkylineSkyRenderer {
     public static void onClientTick(ClientTickEvent.Post event) {
         var minecraft = Minecraft.getInstance();
         previousStrength = strength;
+        previousLocalBlend = localBlend;
         var target = 0F;
+        if (sampledLevel != minecraft.level) {
+            sampledLevel = minecraft.level;
+            stormCenter = null;
+            targetCenter = null;
+            localBlend = 0F;
+            previousLocalBlend = 0F;
+            strength = 0F;
+            previousStrength = 0F;
+            scanTicks = 0;
+        }
+        localStorm = false;
         if (minecraft.level != null && AtomicDawn.CONFIG.client.effects.skyline.SKYLINE_SKY) {
-            var pos = minecraft.gameRenderer.mainCamera().blockPosition();
-            if (ADWorldgenUtil.biomeIs(minecraft.level, pos, ADBiomes.SKYLINE_VALLEY)) {
+            var camera = minecraft.gameRenderer.mainCamera();
+            var pos = camera.blockPosition();
+            localStorm = ADWorldgenUtil.biomeIs(minecraft.level, pos, ADBiomes.SKYLINE_VALLEY);
+            var range = Math.clamp(minecraft.options.getEffectiveRenderDistance() * 16 - 16, 16, 320);
+            if (scanTicks-- <= 0) {
+                scanTicks = 20;
+                targetCenter = findStorm(minecraft.level, pos, range);
+            }
+            if (localStorm) {
                 target = 1F;
+            } else if (targetCenter != null) {
+                var distance = Math.hypot(targetCenter.x - pos.getX(), targetCenter.z - pos.getZ());
+                target = (float) Math.clamp(1.15 - distance / (range * 1.2), 0.0, 0.85);
+            }
+            if (targetCenter != null) {
+                stormCenter = stormCenter == null ? targetCenter : stormCenter.lerp(targetCenter, 0.12);
+            } else if (localStorm && stormCenter == null) {
+                stormCenter = camera.position();
             }
         }
+        localBlend = Math.clamp(localBlend + (localStorm ? FADE_PER_TICK : -FADE_PER_TICK), 0F, 1F);
         strength = strength < target
             ? Math.min(target, strength + FADE_PER_TICK)
             : Math.max(target, strength - FADE_PER_TICK);
         if (strength > 0F) {
             SkylineVortexTextures.ready();
+        } else if (targetCenter == null) {
+            stormCenter = null;
         }
     }
 
@@ -65,6 +171,13 @@ public final class SkylineSkyRenderer {
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         strength = 0F;
         previousStrength = 0F;
+        stormCenter = null;
+        targetCenter = null;
+        localBlend = 0F;
+        previousLocalBlend = 0F;
+        sampledLevel = null;
+        localStorm = false;
+        scanTicks = 0;
         SkylineVortexTextures.release();
     }
 
@@ -72,6 +185,7 @@ public final class SkylineSkyRenderer {
     public static void onExtractSky(ExtractLevelRenderStateEvent event) {
         var partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var fade = Mth.clamp(Mth.lerp(partialTick, previousStrength, strength), 0F, 1F);
+        fade *= Mth.lerp(partialTick, previousLocalBlend, localBlend);
         var state = event.getRenderState();
         var color = state.cloudColor;
         var alpha = Math.round((color >>> 24) * (1F - fade));
@@ -88,15 +202,14 @@ public final class SkylineSkyRenderer {
 
         var partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var fade = Mth.lerp(partialTick, previousStrength, strength);
-        if (fade <= 0.001F || !SkylineVortexTextures.ready()) {
+        if (fade <= 0.001F || stormCenter == null || !SkylineVortexTextures.ready()) {
             return;
         }
 
-        var radius = Math.clamp(
-            minecraft.options.getEffectiveRenderDistance() * 24F,
-            192F,
-            event.getLevelRenderState().cameraRenderState.depthFar * 0.8F
-        );
+        var far = event.getLevelRenderState().cameraRenderState.depthFar;
+        var blend = Mth.lerp(partialTick, previousLocalBlend, localBlend);
+        var localRadius = Math.min(Math.max(192F, minecraft.options.getEffectiveRenderDistance() * 24F), far * 0.8F);
+        var radius = Mth.lerp(blend, Math.min(96F, far * 0.35F), localRadius);
         var height = 48F * (float) Math.sqrt(radius / 72F);
         var time = (level.getGameTime() + partialTick)
             * AtomicDawn.CONFIG.client.effects.skyline.SKYLINE_SKY_SPIN;
@@ -105,6 +218,13 @@ public final class SkylineSkyRenderer {
 
         var pose = event.getPoseStack();
         pose.pushPose();
+        var camera = event.getLevelRenderState().cameraRenderState.pos;
+        var remote = 1F - blend;
+        pose.translate(
+            (stormCenter.x - camera.x) * remote,
+            (stormCenter.y - camera.y + 20) * remote,
+            (stormCenter.z - camera.z) * remote
+        );
 
         var collector = event.getSubmitNodeCollector();
         collector.submitCustomGeometry(
