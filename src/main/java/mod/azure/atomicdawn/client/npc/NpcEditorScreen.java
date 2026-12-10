@@ -28,7 +28,6 @@ import mod.azure.atomicdawn.npc.NpcCompanion;
 import mod.azure.atomicdawn.npc.NpcConfig;
 import mod.azure.atomicdawn.npc.NpcEntity;
 import mod.azure.atomicdawn.npc.NpcInteraction;
-import mod.azure.atomicdawn.npc.NpcModels;
 import mod.azure.atomicdawn.npc.NpcShop;
 import mod.azure.atomicdawn.npc.NpcStats;
 import mod.azure.atomicdawn.npc.dialogue.NpcDialogue;
@@ -156,7 +155,7 @@ public final class NpcEditorScreen extends ADScreen {
         return box;
     }
 
-    private EditBox half(String key, int y, boolean right, String value, int maxLength, Consumer<String> responder) {
+    private void half(String key, int y, boolean right, String value, int maxLength, Consumer<String> responder) {
         var columnW = (panelW - 12) / 2;
         var x = contentLeft() + (right ? columnW + 4 : 0);
         var labelW = Math.min(LABEL_W - 16, font.width(Component.translatable(key)) + 4);
@@ -166,7 +165,6 @@ public final class NpcEditorScreen extends ADScreen {
         box.setValue(value);
         box.setResponder(responder);
         addRenderableWidget(box);
-        return box;
     }
 
     private static String number(float value) {
@@ -243,22 +241,6 @@ public final class NpcEditorScreen extends ADScreen {
     private void initAppearance(int y) {
         var appearance = config.appearance();
         var azure = appearance.kind() == NpcAppearance.Kind.AZURE;
-        button(
-            Component.translatable(
-                "npc.atomicdawn.editor.kind",
-                Component.translatable("npc.atomicdawn.editor.kind." + appearance.kind().getSerializedName())
-            ),
-            y,
-            () -> {
-                var next = azure ? NpcAppearance.Kind.ENTITY : NpcAppearance.Kind.AZURE;
-                var models = next == NpcAppearance.Kind.AZURE ? azureModels() : List.of(NpcAppearance.DEFAULT_MODEL);
-                var model = models.isEmpty() ? NpcAppearance.DEFAULT_MODEL : models.getFirst();
-                setAppearance(config.appearance().withKind(next, model));
-                scroll = 0;
-                rebuildWidgets();
-            }
-        );
-        y += ROW;
         var search = field("npc.atomicdawn.editor.search", y, filter, 64, value -> {
             filter = value.toLowerCase(Locale.ROOT);
             scroll = 0;
@@ -815,7 +797,7 @@ public final class NpcEditorScreen extends ADScreen {
     }
 
     private boolean isDowned() {
-        var level = minecraft == null ? null : minecraft.level;
+        var level = minecraft.level;
         return level != null && level.getEntity(entityId) instanceof NpcEntity npc && npc.isDowned();
     }
 
@@ -833,18 +815,13 @@ public final class NpcEditorScreen extends ADScreen {
         NpcClient.previewPose(entityId, behavior.pose());
     }
 
-    private List<Identifier> azureModels() {
-        var level = minecraft == null ? null : minecraft.level;
-        return level == null ? List.of() : NpcModels.ids(level.registryAccess());
-    }
-
     private List<Identifier> dialogueIds() {
-        var level = minecraft == null ? null : minecraft.level;
+        var level = minecraft.level;
         return level == null ? List.of() : NpcDialogue.ids(level.registryAccess());
     }
 
     private List<Identifier> entries() {
-        var source = config.appearance().kind() == NpcAppearance.Kind.AZURE ? azureModels() : NpcClient.livingTypes();
+        var source = NpcClient.livingTypes();
         if (filter.isEmpty()) {
             return source;
         }
@@ -874,7 +851,12 @@ public final class NpcEditorScreen extends ADScreen {
             var row = (int) ((event.y() - listY) / LIST_ROW) + scroll;
             var list = entries();
             if (row >= 0 && row < list.size()) {
-                setAppearance(config.appearance().withModel(list.get(row)));
+                var appearance = config.appearance();
+                setAppearance(
+                    appearance.kind() == NpcAppearance.Kind.ENTITY
+                        ? appearance.withModel(list.get(row))
+                        : appearance.withKind(NpcAppearance.Kind.ENTITY, list.get(row))
+                );
                 rebuildWidgets();
                 return true;
             }
