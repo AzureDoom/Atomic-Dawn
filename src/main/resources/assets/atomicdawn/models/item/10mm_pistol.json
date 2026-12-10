@@ -82,6 +82,6 @@
     }
   },
   "textures": {
-    "particle": "10mm_pistol"
+    "particle": "atomicdawn:item/10mm_pistol"
   }
 }

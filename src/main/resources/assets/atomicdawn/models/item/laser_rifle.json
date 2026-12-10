@@ -115,6 +115,6 @@
     }
   },
   "textures": {
-    "particle": "laser_rifle"
+    "particle": "atomicdawn:item/laser_rifle"
   }
 }

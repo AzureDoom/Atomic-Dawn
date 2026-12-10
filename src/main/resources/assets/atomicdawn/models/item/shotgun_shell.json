@@ -109,6 +109,6 @@
     }
   },
   "textures": {
-    "particle": "shotgun_shell"
+    "particle": "atomicdawn:item/shotgun_shell"
   }
 }

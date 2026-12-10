@@ -114,6 +114,6 @@
     }
   },
   "textures": {
-    "particle": "ammo_10mm"
+    "particle": "atomicdawn:item/ammo_308"
   }
 }
