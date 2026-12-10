@@ -20,7 +20,7 @@ public class MiniNukeRenderer extends AzEntityRenderer<ExplosiveProjectileEntity
 
     public static final Identifier MODEL = AtomicDawn.id("geo/entity/mini_nuke.geo.json");
 
-    public static final Identifier TEXTURE = AtomicDawn.id("textures/entity/mini_nuke.png");
+    public static final Identifier TEXTURE = AtomicDawn.id("textures/item/fat_man.png");
 
     public MiniNukeRenderer(EntityRendererProvider.Context context) {
         super(
