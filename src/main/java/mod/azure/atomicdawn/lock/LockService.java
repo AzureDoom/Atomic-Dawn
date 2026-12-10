@@ -123,16 +123,16 @@ public final class LockService {
         return AtomicDawn.CONFIG.common.settlement.locks.locking.LOCKS_CREATIVE_BYPASS && player.isCreative();
     }
 
-    public static boolean install(ServerPlayer player, BlockPos pos, ItemStack stack, LockLevel lockLevel) {
+    public static void install(ServerPlayer player, BlockPos pos, ItemStack stack, LockLevel lockLevel) {
         var level = player.level();
         var state = level.getBlockState(pos);
         if (!lockable(level, pos, state)) {
             notify(player, "lock.atomicdawn.not_lockable", ChatFormatting.RED);
-            return false;
+            return;
         }
         if (find(level, pos).isPresent()) {
             notify(player, "lock.atomicdawn.already_locked", ChatFormatting.RED);
-            return false;
+            return;
         }
         var anchor = anchor(state, pos);
         put(level, anchor, Lock.owned(lockLevel, player.getUUID()));
@@ -141,7 +141,6 @@ public final class LockService {
         }
         level.playSound(null, anchor, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.7F, 1.4F);
         notify(player, "lock.atomicdawn.installed", ChatFormatting.GREEN, lockLevel.component());
-        return true;
     }
 
     public static void removeByHand(ServerPlayer player, Located located) {

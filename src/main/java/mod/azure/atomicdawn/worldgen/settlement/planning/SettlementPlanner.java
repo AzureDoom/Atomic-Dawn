@@ -381,7 +381,7 @@ public final class SettlementPlanner {
                 continue;
             }
             var inward = building.facing().opposite();
-            var depth = Math.min(2, Math.max(1, Math.min(building.bounds().width(), building.bounds().depth()) / 2));
+            var depth = Math.clamp(Math.min(building.bounds().width(), building.bounds().depth()) / 2, 1, 2);
             markers.add(
                 new MarkerPlan(
                     markers.size(),

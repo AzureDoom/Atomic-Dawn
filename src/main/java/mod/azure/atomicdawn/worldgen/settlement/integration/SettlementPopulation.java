@@ -2,17 +2,22 @@ package mod.azure.atomicdawn.worldgen.settlement.integration;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.event.EventHooks;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
@@ -115,7 +120,14 @@ public final class SettlementPopulation {
             if (distance > radius * (double) radius || distance < MIN_PLAYER_DISTANCE * MIN_PLAYER_DISTANCE) {
                 continue;
             }
-            if (!level.hasChunkAt(pos)) {
+            if (
+                level.getChunk(
+                    SectionPos.blockToSectionCoord(pos.getX()),
+                    SectionPos.blockToSectionCoord(pos.getZ()),
+                    ChunkStatus.FULL,
+                    false
+                ) == null
+            ) {
                 continue;
             }
             SettlementMarkers.mark(level, id, marker.id());
@@ -130,6 +142,7 @@ public final class SettlementPopulation {
         }
     }
 
+    @Nullable
     private static EntityType<?> resolve(String entity) {
         var id = ADRegistryUtil.tryParse(entity);
         if (id == null) {
@@ -149,7 +162,8 @@ public final class SettlementPopulation {
             if (spot == null) {
                 continue;
             }
-            var entity = ADEntityUtil.create(type, level, EntitySpawnReason.STRUCTURE);
+            @Nullable
+            Entity entity = ADEntityUtil.create(type, level, EntitySpawnReason.STRUCTURE);
             if (!(entity instanceof Mob mob)) {
                 if (entity != null) {
                     entity.discard();
@@ -162,7 +176,13 @@ public final class SettlementPopulation {
                 mob.discard();
                 continue;
             }
-            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), EntitySpawnReason.STRUCTURE, null);
+            EventHooks.finalizeMobSpawn(
+                mob,
+                level,
+                level.getCurrentDifficultyAt(spot),
+                EntitySpawnReason.STRUCTURE,
+                null
+            );
             mob.setPersistenceRequired();
             mob.addTag(ENTITY_TAG);
             level.addFreshEntity(mob);
@@ -171,6 +191,7 @@ public final class SettlementPopulation {
         return spawned;
     }
 
+    @Nullable
     private static BlockPos safeSpot(ServerLevel level, BlockPos origin) {
         for (var dy = 0; dy <= 4; dy++) {
             for (var sign : new int[] { 1, -1 }) {

@@ -432,7 +432,7 @@ public class ArmorBenchScreen extends ADContainerScreen<ArmorBenchMenu> {
         var width = PANEL_W - ACTION_W - 34;
         for (var i = 0; i < Math.min(3, cost.size()); i++) {
             var ingredient = cost.get(i);
-            var items = ingredient.ingredient().items().toList();
+            var items = ingredient.ingredient().getValues().stream().toList();
             var name = items.isEmpty() ? Component.literal("?") : new ItemStack(items.getFirst()).getHoverName();
             var have = countMatching(ingredient);
             var line = Component.literal(have + "/" + ingredient.count() + " ").append(name);

@@ -890,7 +890,7 @@ public class WorkbenchScreen extends ADContainerScreen<WorkbenchMenu> {
                 break;
             }
             var entry = cost.get(i);
-            var icon = entry.ingredient().items().findFirst().map(ItemStack::new).orElse(ItemStack.EMPTY);
+            var icon = entry.ingredient().getValues().stream().findFirst().map(ItemStack::new).orElse(ItemStack.EMPTY);
             var have = WeaponModding.count(minecraft.player, entry);
             var line = Component.literal(entry.count() + "× ")
                 .append(icon.getHoverName())
@@ -923,7 +923,7 @@ public class WorkbenchScreen extends ADContainerScreen<WorkbenchMenu> {
         var visible = Math.min(cost.size() > 3 ? 2 : 3, cost.size());
         for (var i = 0; i < visible; i++) {
             var entry = cost.get(i);
-            var icon = entry.ingredient().items().findFirst().map(ItemStack::new).orElse(ItemStack.EMPTY);
+            var icon = entry.ingredient().getValues().stream().findFirst().map(ItemStack::new).orElse(ItemStack.EMPTY);
             var have = WeaponModding.count(minecraft.player, entry);
             var line = Component.literal(entry.count() + "× ")
                 .append(icon.getHoverName())

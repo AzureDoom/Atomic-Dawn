@@ -21,7 +21,7 @@ public abstract class AtomicDawnArmMixin {
     private static void atomicdawn$useIndependentArms(
         AzRendererPipelineContext<UUID, ItemStack> context,
         AzBone bone,
-        AzModelRenderer<UUID, ItemStack> renderer,
+        AzModelRenderer<UUID, ItemStack> modelRenderer,
         CallbackInfo ci
     ) {
         if (context.animatable().getItem() instanceof WeaponItem) {

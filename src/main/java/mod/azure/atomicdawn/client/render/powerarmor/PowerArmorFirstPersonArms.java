@@ -65,7 +65,7 @@ public final class PowerArmorFirstPersonArms {
             light,
             OverlayTexture.NO_OVERLAY
         );
-        if (set != null && PowerArmorArmMesh.hasSet(set)) {
+        if (PowerArmorArmMesh.hasSet(set)) {
             var texture = PowerArmorTextures.texture(PowerArmorTextures.sheet(set), PowerArmorPaint.colors(armor));
             source.defer(
                 pose,
@@ -105,7 +105,7 @@ public final class PowerArmorFirstPersonArms {
                 OverlayTexture.NO_OVERLAY
             )
         );
-        if (set != null && PowerArmorArmMesh.hasSet(set)) {
+        if (PowerArmorArmMesh.hasSet(set)) {
             var texture = PowerArmorTextures.texture(PowerArmorTextures.sheet(set), PowerArmorPaint.colors(armor));
             collector.submitCustomGeometry(
                 pose,

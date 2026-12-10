@@ -25,6 +25,7 @@ import mod.azure.atomicdawn.perks.PerkEffectType;
 import mod.azure.atomicdawn.registry.ADAttachments;
 import mod.azure.atomicdawn.registry.ADRegistries;
 
+@SuppressWarnings("unused")
 public final class SpecialStatResolver {
 
     @FunctionalInterface
@@ -179,10 +180,9 @@ public final class SpecialStatResolver {
     public static int capacity(SpecialLoadout loadout, SpecialAttribute attribute, int[] legendary) {
         var base = loadout.base(attribute);
         var boosted = base + Math.max(0, legendary[attribute.ordinal()]);
-        return Math.max(
-            base,
-            Math.min(AtomicDawn.CONFIG.common.progression.special.attributes.SPECIAL_MAX_BASE, boosted)
-        );
+        var max = AtomicDawn.CONFIG.common.progression.special.attributes.SPECIAL_MAX_BASE;
+
+        return Math.clamp(boosted, base, Math.max(base, max));
     }
 
     public static float equippedValue(Player player, PerkEffectType type) {

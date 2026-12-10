@@ -8,6 +8,7 @@ import java.util.Locale;
 
 import mod.azure.atomicdawn.registry.ADDataComponents;
 
+@SuppressWarnings("unused")
 public final class PowerArmorPaint {
 
     public static final int NONE = -1;

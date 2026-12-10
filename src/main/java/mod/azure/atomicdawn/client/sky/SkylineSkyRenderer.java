@@ -92,8 +92,9 @@ public final class SkylineSkyRenderer {
             return;
         }
 
-        var radius = Math.min(
-            Math.max(192F, minecraft.options.getEffectiveRenderDistance() * 24F),
+        var radius = Math.clamp(
+            minecraft.options.getEffectiveRenderDistance() * 24F,
+            192F,
             event.getLevelRenderState().cameraRenderState.depthFar * 0.8F
         );
         var height = 48F * (float) Math.sqrt(radius / 72F);

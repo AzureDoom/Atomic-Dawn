@@ -40,7 +40,7 @@ import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.quest.QuestActions;
 import mod.azure.atomicdawn.util.PlayerItems;
 
-@SuppressWarnings({ "MagicConstant", "OptionalUsedAsFieldOrParameterType" })
+@SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 public final class CampWorkshopService {
 
     public enum Failure {

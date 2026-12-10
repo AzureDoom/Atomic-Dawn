@@ -21,6 +21,7 @@ import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
 import mod.azure.atomicdawn.registry.ADAttachments;
 import mod.azure.atomicdawn.vats.BodyPart;
 
+@SuppressWarnings("unused")
 public final class LimbService {
 
     private static final double HITBOX_REACH_SQR = 2.25;

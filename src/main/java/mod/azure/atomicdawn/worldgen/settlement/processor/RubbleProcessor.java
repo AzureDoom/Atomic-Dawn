@@ -10,25 +10,15 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
-public class RubbleProcessor implements StructureProcessor {
+public record RubbleProcessor(SettlementProcessorSettings settings) implements StructureProcessor {
 
     public static final MapCodec<RubbleProcessor> CODEC = SettlementProcessorSettings.MAP_CODEC.xmap(
         RubbleProcessor::new,
         RubbleProcessor::settings
     );
 
-    private final SettlementProcessorSettings settings;
-
-    public RubbleProcessor(SettlementProcessorSettings settings) {
-        this.settings = settings;
-    }
-
-    public SettlementProcessorSettings settings() {
-        return settings;
-    }
-
     @Override
-    public @Nullable StructureTemplate.StructureBlockInfo process(
+    public StructureTemplate.@NonNull StructureBlockInfo process(
         @NotNull LevelReader level,
         @NotNull BlockPos offset,
         @NotNull BlockPos pos,

@@ -12,12 +12,16 @@ import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.neoforged.neoforge.event.EventHooks;
+import org.jetbrains.annotations.Nullable;
 
 import mod.azure.atomicdawn.helper.ADEntityUtil;
 
+@SuppressWarnings("unused")
 public final class LegendaryCommands {
 
     private LegendaryCommands() {}
@@ -160,27 +164,45 @@ public final class LegendaryCommands {
         var id = IdentifierArgument.getId(context, "entity_type");
         var type = BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
         var level = source.getLevel();
-        var entity = type == null ? null : ADEntityUtil.create(type, level, EntitySpawnReason.COMMAND);
+
+        @Nullable
+        Entity entity = type == null
+            ? null
+            : ADEntityUtil.create(type, level, EntitySpawnReason.COMMAND);
+
         if (!(entity instanceof Mob mob)) {
             if (entity != null) {
                 entity.discard();
             }
+
             source.sendFailure(Component.translatable("commands.atomicdawn.legendary.unknown_entity", id.toString()));
             return 0;
         }
+
         var position = source.getPosition();
         mob.setPos(position.x, position.y, position.z);
-        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.COMMAND, null);
+
+        EventHooks.finalizeMobSpawn(
+            mob,
+            level,
+            level.getCurrentDifficultyAt(mob.blockPosition()),
+            EntitySpawnReason.COMMAND,
+            null
+        );
+
         var rank = LegendaryRank.of(IntegerArgumentType.getInteger(context, "rank"));
         LegendaryService.assign(mob, rank, true);
+
         if (!level.addFreshEntity(mob)) {
             source.sendFailure(Component.translatable("commands.atomicdawn.legendary.unknown_entity", id.toString()));
             return 0;
         }
+
         source.sendSuccess(
             () -> Component.translatable("commands.atomicdawn.legendary.spawn", mob.getDisplayName(), rank.stars()),
             true
         );
+
         return 1;
     }
 }

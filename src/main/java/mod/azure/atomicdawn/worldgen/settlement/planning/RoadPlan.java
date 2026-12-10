@@ -1,5 +1,6 @@
 package mod.azure.atomicdawn.worldgen.settlement.planning;
 
+@SuppressWarnings("unused")
 public record RoadPlan(
     int index,
     Kind kind,

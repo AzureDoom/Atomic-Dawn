@@ -1,8 +1,9 @@
 package mod.azure.atomicdawn.npc.wasteland;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.EnumSet;
@@ -60,7 +61,14 @@ public final class WastelandNpcGoals {
                 var radians = heading * Mth.DEG_TO_RAD;
                 var x = Mth.floor(npc.getX() - Mth.sin(radians) * distance);
                 var z = Mth.floor(npc.getZ() + Mth.cos(radians) * distance);
-                if (!level.hasChunkAt(new BlockPos(x, npc.getBlockY(), z))) {
+                if (
+                    level.getChunk(
+                        SectionPos.blockToSectionCoord(x),
+                        SectionPos.blockToSectionCoord(z),
+                        ChunkStatus.FULL,
+                        false
+                    ) == null
+                ) {
                     continue;
                 }
                 var y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);

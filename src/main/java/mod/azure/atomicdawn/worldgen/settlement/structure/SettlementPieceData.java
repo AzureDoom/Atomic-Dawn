@@ -60,7 +60,7 @@ public final class SettlementPieceData {
 
     public static void warnOnce(String key, String message, Object... args) {
         if (WARNED.add(key)) {
-            AtomicDawn.LOGGER.warn("[Atomic Dawn settlements] " + message, args);
+            AtomicDawn.LOGGER.warn("[Atomic Dawn settlements] {}, {}", message, args);
         }
     }
 }

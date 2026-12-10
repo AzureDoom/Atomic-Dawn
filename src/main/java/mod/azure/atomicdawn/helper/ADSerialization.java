@@ -17,6 +17,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.Optional;
 
+@SuppressWarnings("unused")
 public final class ADSerialization {
 
     private ADSerialization() {}

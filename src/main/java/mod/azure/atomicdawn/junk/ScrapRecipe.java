@@ -35,7 +35,6 @@ public record ScrapRecipe(
         }
     }
 
-    @SuppressWarnings("NullableProblems")
     public static final Codec<ScrapRecipe> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
             RegistryCodecs.holderSet(Registries.ITEM).fieldOf("items").forGetter(ScrapRecipe::items),

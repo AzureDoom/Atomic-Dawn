@@ -30,22 +30,19 @@ public final class ADSurfaceRules {
                         biomes,
                         ADBiomes.MOJAVE_WASTELAND,
                         state(Blocks.SAND),
-                        state(Blocks.COARSE_DIRT),
-                        Blocks.GRAVEL
+                        state(Blocks.COARSE_DIRT)
                     ),
                     terrain(
                         biomes,
                         ADBiomes.GLOWING_SEA,
                         state(Blocks.COARSE_DIRT),
-                        state(Blocks.TUFF),
-                        Blocks.GRAVEL
+                        state(Blocks.TUFF)
                     ),
                     terrain(
                         biomes,
                         ADBiomes.ZION_CANYON,
                         state(Blocks.GRASS_BLOCK),
-                        MaterialRules.bandlands(),
-                        Blocks.GRAVEL
+                        MaterialRules.bandlands()
                     ),
                     terrain(
                         biomes,
@@ -138,8 +135,7 @@ public final class ADSurfaceRules {
         HolderGetter<Biome> biomes,
         ResourceKey<Biome> biome,
         MaterialRule exposed,
-        MaterialRule steep,
-        Block underwater
+        MaterialRule steep
     ) {
         return MaterialRules.ifTrue(
             MaterialRules.isBiome(biomes, biome),
@@ -150,7 +146,7 @@ public final class ADSurfaceRules {
                         MaterialRules.waterBlockCheck(-1, 0),
                         MaterialRules.sequence(MaterialRules.ifTrue(MaterialRules.steep(), steep), exposed)
                     ),
-                    state(underwater)
+                    state(Blocks.GRAVEL)
                 )
             )
         );

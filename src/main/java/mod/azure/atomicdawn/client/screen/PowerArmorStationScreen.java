@@ -652,7 +652,7 @@ public class PowerArmorStationScreen extends ADContainerScreen<PowerArmorStation
         var infinite = minecraft.player.hasInfiniteMaterials();
         for (var i = 0; i < Math.min(3, cost.size()); i++) {
             var ingredient = cost.get(i);
-            var items = ingredient.ingredient().items().toList();
+            var items = ingredient.ingredient().getValues().stream().toList();
             var name = items.isEmpty() ? Component.literal("?") : new ItemStack(items.getFirst()).getHoverName();
             var have = countMatching(ingredient);
             var line = Component.literal(have + "/" + ingredient.count() + " ").append(name);
@@ -881,7 +881,7 @@ public class PowerArmorStationScreen extends ADContainerScreen<PowerArmorStation
         var cost = selected.value().cost();
         for (var i = 0; i < Math.min(3, cost.size()); i++) {
             var ingredient = cost.get(i);
-            var items = ingredient.ingredient().items().toList();
+            var items = ingredient.ingredient().getValues().stream().toList();
             var name = items.isEmpty() ? Component.literal("?") : new ItemStack(items.getFirst()).getHoverName();
             var have = countMatching(ingredient);
             var line = Component.literal(have + "/" + ingredient.count() + " ").append(name);

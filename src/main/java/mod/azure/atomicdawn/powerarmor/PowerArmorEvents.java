@@ -143,9 +143,6 @@ public final class PowerArmorEvents {
     @Nullable
     private static PowerArmorEntity pendingArmor(ServerPlayer player, Pending pending) {
         var server = player.level().getServer();
-        if (server == null) {
-            return null;
-        }
         var origin = server.getLevel(pending.dimension());
         if (origin == null) {
             return null;

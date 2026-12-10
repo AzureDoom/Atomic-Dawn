@@ -22,15 +22,15 @@ public final class WastelandTrades {
     ) {}
 
     private static final List<Offer> SETTLER = List.of(
-        sell(() -> ADItems.STIMPAK.get(), 1, 30),
-        sell(() -> ADItems.RADAWAY.get(), 1, 25),
-        sell(() -> ADItems.RAD_X.get(), 1, 20),
-        sell(() -> ADItems.BOILED_WATER.get(), 1, 6),
-        sell(() -> ADItems.BRAHMIN_MILK.get(), 1, 8),
+        sell(ADItems.STIMPAK::get, 1, 30),
+        sell(ADItems.RADAWAY::get, 1, 25),
+        sell(ADItems.RAD_X::get, 1, 20),
+        sell(ADItems.BOILED_WATER::get, 1, 6),
+        sell(ADItems.BRAHMIN_MILK::get, 1, 8),
         sell(() -> ADItems.NUKA_COLAS.get(NukaCola.CLASSIC).get(), 1, 12),
-        sell(() -> ADItems.AMMO_10MM.get(), 10, 8),
-        sell(() -> ADItems.SHOTGUN_SHELL.get(), 6, 10),
-        sell(() -> ADItems.BOBBY_PIN.get(), 3, 6),
+        sell(ADItems.AMMO_10MM::get, 10, 8),
+        sell(ADItems.SHOTGUN_SHELL::get, 6, 10),
+        sell(ADItems.BOBBY_PIN, 3, 6),
         sell(junk("duct_tape"), 1, 6),
         sell(junk("wonderglue"), 1, 8),
         sell(junk("tin_can"), 2, 2),
@@ -43,11 +43,11 @@ public final class WastelandTrades {
     );
 
     private static final List<Offer> VAULT_DWELLER = List.of(
-        sell(() -> ADItems.STIMPAK.get(), 1, 28),
-        sell(() -> ADItems.RADAWAY.get(), 1, 22),
-        sell(() -> ADItems.RAD_X.get(), 1, 18),
-        sell(() -> ADItems.FUSION_CELL.get(), 5, 15),
-        sell(() -> ADItems.HOLOTAPE.get(), 1, 10),
+        sell(ADItems.STIMPAK::get, 1, 28),
+        sell(ADItems.RADAWAY::get, 1, 22),
+        sell(ADItems.RAD_X::get, 1, 18),
+        sell(ADItems.FUSION_CELL::get, 5, 15),
+        sell(ADItems.HOLOTAPE::get, 1, 10),
         sell(junk("circuit_board"), 1, 12),
         sell(junk("vacuum_tube"), 1, 8),
         sell(junk("light_bulb"), 1, 4),

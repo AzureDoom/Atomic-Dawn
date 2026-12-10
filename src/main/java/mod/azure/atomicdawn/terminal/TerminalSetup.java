@@ -407,7 +407,7 @@ public final class TerminalSetup {
     }
 
     private static List<String> targets(TerminalDefinition definition) {
-        var names = new LinkedHashSet<String>(definition.targets().keySet());
+        var names = new LinkedHashSet<>(definition.targets().keySet());
         for (var action : definition.actions().values()) {
             names.addAll(action.targets());
         }

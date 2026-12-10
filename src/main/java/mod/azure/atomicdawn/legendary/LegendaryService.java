@@ -159,7 +159,8 @@ public final class LegendaryService {
         }
         var always = ADEntityUtil.isIn(mob, LegendaryTags.ALWAYS_LEGENDARY);
         var guaranteed = profile.guaranteedRanks().getOrDefault(reason.name().toLowerCase(Locale.ROOT), 0);
-        var floor = Math.min(maxRank, Math.max(profile.minRank(), Math.max(guaranteed, always ? 1 : 0)));
+        var minRank = Math.max(profile.minRank(), always ? 1 : 0);
+        var floor = Math.clamp(guaranteed, Math.min(minRank, maxRank), maxRank);
         var natural = natural(reason);
         var cap = maxRank;
         var spawning = AtomicDawn.CONFIG.server.legendaryEnemies.spawning;

@@ -33,6 +33,7 @@ import mod.azure.atomicdawn.worldgen.structure.RoadStructure;
 import mod.azure.atomicdawn.worldgen.structure.ToxicCavePiece;
 import mod.azure.atomicdawn.worldgen.structure.ToxicCaveStructure;
 
+@SuppressWarnings("unused")
 public final class ADStructureTypes {
 
     public static final DeferredRegister<StructureType<?>> REGISTER = DeferredRegister.create(

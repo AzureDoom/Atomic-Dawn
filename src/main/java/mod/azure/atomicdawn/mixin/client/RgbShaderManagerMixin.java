@@ -18,7 +18,10 @@ public abstract class RgbShaderManagerMixin {
             target = "Lnet/minecraft/server/packs/resources/Resource;readAllAsString()Ljava/lang/String;"
         )
     )
-    private static String atomicdawn$patchShader(String source, @Local(argsOnly = true) Identifier id) {
+    private static String atomicdawn$patchShader(
+        String source,
+        @Local(argsOnly = true, name = "location") Identifier id
+    ) {
         return RgbShader.patch(id.toString(), source);
     }
 }

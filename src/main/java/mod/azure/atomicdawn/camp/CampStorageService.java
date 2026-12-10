@@ -22,7 +22,6 @@ import java.util.UUID;
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
 
-@SuppressWarnings("MagicConstant")
 public final class CampStorageService {
 
     private CampStorageService() {}

@@ -54,8 +54,7 @@ public final class PowerArmorTextures {
         @Nullable
         NativeImage base;
 
-        @Nullable
-        byte[] zones;
+        byte @Nullable [] zones;
 
         final boolean[] used = new boolean[PowerArmorPaint.ZONE_COUNT];
 

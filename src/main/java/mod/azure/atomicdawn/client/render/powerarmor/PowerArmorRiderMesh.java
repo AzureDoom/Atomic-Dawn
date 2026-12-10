@@ -12,6 +12,7 @@ import java.util.Map;
 
 import mod.azure.atomicdawn.powerarmor.PowerArmorSlot;
 
+@SuppressWarnings("unused")
 public final class PowerArmorRiderMesh {
 
     public enum Part {

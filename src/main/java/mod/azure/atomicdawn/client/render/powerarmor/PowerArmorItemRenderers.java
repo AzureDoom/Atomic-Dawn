@@ -13,7 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Objects;
-import java.util.UUID;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.client.powerarmor.PowerArmorFirstPerson;
@@ -53,9 +52,9 @@ public final class PowerArmorItemRenderers {
                         visibility(context.bakedModel(), context.animatable());
                         return context;
                     })
-                    .addRenderLayer(new PowerArmorSetLayer<UUID, ItemStack>(Armor::sets, Armor::colors))
+                    .addRenderLayer(new PowerArmorSetLayer<>(Armor::sets, Armor::colors))
                     .addRenderLayer(
-                        new PowerArmorJetpackLayer<UUID, ItemStack>(
+                        new PowerArmorJetpackLayer<>(
                             stack -> contents(stack)[PowerArmorSlot.TORSO.ordinal()]
                         )
                     )

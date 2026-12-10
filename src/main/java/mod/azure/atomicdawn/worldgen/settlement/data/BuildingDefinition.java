@@ -15,7 +15,6 @@ import mod.azure.atomicdawn.worldgen.settlement.planning.PlanRotation;
 import mod.azure.atomicdawn.worldgen.settlement.planning.SettlementSpecs;
 import mod.azure.atomicdawn.worldgen.settlement.planning.Side;
 
-@SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 public record BuildingDefinition(
     Identifier template,
     String category,

@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Map;
 
+@SuppressWarnings("unused")
 public final class PowerArmorArmMesh {
 
     public static final float FRAME_TEXTURE_SIZE = 128F;

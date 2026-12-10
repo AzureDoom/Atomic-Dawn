@@ -13,6 +13,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -339,7 +340,7 @@ public final class FourthStarEquipment {
                         e -> hostile(player, e) && e.distanceToSqr(player) <= 9
                     )
                 ) {
-                    if (target.canBeAffected(new MobEffectInstance(MobEffects.POISON, 20))) {
+                    if (CommonHooks.canMobEffectBeApplied(target, new MobEffectInstance(MobEffects.POISON, 20), null)) {
                         ADEntityUtil.hurt(target, level, level.damageSources().magic(), miasma);
                     }
                 }

@@ -948,7 +948,7 @@ public final class TerminalScreen extends ADScreen {
         for (var i = 0; i < visible && scroll + i < rows.size(); i++) {
             var row = rows.get(scroll + i);
             var y = top + i * LINE;
-            var count = Math.min(row.text().length(), Math.max(0, budget - shown));
+            var count = Math.clamp(budget - shown, 0, row.text().length());
             shown += row.text().length();
             var part = row.text().substring(0, count);
             var x = area.x() + (row.entry() == Integer.MIN_VALUE ? 0 : 6);
@@ -970,12 +970,11 @@ public final class TerminalScreen extends ADScreen {
             graphics.fill(cursorX, cursorY, cursorX + 5, cursorY + 8, TerminalTheme.text());
         }
         if (rows.size() > visible) {
-            var trackTop = top;
             var trackHeight = visible * LINE;
             var thumb = Math.max(8, trackHeight * visible / rows.size());
             var maxScroll = Math.max(1, rows.size() - visible);
-            var thumbTop = trackTop + (trackHeight - thumb) * scroll / maxScroll;
-            graphics.fill(area.right() - 3, trackTop, area.right() - 2, trackTop + trackHeight, TerminalTheme.faint());
+            var thumbTop = top + (trackHeight - thumb) * scroll / maxScroll;
+            graphics.fill(area.right() - 3, top, area.right() - 2, top + trackHeight, TerminalTheme.faint());
             graphics.fill(area.right() - 4, thumbTop, area.right() - 1, thumbTop + thumb, TerminalTheme.dim());
         }
     }

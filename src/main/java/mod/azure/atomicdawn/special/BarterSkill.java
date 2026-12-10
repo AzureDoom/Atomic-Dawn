@@ -16,7 +16,7 @@ public final class BarterSkill {
     public static int value(Player player) {
         var charisma = SpecialStatResolver.resolve(player).effective(SpecialAttribute.CHARISMA);
         var perk = Math.round(PerkHooks.value(player, PerkEffectType.BARTER));
-        return Math.clamp(Math.max(0, charisma) * 2 + Math.max(0, perk), 0, 100);
+        return Math.clamp(Math.max(0, charisma) * 2L + Math.max(0, perk), 0, 100);
     }
 
     public static float priceAdjustment(Player player, NpcEntity npc) {

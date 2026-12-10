@@ -169,7 +169,10 @@ public final class CampContents {
             return null;
         }
         try {
-            var entity = ADEntityUtil.create(type.get(), level, EntitySpawnReason.LOAD);
+            @Nullable
+            Entity entity = type == null
+                ? null
+                : ADEntityUtil.create(type.get(), level, EntitySpawnReason.LOAD);
             if (entity == null) {
                 return null;
             }

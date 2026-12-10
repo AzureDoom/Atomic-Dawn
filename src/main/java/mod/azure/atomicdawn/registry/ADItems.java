@@ -340,7 +340,7 @@ public final class ADItems {
     public static final DeferredItem<ScrapboxItem> SCRAPBOX = REGISTER.registerItem(
         "scrapbox",
         properties -> new ScrapboxItem(ADBlocks.SCRAPBOX.get(), properties),
-        properties -> properties.useBlockDescriptionPrefix()
+        Item.Properties::useBlockDescriptionPrefix
     );
 
     public static final DeferredItem<CampPlanItem> CAMP_PLAN = REGISTER.registerItem(

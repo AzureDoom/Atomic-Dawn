@@ -12,13 +12,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 import mod.azure.atomicdawn.AtomicDawn;
@@ -151,7 +145,7 @@ public final class SettlementDefinitions {
 
         private void load(RegistryAccess access) {
             var decayRegistry = entries(access, ADRegistries.SETTLEMENT_DECAY);
-            decayRegistry.forEach(decays::put);
+            decays.putAll(decayRegistry);
             var occupationRegistry = entries(access, ADRegistries.SETTLEMENT_OCCUPATION);
             occupationRegistry.forEach((id, profile) -> {
                 var valid = new ArrayList<OccupationProfile.Spawn>();
@@ -257,7 +251,7 @@ public final class SettlementDefinitions {
             ADRegistryUtil.optionalRegistry(access, key)
                 .ifPresent(
                     registry -> registry.listElements()
-                        .sorted((a, b) -> a.key().identifier().toString().compareTo(b.key().identifier().toString()))
+                        .sorted(Comparator.comparing(a -> a.key().identifier().toString()))
                         .forEach(holder -> result.put(holder.key().identifier().toString(), holder.value()))
                 );
             return result;

@@ -14,9 +14,9 @@ import mod.azure.atomicdawn.client.effect.RgbLightVolume;
 public abstract class RgbRenderSystemMixin {
 
     @Inject(method = "bindDefaultUniforms", at = @At("TAIL"))
-    private static void atomicdawn$bindVolume(RenderPass pass, CallbackInfo ci) {
+    private static void atomicdawn$bindVolume(RenderPass renderPass, CallbackInfo ci) {
         if (LightingBackend.canInstallNative()) {
-            pass.setUniform("AtomicDawnLightVolume", RgbLightVolume.bind());
+            renderPass.setUniform("AtomicDawnLightVolume", RgbLightVolume.bind());
         }
     }
 }

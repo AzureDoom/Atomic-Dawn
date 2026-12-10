@@ -11,6 +11,7 @@ import mod.azure.atomicdawn.registry.ADAttachments;
 import mod.azure.atomicdawn.registry.ADItems;
 import mod.azure.atomicdawn.util.PlayerItems;
 
+@SuppressWarnings("unused")
 public final class CapsService {
 
     private CapsService() {}

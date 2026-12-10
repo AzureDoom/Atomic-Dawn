@@ -50,7 +50,6 @@ public class DryLandStructure extends Structure {
     }
 
     private static boolean wet(GenerationContext context, int x, int z) {
-        var generator = context.chunkGenerator();
         var surface = ADWorldgenUtil.firstFreeHeight(context, x, z, Heightmap.Types.WORLD_SURFACE_WG);
         var floor = ADWorldgenUtil.firstFreeHeight(context, x, z, Heightmap.Types.OCEAN_FLOOR_WG);
         return surface != floor;

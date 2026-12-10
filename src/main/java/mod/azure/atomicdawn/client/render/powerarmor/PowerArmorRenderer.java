@@ -11,7 +11,6 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.Collection;
 import java.util.LinkedHashSet;
-import java.util.UUID;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
@@ -38,13 +37,13 @@ public class PowerArmorRenderer extends AzEntityRenderer<PowerArmorEntity> {
                     return render;
                 })
                 .addRenderLayer(
-                    new PowerArmorSetLayer<UUID, PowerArmorEntity>(
+                    new PowerArmorSetLayer<>(
                         PowerArmorRenderer::sets,
                         PowerArmorPaint::colors
                     )
                 )
                 .addRenderLayer(
-                    new PowerArmorJetpackLayer<UUID, PowerArmorEntity>(armor -> armor.getPiece(PowerArmorSlot.TORSO))
+                    new PowerArmorJetpackLayer<>(armor -> armor.getPiece(PowerArmorSlot.TORSO))
                 )
                 .addRenderLayer(new PowerArmorRiderLayer())
                 .addRenderLayer(new PowerArmorRiderItemLayer())

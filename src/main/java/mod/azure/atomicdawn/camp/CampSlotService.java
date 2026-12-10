@@ -28,7 +28,6 @@ import mod.azure.atomicdawn.registry.ADBlocks;
 import mod.azure.atomicdawn.registry.ADItems;
 import mod.azure.atomicdawn.util.PlayerItems;
 
-@SuppressWarnings("MagicConstant")
 public final class CampSlotService {
 
     private record PlannedPart(

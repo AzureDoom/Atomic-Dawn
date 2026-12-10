@@ -132,7 +132,7 @@ public final class ScrapboxService {
             if (outputs.isEmpty()) {
                 continue;
             }
-            var units = entry.getValue();
+            long units = entry.getValue();
             items.remove(item);
             for (var output : outputs.get()) {
                 items.merge(output.item(), output.count() * units, Long::sum);

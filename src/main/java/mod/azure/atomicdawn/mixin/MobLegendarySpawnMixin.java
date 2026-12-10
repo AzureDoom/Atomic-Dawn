@@ -21,10 +21,10 @@ public abstract class MobLegendarySpawnMixin {
     private void atomicdawn$rollLegendary(
         ServerLevelAccessor level,
         DifficultyInstance difficulty,
-        EntitySpawnReason reason,
-        @Nullable SpawnGroupData data,
+        EntitySpawnReason spawnReason,
+        @Nullable SpawnGroupData groupData,
         CallbackInfoReturnable<SpawnGroupData> cir
     ) {
-        LegendaryService.onFinalizeSpawn((Mob) (Object) this, level, reason);
+        LegendaryService.onFinalizeSpawn((Mob) (Object) this, level, spawnReason);
     }
 }

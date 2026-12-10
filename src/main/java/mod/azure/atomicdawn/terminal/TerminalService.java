@@ -86,10 +86,8 @@ public final class TerminalService {
     private static boolean campAccess(ServerPlayer player, BlockPos pos, TerminalBlockEntity terminal) {
         var level = player.level();
         var camp = CampManager.claimAt(level.getServer(), level.dimension(), pos);
-        if (camp.isPresent()) {
-            return camp.get().ownedBy(player.getUUID()) || TerminalSetup.allowed(player);
-        }
-        return terminal.definitionId().filter(TerminalSetup.CAMP_ID::equals).isEmpty();
+        return camp.map(campSlot -> campSlot.ownedBy(player.getUUID()) || TerminalSetup.allowed(player))
+            .orElseGet(() -> terminal.definitionId().filter(TerminalSetup.CAMP_ID::equals).isEmpty());
     }
 
     public static void open(ServerPlayer player, TerminalBlockEntity terminal, boolean forceHack) {

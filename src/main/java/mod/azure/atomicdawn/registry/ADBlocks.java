@@ -25,6 +25,7 @@ import mod.azure.atomicdawn.powerarmor.PowerArmorStationBlock;
 import mod.azure.atomicdawn.terminal.block.TerminalBlock;
 import mod.azure.atomicdawn.vault.VaultDoorBlock;
 
+@SuppressWarnings("unused")
 public final class ADBlocks {
 
     public static final DeferredRegister.Blocks REGISTER = DeferredRegister.createBlocks(AtomicDawn.MOD_ID);

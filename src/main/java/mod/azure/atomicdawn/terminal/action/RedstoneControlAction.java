@@ -8,6 +8,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Locale;
@@ -23,7 +24,7 @@ public final class RedstoneControlAction implements TerminalAction<RedstoneContr
         public static final Codec<Operation> CODEC = StringRepresentable.fromEnum(Operation::values);
 
         @Override
-        public String getSerializedName() {
+        public @NonNull String getSerializedName() {
             return name().toLowerCase(Locale.ROOT);
         }
     }

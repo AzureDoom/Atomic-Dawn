@@ -218,7 +218,7 @@ public class CraterPiece extends StructurePiece {
             return;
         }
         var state = level.getBlockState(cursor.set(x, top, z));
-        if (state.isAir() || !state.isSolid()) {
+        if (state.isAir() || !state.canBeReplaced()) {
             return;
         }
         set(level, box, cursor, rimState(x, top, z));

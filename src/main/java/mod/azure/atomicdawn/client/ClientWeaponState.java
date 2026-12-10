@@ -196,7 +196,7 @@ public final class ClientWeaponState {
         reloadDurationTicks = Math.max(0, durationTicks);
         reloadStartTime = durationTicks > 0 ? now() : -1;
         if (durationTicks == 0) {
-            nextShotTime = Math.min(nextShotTime, Math.max(now(), bashRecoveryTime));
+            nextShotTime = Math.clamp(now(), bashRecoveryTime, nextShotTime);
         }
     }
 

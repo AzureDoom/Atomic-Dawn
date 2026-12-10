@@ -150,7 +150,7 @@ public final class ADEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<SonicBlastEntity>> SONIC_BLAST = REGISTER.register(
         "sonic_blast",
-        id -> EntityType.Builder.<SonicBlastEntity>of(SonicBlastEntity::new, MobCategory.MISC)
+        id -> EntityType.Builder.of(SonicBlastEntity::new, MobCategory.MISC)
             .sized(0.75F, 0.75F)
             .clientTrackingRange(12)
             .updateInterval(1)
@@ -160,7 +160,7 @@ public final class ADEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<ScorchbeastCloudEntity>> SCORCHBEAST_CLOUD = REGISTER
         .register(
             "scorchbeast_cloud",
-            id -> EntityType.Builder.<ScorchbeastCloudEntity>of(ScorchbeastCloudEntity::new, MobCategory.MISC)
+            id -> EntityType.Builder.of(ScorchbeastCloudEntity::new, MobCategory.MISC)
                 .sized(0.5F, 0.5F)
                 .clientTrackingRange(10)
                 .updateInterval(10)

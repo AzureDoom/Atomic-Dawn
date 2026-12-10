@@ -96,7 +96,7 @@ public final class WeaponModelParts {
             cachedAccess = access;
         }
         return MANAGED.computeIfAbsent(weaponKey, key -> {
-            var bones = new LinkedHashSet<String>(ModificationResolver.managedBones(access, key));
+            var bones = new LinkedHashSet<>(ModificationResolver.managedBones(access, key));
             bones.addAll(MODEL_OPTIONAL_BONES.getOrDefault(key.identifier().toString(), Set.of()));
             return Set.copyOf(bones);
         });

@@ -99,7 +99,7 @@ public final class FourthStarCombat {
     public static boolean has(Level level, ItemStack weapon, String effect) {
         return LegendaryHooks.behaviors(level, weapon)
             .stream()
-            .anyMatch(behavior -> behavior instanceof FourthStarBehavior fourth && fourth.effect().equals(effect));
+            .anyMatch(behavior -> behavior instanceof FourthStarBehavior(String effect1) && effect1.equals(effect));
     }
 
     public static float speed(Player player, ItemStack weapon) {

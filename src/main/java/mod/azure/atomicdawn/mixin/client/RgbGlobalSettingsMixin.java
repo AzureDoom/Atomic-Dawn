@@ -15,7 +15,7 @@ import mod.azure.atomicdawn.client.effect.RgbLightVolume;
 public abstract class RgbGlobalSettingsMixin {
 
     @Inject(method = "update", at = @At("TAIL"))
-    private void atomicdawn$uploadVolume(CallbackInfo ci, @Local(argsOnly = true) Vec3 camera) {
+    private void atomicdawn$uploadVolume(CallbackInfo ci, @Local(argsOnly = true, name = "cameraPos") Vec3 camera) {
         if (LightingBackend.canInstallNative()) {
             RgbLightVolume.upload(camera);
         }

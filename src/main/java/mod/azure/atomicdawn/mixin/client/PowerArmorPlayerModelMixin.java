@@ -21,7 +21,7 @@ public abstract class PowerArmorPlayerModelMixin {
 
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("HEAD"))
     private void atomicdawn$restorePowerArmorRider(AvatarRenderState state, CallbackInfo ci) {
-        PowerArmorRiderParts.restore(MixinUtil.<PlayerModel>self(this));
+        PowerArmorRiderParts.restore(MixinUtil.self(this));
     }
 
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("TAIL"))

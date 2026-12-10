@@ -30,7 +30,6 @@ import java.util.function.Predicate;
 
 import mod.azure.atomicdawn.AtomicDawn;
 
-@SuppressWarnings("MagicConstant")
 public final class CampBlueprintService {
 
     private record PlannedPart(

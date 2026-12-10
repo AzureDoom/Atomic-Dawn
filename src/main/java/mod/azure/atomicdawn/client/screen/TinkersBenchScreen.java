@@ -306,7 +306,7 @@ public class TinkersBenchScreen extends ADContainerScreen<TinkersBenchMenu> {
         var width = costWidth() - 8;
         for (var i = costScroll; i < Math.min(cost.size(), costScroll + MAX_COST_LINES); i++) {
             var entry = cost.get(i);
-            var icon = entry.ingredient().items().findFirst().map(ItemStack::new).orElse(ItemStack.EMPTY);
+            var icon = entry.ingredient().getValues().stream().findFirst().map(ItemStack::new).orElse(ItemStack.EMPTY);
             var have = WeaponModding.count(minecraft.player, entry);
             var line = Component.literal(entry.count() + "× ")
                 .append(icon.getHoverName())
