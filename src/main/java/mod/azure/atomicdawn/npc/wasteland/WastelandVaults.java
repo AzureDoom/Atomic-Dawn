@@ -18,6 +18,7 @@ import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.helper.ADEntityUtil;
 import mod.azure.atomicdawn.helper.ADWorldgenUtil;
 import mod.azure.atomicdawn.registry.ADEntities;
+import mod.azure.atomicdawn.worldgen.structure.SurfaceApproachPiece;
 
 public final class WastelandVaults {
 
@@ -73,7 +74,7 @@ public final class WastelandVaults {
         var low = Math.min(config.VAULT_DWELLERS_MIN, config.VAULT_DWELLERS_MAX);
         var high = Math.max(config.VAULT_DWELLERS_MIN, config.VAULT_DWELLERS_MAX);
         var inside = low + random.nextInt(high - low + 1);
-        var pieces = start.getPieces();
+        var pieces = start.getPieces().stream().filter(piece -> !(piece instanceof SurfaceApproachPiece)).toList();
         for (var i = 0; i < inside && !pieces.isEmpty(); i++) {
             var piece = pieces.get(random.nextInt(pieces.size()));
             var spot = interiorSpot(level, piece.getBoundingBox(), random);

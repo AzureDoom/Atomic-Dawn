@@ -1,10 +1,6 @@
 {
   "structures": [
     {
-      "structure": "atomicdawn:ash_heap/abandoned_mine_entrance",
-      "weight": 2
-    },
-    {
       "structure": "atomicdawn:ash_heap/collapsed_mining_shack",
       "weight": 3
     },

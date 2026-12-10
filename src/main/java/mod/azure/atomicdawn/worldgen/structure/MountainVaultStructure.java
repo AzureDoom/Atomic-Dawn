@@ -108,7 +108,7 @@ public class MountainVaultStructure extends Structure {
                 DimensionPadding.ZERO,
                 LiquidSettings.IGNORE_WATERLOGGING
             );
-            if (stub.isEmpty() || !slopes.contains(predictedFacing(stub.get().position(), origin))) {
+            if (stub.isEmpty()) {
                 continue;
             }
             var builder = stub.get().getPiecesBuilder();
@@ -127,10 +127,17 @@ public class MountainVaultStructure extends Structure {
             var box = start.getBoundingBox();
             int offsetY = frontY - 1 - (box.minY() + floorOffset);
             builder.build().pieces().forEach(piece -> piece.move(0, offsetY, 0));
-            if (!buried(context, pieces)) {
+            if (pieces.size() < 2 || !buried(context, pieces)) {
                 continue;
             }
             var center = start.getBoundingBox().getCenter();
+            var facing = start.getRotation().rotate(Direction.NORTH);
+            var front = SurfaceApproachPiece.frontOf(start.getBoundingBox(), facing, frontY);
+            var approach = SurfaceApproachPiece.create(context, front, facing, 16, 4, pieces);
+            if (approach.isEmpty()) {
+                continue;
+            }
+            builder.addPiece(approach.get());
             return Optional.of(
                 new GenerationStub(
                     new BlockPos(center.getX(), frontY, center.getZ()),
@@ -139,18 +146,6 @@ public class MountainVaultStructure extends Structure {
             );
         }
         return Optional.empty();
-    }
-
-    private static Direction predictedFacing(BlockPos center, BlockPos origin) {
-        var dx = center.getX() - origin.getX();
-        var dz = center.getZ() - origin.getZ();
-        Rotation rotation;
-        if (dx >= 0) {
-            rotation = dz >= 0 ? Rotation.NONE : Rotation.COUNTERCLOCKWISE_90;
-        } else {
-            rotation = dz >= 0 ? Rotation.CLOCKWISE_90 : Rotation.CLOCKWISE_180;
-        }
-        return rotation.rotate(Direction.NORTH);
     }
 
     private Set<Direction> slopes(GenerationContext context, BlockPos origin) {
@@ -169,8 +164,7 @@ public class MountainVaultStructure extends Structure {
         var facing = rotation.rotate(Direction.NORTH);
         var box = start.getBoundingBox();
         var center = new BlockPos(box.getCenter().getX(), 0, box.getCenter().getZ());
-        var halfDepth = (facing.getAxis() == Direction.Axis.X ? box.getXSpan() : box.getZSpan()) / 2;
-        var front = center.relative(facing, Math.max(1, halfDepth - 2));
+        var front = SurfaceApproachPiece.frontOf(box, facing, 0).relative(facing, 5);
         var frontY = height(context, front);
         if (frontY <= context.chunkGenerator().getSeaLevel() + 2) {
             return Optional.empty();
@@ -191,7 +185,14 @@ public class MountainVaultStructure extends Structure {
         for (var i = 1; i < pieces.size(); i++) {
             var box = pieces.get(i).getBoundingBox();
             var center = box.getCenter();
-            if (height(context, new BlockPos(center.getX(), 0, center.getZ())) < box.maxY()) {
+            for (var x = box.minX(); x <= box.maxX(); x += Math.max(1, box.getXSpan() - 1)) {
+                for (var z = box.minZ(); z <= box.maxZ(); z += Math.max(1, box.getZSpan() - 1)) {
+                    if (height(context, new BlockPos(x, 0, z)) <= box.maxY() + 1) {
+                        return false;
+                    }
+                }
+            }
+            if (height(context, center) <= box.maxY() + 1) {
                 return false;
             }
         }

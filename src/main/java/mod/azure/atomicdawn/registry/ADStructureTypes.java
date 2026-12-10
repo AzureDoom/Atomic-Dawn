@@ -26,10 +26,13 @@ import mod.azure.atomicdawn.worldgen.structure.CraterStructure;
 import mod.azure.atomicdawn.worldgen.structure.DryLandStructure;
 import mod.azure.atomicdawn.worldgen.structure.FissurePiece;
 import mod.azure.atomicdawn.worldgen.structure.FissureStructure;
+import mod.azure.atomicdawn.worldgen.structure.MineCoverPiece;
+import mod.azure.atomicdawn.worldgen.structure.MineStructure;
 import mod.azure.atomicdawn.worldgen.structure.MountainVaultStructure;
 import mod.azure.atomicdawn.worldgen.structure.PittWorksPiece;
 import mod.azure.atomicdawn.worldgen.structure.PittWorksStructure;
 import mod.azure.atomicdawn.worldgen.structure.RoadStructure;
+import mod.azure.atomicdawn.worldgen.structure.SurfaceApproachPiece;
 import mod.azure.atomicdawn.worldgen.structure.ToxicCavePiece;
 import mod.azure.atomicdawn.worldgen.structure.ToxicCaveStructure;
 
@@ -43,6 +46,11 @@ public final class ADStructureTypes {
 
     public static final DeferredHolder<StructureType<?>, StructureType<MountainVaultStructure>> MOUNTAIN_VAULT =
         REGISTER.register("mountain_vault", () -> () -> MountainVaultStructure.CODEC);
+
+    public static final DeferredHolder<StructureType<?>, StructureType<MineStructure>> MINE = REGISTER.register(
+        "mine",
+        () -> () -> MineStructure.CODEC
+    );
 
     public static final DeferredHolder<StructureType<?>, StructureType<FissureStructure>> FISSURE = REGISTER.register(
         "fissure",
@@ -82,6 +90,16 @@ public final class ADStructureTypes {
     public static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(
         Registries.STRUCTURE_PIECE,
         AtomicDawn.MOD_ID
+    );
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> SURFACE_APPROACH_PIECE = PIECES.register(
+        "surface_approach",
+        () -> (ignored, tag) -> new SurfaceApproachPiece(tag)
+    );
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> MINE_COVER_PIECE = PIECES.register(
+        "mine_cover",
+        () -> (ignored, tag) -> new MineCoverPiece(tag)
     );
 
     public static final DeferredHolder<StructurePieceType, StructurePieceType> FISSURE_PIECE = PIECES.register(
