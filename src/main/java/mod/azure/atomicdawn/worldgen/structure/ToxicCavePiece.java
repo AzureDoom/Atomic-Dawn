@@ -18,6 +18,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import org.jetbrains.annotations.NotNull;
 
 import mod.azure.atomicdawn.helper.ADSerialization;
+import mod.azure.atomicdawn.radiation.IrradiatedWater;
 import mod.azure.atomicdawn.registry.ADBlocks;
 import mod.azure.atomicdawn.registry.ADStructureTypes;
 
@@ -105,6 +106,7 @@ public class ToxicCavePiece extends StructurePiece {
     ) {
         prepare();
         var cursor = new BlockPos.MutableBlockPos();
+        var water = IrradiatedWater.mask();
         var waterLevel = centerY - Math.round(radiusY * 0.45F);
         var minX = Math.max(box.minX(), boundingBox.minX());
         var maxX = Math.min(box.maxX(), boundingBox.maxX());
@@ -134,19 +136,21 @@ public class ToxicCavePiece extends StructurePiece {
                         continue;
                     }
                     if (distance < 1F) {
-                        carve(level, box, cursor, x, y, z, flat, waterLevel);
+                        carve(level, box, cursor, water, x, y, z, flat, waterLevel);
                     } else if (y <= waterLevel + 1 || shellable(state)) {
                         set(level, box, cursor, shellState(x, y, z));
                     }
                 }
             }
         }
+        IrradiatedWater.paint(level, chunkPos, water);
     }
 
     private void carve(
         WorldGenLevel level,
         BoundingBox box,
         BlockPos.MutableBlockPos cursor,
+        IrradiatedWater.Mask water,
         int x,
         int y,
         int z,
@@ -154,7 +158,10 @@ public class ToxicCavePiece extends StructurePiece {
         int waterLevel
     ) {
         if (y <= waterLevel) {
-            set(level, box, cursor, ADBlocks.IRRADIATED_WATER.get().defaultBlockState());
+            set(level, box, cursor, Blocks.WATER.defaultBlockState());
+            if (box.isInside(cursor)) {
+                water.add(cursor);
+            }
             return;
         }
         var below = (y - 0.5F - centerY) / radiusY;

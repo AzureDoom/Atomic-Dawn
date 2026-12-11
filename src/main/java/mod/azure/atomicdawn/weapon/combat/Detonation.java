@@ -13,10 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -30,8 +26,8 @@ import mod.azure.atomicdawn.helper.ADRegistryUtil;
 import mod.azure.atomicdawn.network.NukeExplosionPayload;
 import mod.azure.atomicdawn.radiation.BlastZoneService;
 import mod.azure.atomicdawn.radiation.FalloutCloudEntity;
+import mod.azure.atomicdawn.radiation.IrradiatedWater;
 import mod.azure.atomicdawn.radiation.RadiationService;
-import mod.azure.atomicdawn.registry.ADBlocks;
 import mod.azure.atomicdawn.registry.ADDamageTypes;
 import mod.azure.atomicdawn.registry.ADSounds;
 import mod.azure.atomicdawn.weapon.action.WeaponActions;
@@ -167,47 +163,13 @@ public final class Detonation {
     }
 
     public static void irradiateWater(ServerLevel level, BlockPos center, double radius) {
-        if (radius <= 0) {
-            return;
-        }
-        var r = (int) Math.ceil(radius);
-        var radiusSq = radius * radius;
-        var target = ADBlocks.IRRADIATED_WATER.get().defaultBlockState();
-        var cursor = new BlockPos.MutableBlockPos();
-        for (var dx = -r; dx <= r; dx++) {
-            for (var dy = -r; dy <= r; dy++) {
-                for (var dz = -r; dz <= r; dz++) {
-                    if (dx * dx + dy * dy + dz * dz > radiusSq) {
-                        continue;
-                    }
-                    cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
-                    if (!level.isLoaded(cursor)) {
-                        continue;
-                    }
-                    if (
-                        AtomicDawn.CONFIG.common.settlement.camp.claims.CAMP_PROTECT_EXPLOSIONS
-                            && CampManager.claimAt(level.getServer(), level.dimension(), cursor).isPresent()
-                    ) {
-                        continue;
-                    }
-                    if (CampManager.shieldsNuclearRadiation(level, cursor)) {
-                        continue;
-                    }
-                    var state = level.getBlockState(cursor);
-                    if (!state.is(Blocks.WATER)) {
-                        continue;
-                    }
-                    var fluid = state.getFluidState();
-                    if (!fluid.is(Fluids.WATER) && !fluid.is(Fluids.FLOWING_WATER)) {
-                        continue;
-                    }
-                    level.setBlock(
-                        cursor,
-                        target.setValue(LiquidBlock.LEVEL, state.getValue(LiquidBlock.LEVEL)),
-                        Block.UPDATE_CLIENTS
-                    );
-                }
-            }
-        }
+        var protectClaims = AtomicDawn.CONFIG.common.settlement.camp.claims.CAMP_PROTECT_EXPLOSIONS;
+        IrradiatedWater.irradiate(
+            level,
+            center,
+            radius,
+            pos -> !(protectClaims && CampManager.claimAt(level.getServer(), level.dimension(), pos).isPresent())
+                && !CampManager.shieldsNuclearRadiation(level, pos)
+        );
     }
 }

@@ -19,7 +19,6 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.ghoul.GhoulService;
 import mod.azure.atomicdawn.helper.ADWorldgenUtil;
-import mod.azure.atomicdawn.registry.ADFluids;
 import mod.azure.atomicdawn.worldgen.ADBiomes;
 
 @SuppressWarnings("unused")
@@ -49,10 +48,12 @@ public final class RadiationEvents {
         if ((living.tickCount + living.getId()) % 20 != 0) {
             return;
         }
-        var type = ADFluids.IRRADIATED_WATER_TYPE.value();
-        if (living.isInFluidType(type)) {
-            var rate = (float) AtomicDawn.CONFIG.common.survival.radiation.water.RAD_WATER_RADS_PER_SECOND;
-            RadiationService.expose(living, living.isEyeInFluidType(type) ? rate * 2F : rate);
+        var irradiated = IrradiatedWater.exposure(
+            living,
+            (float) AtomicDawn.CONFIG.common.survival.radiation.water.RAD_WATER_RADS_PER_SECOND
+        );
+        if (irradiated > 0F) {
+            RadiationService.expose(living, irradiated);
         }
         if (living instanceof Player player) {
             RadStormService.sync(player);

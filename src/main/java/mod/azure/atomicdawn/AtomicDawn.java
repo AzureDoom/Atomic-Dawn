@@ -75,8 +75,6 @@ public final class AtomicDawn {
 
     public AtomicDawn(IEventBus modBus, ModContainer container) {
         ADDataComponents.REGISTER.register(modBus);
-        ADFluids.TYPES.register(modBus);
-        ADFluids.FLUIDS.register(modBus);
         ADBlocks.REGISTER.register(modBus);
         ADEntities.REGISTER.register(modBus);
         ADMobEffects.REGISTER.register(modBus);

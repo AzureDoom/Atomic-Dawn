@@ -2,9 +2,7 @@ package mod.azure.atomicdawn.registry;
 
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -205,12 +203,6 @@ public final class ADItems {
         "feral_stabilizer",
         FeralStabilizerItem::new,
         FeralStabilizerItem::properties
-    );
-
-    public static final DeferredItem<BucketItem> IRRADIATED_WATER_BUCKET = REGISTER.registerItem(
-        "irradiated_water_bucket",
-        properties -> new BucketItem(ADFluids.IRRADIATED_WATER.get(), properties),
-        properties -> properties.craftRemainder(Items.BUCKET).stacksTo(1)
     );
 
     public static final DeferredItem<WaterItem> DIRTY_WATER = REGISTER.registerItem(

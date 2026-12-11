@@ -1,0 +1,28 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.8,
+  "downfall": 0.4,
+  "effects": {
+    "water_color": 6013494,
+    "water_fog_color": 3701279,
+    "grass_color": 9281596,
+    "foliage_color": 8031029,
+    "dry_foliage_color": 10129237,
+    "fog_color": 12638463,
+    "sky_color": 7907327
+  },
+  "carvers": [],
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

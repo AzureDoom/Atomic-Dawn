@@ -21,6 +21,7 @@ import org.jetbrains.annotations.NotNull;
 
 import mod.azure.atomicdawn.block.WasteBarrelBlock;
 import mod.azure.atomicdawn.helper.ADSerialization;
+import mod.azure.atomicdawn.radiation.IrradiatedWater;
 import mod.azure.atomicdawn.registry.ADBlocks;
 import mod.azure.atomicdawn.registry.ADStructureTypes;
 
@@ -125,6 +126,7 @@ public class CraterPiece extends StructurePiece {
     ) {
         prepare();
         var cursor = new BlockPos.MutableBlockPos();
+        var water = IrradiatedWater.mask();
         var waterLevel = centerY - Math.round(depth * 0.45F);
         var minX = Math.max(box.minX(), boundingBox.minX());
         var maxX = Math.min(box.maxX(), boundingBox.maxX());
@@ -171,7 +173,10 @@ public class CraterPiece extends StructurePiece {
                 }
                 if (pooled) {
                     for (var y = target + 1; y <= waterLevel; y++) {
-                        set(level, box, cursor.set(x, y, z), ADBlocks.IRRADIATED_WATER.get().defaultBlockState());
+                        set(level, box, cursor.set(x, y, z), Blocks.WATER.defaultBlockState());
+                        if (box.isInside(cursor)) {
+                            water.add(cursor);
+                        }
                     }
                 } else if (r < 0.85F && hash(x, target, z, 6) < 0.04F) {
                     set(level, box, cursor.set(x, target + 1, z), ADBlocks.TOXIC_SLUDGE.get().defaultBlockState());
@@ -180,6 +185,7 @@ public class CraterPiece extends StructurePiece {
                 }
             }
         }
+        IrradiatedWater.paint(level, chunkPos, water);
     }
 
     private int surface(WorldGenLevel level, BlockPos.MutableBlockPos cursor, int x, int z) {

@@ -8,25 +8,22 @@ import net.minecraft.world.level.material.FluidState;
 
 import mod.azure.atomicdawn.helper.ADWorldgenUtil;
 import mod.azure.atomicdawn.radiation.BlastZoneService;
-import mod.azure.atomicdawn.registry.ADFluids;
+import mod.azure.atomicdawn.radiation.IrradiatedWater;
 import mod.azure.atomicdawn.worldgen.ADBiomes;
 
 public final class DirtyWater {
 
     private DirtyWater() {}
 
-    public static boolean isIrradiated(FluidState fluid) {
-        return fluid.is(ADFluids.IRRADIATED_WATER.get()) || fluid.is(ADFluids.FLOWING_IRRADIATED_WATER.get());
+    public static boolean isIrradiated(Level level, BlockPos pos, FluidState fluid) {
+        return IrradiatedWater.isIrradiated(level, pos, fluid);
     }
 
     public static boolean isDirty(Level level, BlockPos pos, FluidState fluid) {
-        if (isIrradiated(fluid)) {
-            return true;
-        }
         if (!fluid.is(FluidTags.WATER)) {
             return false;
         }
-        if (ADWorldgenUtil.biomeIs(level, pos, ADBiomes.WASTELAND)) {
+        if (isIrradiated(level, pos, fluid) || ADWorldgenUtil.biomeIs(level, pos, ADBiomes.WASTELAND)) {
             return true;
         }
         return level instanceof ServerLevel serverLevel && BlastZoneService.inZone(serverLevel, pos);

@@ -52,7 +52,7 @@ public final class DrinkPromptClient {
         target = SourceDrinking.target(player);
         if (target != null) {
             var fluid = minecraft.level.getFluidState(target);
-            irradiated = DirtyWater.isIrradiated(fluid);
+            irradiated = DirtyWater.isIrradiated(minecraft.level, target, fluid);
             dirty = !irradiated && DirtyWater.isDirty(minecraft.level, target, fluid);
         }
     }

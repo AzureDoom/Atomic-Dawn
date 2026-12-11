@@ -63,7 +63,6 @@ public final class ADCreativeTabs {
                 filtered.accept(ADItems.FERAL_STABILIZER.get());
                 filtered.accept(ADItems.NPC_WAND.get());
                 ADItems.SERUMS.values().forEach(serum -> filtered.accept(serum.get()));
-                filtered.accept(ADItems.IRRADIATED_WATER_BUCKET.get());
                 ADItems.JUNK.values().forEach(junk -> filtered.accept(junk.get()));
                 filtered.accept(ADItems.POWER_ARMOR_STATION.get());
                 filtered.accept(ADItems.WEAPONS_WORKBENCH.get());

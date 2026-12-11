@@ -39,7 +39,7 @@ public final class SourceDrinking {
     }
 
     public static boolean drinkable(FluidState fluid) {
-        return fluid.isSource() && (fluid.is(FluidTags.WATER) || DirtyWater.isIrradiated(fluid));
+        return fluid.isSource() && fluid.is(FluidTags.WATER);
     }
 
     public static @Nullable BlockPos target(Player player) {
@@ -81,7 +81,7 @@ public final class SourceDrinking {
 
         ThirstService.drink(player, AtomicDawn.CONFIG.common.survival.thirst.drinks.SOURCE_DRINK_THIRST);
         var consumables = AtomicDawn.CONFIG.common.survival.radiation.consumables;
-        var rads = DirtyWater.isIrradiated(fluid)
+        var rads = DirtyWater.isIrradiated(level, pos, fluid)
             ? consumables.SOURCE_DRINK_IRRADIATED_RADS
             : DirtyWater.isDirty(level, pos, fluid) ? consumables.SOURCE_DRINK_RADS : 0.0;
         if (rads > 0.0) {

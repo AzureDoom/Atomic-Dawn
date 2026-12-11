@@ -1,10 +1,7 @@
 package mod.azure.atomicdawn.registry;
 
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -107,12 +104,6 @@ public final class ADBlocks {
             .isViewBlocking((ignored, ignored2, ignored3, ignored4) -> false)
             .isSuffocating((ignored, ignored2, ignored3) -> false)
             .pushReaction(PushReaction.IMMOVEABLE)
-    );
-
-    public static final DeferredBlock<LiquidBlock> IRRADIATED_WATER = REGISTER.registerBlock(
-        "irradiated_water",
-        properties -> new LiquidBlock(ADFluids.IRRADIATED_WATER.get(), properties),
-        () -> BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).lightLevel(ignored -> 2)
     );
 
     public static final DeferredBlock<PipBoyLightBlock> PIPBOY_LIGHT = REGISTER.registerBlock(

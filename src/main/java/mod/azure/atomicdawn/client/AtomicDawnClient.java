@@ -10,7 +10,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -22,7 +21,6 @@ import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.armor.ArmorSet;
 import mod.azure.atomicdawn.client.camp.CampWorkshopHud;
 import mod.azure.atomicdawn.client.effect.NukeEffects;
-import mod.azure.atomicdawn.client.fluid.IrradiatedWaterClient;
 import mod.azure.atomicdawn.client.ghoul.GhoulClient;
 import mod.azure.atomicdawn.client.ghoul.GhoulHud;
 import mod.azure.atomicdawn.client.hud.PartyHud;
@@ -77,7 +75,6 @@ import mod.azure.atomicdawn.client.vats.VatsHud;
 import mod.azure.atomicdawn.client.weapon.ScopeClient;
 import mod.azure.atomicdawn.registry.ADBlockEntities;
 import mod.azure.atomicdawn.registry.ADEntities;
-import mod.azure.atomicdawn.registry.ADFluids;
 import mod.azure.atomicdawn.registry.ADItems;
 import mod.azure.atomicdawn.registry.ADMenus;
 
@@ -238,11 +235,5 @@ public final class AtomicDawnClient {
         event.registerItem(WeaponClientExtensions.INSTANCE, ADItems.weapons().toArray(Item[]::new));
         event.registerItem(MedicalClientExtensions.STIMPAK, ADItems.STIMPAK.get());
         event.registerItem(MedicalClientExtensions.DOCTORS_BAG, ADItems.DOCTORS_BAG.get());
-        event.registerFluidType(IrradiatedWaterClient.EXTENSIONS, ADFluids.IRRADIATED_WATER_TYPE.get());
-    }
-
-    @SubscribeEvent
-    public static void onRegisterFluidModels(RegisterFluidModelsEvent event) {
-        IrradiatedWaterClient.registerModel(event);
     }
 }
