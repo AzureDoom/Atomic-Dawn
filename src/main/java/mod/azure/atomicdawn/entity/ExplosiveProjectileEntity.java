@@ -159,7 +159,7 @@ public class ExplosiveProjectileEntity extends ThrowableProjectile {
     }
 
     @Override
-    protected void onHit(@NotNull HitResult result) {
+    public void onHit(@NotNull HitResult result) {
         if (!level().isClientSide()) {
             detonate(result.getLocation());
         }

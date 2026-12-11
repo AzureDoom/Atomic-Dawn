@@ -31,6 +31,7 @@ public class WeaponItemRenderer extends AzItemRenderer {
                 .disableAnimationInContexts(ItemDisplayContext.GUI, ItemDisplayContext.FIXED, ItemDisplayContext.GROUND)
                 .addRenderLayer(new FirstPersonArmLayer(false))
                 .addRenderLayer(new LaserMuzzleLayer())
+                .addRenderLayer(new FatManHandoffLayer())
                 .setPrerenderEntry(context -> {
                     WeaponModelParts.applyVisibility(
                         context.animatable(),

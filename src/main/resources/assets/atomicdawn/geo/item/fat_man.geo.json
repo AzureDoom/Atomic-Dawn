@@ -38,6 +38,15 @@
           ]
         },
         {
+          "name": "munition_release",
+          "parent": "weapon",
+          "pivot": [
+            26.59595,
+            8.40582,
+            0
+          ]
+        },
+        {
           "name": "main_chassis",
           "parent": "weapon",
           "pivot": [

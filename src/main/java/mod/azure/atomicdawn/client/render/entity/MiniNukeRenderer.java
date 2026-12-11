@@ -14,6 +14,7 @@ import net.minecraft.util.Mth;
 import java.util.UUID;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.client.render.FatManHandoffLayer;
 import mod.azure.atomicdawn.entity.ExplosiveProjectileEntity;
 
 public class MiniNukeRenderer extends AzEntityRenderer<ExplosiveProjectileEntity> {
@@ -56,9 +57,14 @@ public class MiniNukeRenderer extends AzEntityRenderer<ExplosiveProjectileEntity
         ) {
             var yaw = Mth.rotLerp(partialTick, animatable.yRotO, animatable.getYRot());
             var pitch = Mth.lerp(partialTick, animatable.xRotO, animatable.getXRot());
+
+            FatManHandoffLayer.align(animatable, poseStack, partialTick);
+
             poseStack.translate(0, 0.25, 0);
             poseStack.rotate(Axis.YP.rotationDegrees(180F - yaw));
             poseStack.rotate(Axis.XP.rotationDegrees(-pitch));
+            poseStack.rotate(Axis.YP.rotationDegrees(180F));
+            poseStack.scale(1F / 1.9F, 1F / 1.9F, 1F / 1.9F);
         }
     }
 }

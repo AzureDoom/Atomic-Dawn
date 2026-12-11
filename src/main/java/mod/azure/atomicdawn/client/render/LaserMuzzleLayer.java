@@ -72,6 +72,11 @@ public final class LaserMuzzleLayer implements AzRenderLayer<UUID, ItemStack> {
         if (minecraft.level == null) {
             return;
         }
+        LaserBeamRenderer.captureMuzzle(stack, first, worldPosition(first, point));
+    }
+
+    static Vec3 worldPosition(boolean first, Vector3f point) {
+        var minecraft = Minecraft.getInstance();
         var camera = minecraft.gameRenderer.mainCamera();
         Vec3 offset;
         if (first && minecraft.player != null) {
@@ -106,6 +111,6 @@ public final class LaserMuzzleLayer implements AzRenderLayer<UUID, ItemStack> {
         } else {
             offset = new Vec3(point.x, point.y, point.z);
         }
-        LaserBeamRenderer.captureMuzzle(stack, first, camera.position().add(offset));
+        return camera.position().add(offset);
     }
 }

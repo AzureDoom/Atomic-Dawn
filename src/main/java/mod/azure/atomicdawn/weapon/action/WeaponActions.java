@@ -23,6 +23,7 @@ import mod.azure.atomicdawn.pipboy.PipBoyService;
 import mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorEffectType;
 import mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorUpgradeEvents;
 import mod.azure.atomicdawn.registry.ADAttachments;
+import mod.azure.atomicdawn.registry.ADItems;
 import mod.azure.atomicdawn.registry.ADSounds;
 import mod.azure.atomicdawn.special.SpecialStatResolver;
 import mod.azure.atomicdawn.weapon.action.ShooterState.ReloadPhase;
@@ -140,6 +141,9 @@ public final class WeaponActions {
         var level = player.level();
         var shooter = shooter(player);
         var now = level.getGameTime();
+        if (shooter.pendingLaunch != null) {
+            return false;
+        }
         shooter.lastChargeMultiplier = multiplier;
         if (
             now < shooter.drawReadyTick || now
@@ -212,7 +216,22 @@ public final class WeaponActions {
             var accuracy = definition.accuracy();
             var cone = SpreadModel.coneDegrees(player, definition, shooter.bloom, aiming);
             var aimAt = vatsShot != null ? VatsActions.spendForProjectile(player, definition, shooter, vatsShot) : null;
-            ProjectileLauncher.launch(level, player, stack, definition, damageMultiplier, cone, aimAt);
+            if (stack.is(ADItems.FAT_MAN.get())) {
+                var shotDirection = aimAt == null
+                    ? SpreadModel.randomDirection(player.getViewVector(1F), cone, player.getRandom())
+                    : null;
+                shooter.pendingLaunch = new ProjectileLauncher.PendingLaunch(
+                    level,
+                    now + 5,
+                    stack.copy(),
+                    definition,
+                    damageMultiplier,
+                    shotDirection,
+                    aimAt
+                );
+            } else {
+                ProjectileLauncher.launch(level, player, stack, definition, damageMultiplier, cone, aimAt);
+            }
             shooter.bloom = Math.min(accuracy.maxBloom(), shooter.bloom + accuracy.bloomPerShot());
             used = true;
         } else if (vatsShot != null) {
@@ -263,7 +282,9 @@ public final class WeaponActions {
         }
         var shooter = shooter(player);
         var now = level.getGameTime();
-        if (shooter.isReloading() || shooter.triggerHeld || now < shooter.drawReadyTick) {
+        if (
+            shooter.pendingLaunch != null || shooter.isReloading() || shooter.triggerHeld || now < shooter.drawReadyTick
+        ) {
             return;
         }
 
@@ -474,7 +495,10 @@ public final class WeaponActions {
             return;
         }
         var shooter = shooter(player);
-        if (shooter.isReloading() || shooter.aiming || player.level().getGameTime() < shooter.drawReadyTick) {
+        if (
+            shooter.pendingLaunch != null || shooter.isReloading() || shooter.aiming
+                || player.level().getGameTime() < shooter.drawReadyTick
+        ) {
             return;
         }
         WeaponAnimations.inspect(player, stack);
@@ -496,6 +520,16 @@ public final class WeaponActions {
         var shooter = shooter(player);
         var level = player.level();
         var now = level.getGameTime();
+
+        if (shooter.pendingLaunch != null) {
+            var pending = shooter.pendingLaunch;
+            if (!player.isAlive() || player.isSpectator() || pending.level() != level) {
+                shooter.pendingLaunch = null;
+            } else if (now >= pending.releaseTick()) {
+                shooter.pendingLaunch = null;
+                pending.release(player);
+            }
+        }
 
         trackDraw(player, shooter, now);
         VatsActions.tick(player, shooter, now);

@@ -6,6 +6,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 import mod.azure.atomicdawn.vats.BodyPart;
+import mod.azure.atomicdawn.weapon.combat.ProjectileLauncher;
 
 @SuppressWarnings("unused")
 public final class ShooterState {
@@ -57,6 +58,9 @@ public final class ShooterState {
     float lastChargeMultiplier = 1F;
 
     long nextBashTick;
+
+    @Nullable
+    ProjectileLauncher.PendingLaunch pendingLaunch;
 
     private int killStreak;
 

@@ -1608,7 +1608,7 @@ public class ADConfig {
                     )
                     @Configurable
                     @Configurable.Synchronized
-                    public boolean EXPLOSIONS_BREAK_BLOCKS = true;
+                    public boolean EXPLOSIONS_BREAK_BLOCKS = false;
 
                     @Comment(
                         "Radius in blocks around a nuclear detonation in which water turns into irradiated water (0 disables)."
