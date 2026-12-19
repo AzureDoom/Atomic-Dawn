@@ -97,6 +97,7 @@ public final class ADNetwork {
         registrar.playToClient(PipBoyStatsPayload.TYPE, PipBoyStatsPayload.STREAM_CODEC);
         registrar.playToClient(PipBoyNotificationPayload.TYPE, PipBoyNotificationPayload.STREAM_CODEC);
         registrar.playToClient(NukeExplosionPayload.TYPE, NukeExplosionPayload.STREAM_CODEC);
+        registrar.playToClient(SkylineStormPayload.TYPE, SkylineStormPayload.STREAM_CODEC);
         registrar.playToClient(LaserBeamPayload.TYPE, LaserBeamPayload.STREAM_CODEC);
         registrar.playToClient(DynamicLightPayload.TYPE, DynamicLightPayload.STREAM_CODEC);
         registrar.playToClient(VatsShotPayload.TYPE, VatsShotPayload.STREAM_CODEC);

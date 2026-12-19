@@ -12,15 +12,15 @@ import mod.azure.atomicdawn.AtomicDawn;
 
 public final class SkylineVortexTextures {
 
-    public static final Identifier VORTEX = AtomicDawn.id("dynamic/skyline_vortex");
-
-    public static final Identifier WISPS = AtomicDawn.id("dynamic/skyline_wisps");
+    public static final Identifier STORM = AtomicDawn.id("dynamic/skyline_storm");
 
     public static final Identifier HAZE = AtomicDawn.id("dynamic/skyline_haze");
 
     private static final int VORTEX_SIZE = 768;
 
-    private static final int WISP_SIZE = 512;
+    public static final float VORTEX_U = 0F;
+
+    public static final float WISPS_U = 0.5F;
 
     private static final int HAZE_HEIGHT = 64;
 
@@ -51,7 +51,7 @@ public final class SkylineVortexTextures {
         }
         if (pending == null) {
             pending = CompletableFuture.supplyAsync(
-                () -> new int[][] { vortex(), wisps(), haze() }
+                () -> new int[][] { atlas(vortex(), wisps()), haze() }
             );
             return false;
         }
@@ -60,9 +60,8 @@ public final class SkylineVortexTextures {
         }
         try {
             var pixels = pending.join();
-            upload(VORTEX, VORTEX_SIZE, VORTEX_SIZE, pixels[0]);
-            upload(WISPS, WISP_SIZE, WISP_SIZE, pixels[1]);
-            upload(HAZE, 4, HAZE_HEIGHT, pixels[2]);
+            upload(STORM, VORTEX_SIZE * 2, VORTEX_SIZE, pixels[0]);
+            upload(HAZE, 4, HAZE_HEIGHT, pixels[1]);
             ready = true;
         } catch (RuntimeException exception) {
             AtomicDawn.LOGGER.error("Failed to build Skyline Valley sky textures", exception);
@@ -77,8 +76,7 @@ public final class SkylineVortexTextures {
             return;
         }
         var manager = Minecraft.getInstance().getTextureManager();
-        manager.release(VORTEX);
-        manager.release(WISPS);
+        manager.release(STORM);
         manager.release(HAZE);
         ready = false;
         pending = null;
@@ -94,6 +92,16 @@ public final class SkylineVortexTextures {
         }
         texture.upload();
         Minecraft.getInstance().getTextureManager().register(id, texture);
+    }
+
+    private static int[] atlas(int[] vortex, int[] wisps) {
+        var width = VORTEX_SIZE * 2;
+        var out = new int[width * VORTEX_SIZE];
+        for (var y = 0; y < VORTEX_SIZE; y++) {
+            System.arraycopy(vortex, y * VORTEX_SIZE, out, y * width, VORTEX_SIZE);
+            System.arraycopy(wisps, y * VORTEX_SIZE, out, y * width + VORTEX_SIZE, VORTEX_SIZE);
+        }
+        return out;
     }
 
     private static int[] vortex() {
@@ -159,14 +167,14 @@ public final class SkylineVortexTextures {
 
     private static int[] wisps() {
         var noise = new Noise(4242L);
-        var out = new int[SkylineVortexTextures.WISP_SIZE * SkylineVortexTextures.WISP_SIZE];
-        for (var py = 0; py < SkylineVortexTextures.WISP_SIZE; py++) {
-            for (var px = 0; px < SkylineVortexTextures.WISP_SIZE; px++) {
-                var x = (px + 0.5) / SkylineVortexTextures.WISP_SIZE * 2.0 - 1.0;
-                var y = (py + 0.5) / SkylineVortexTextures.WISP_SIZE * 2.0 - 1.0;
+        var out = new int[VORTEX_SIZE * VORTEX_SIZE];
+        for (var py = 0; py < VORTEX_SIZE; py++) {
+            for (var px = 0; px < VORTEX_SIZE; px++) {
+                var x = (px + 0.5) / VORTEX_SIZE * 2.0 - 1.0;
+                var y = (py + 0.5) / VORTEX_SIZE * 2.0 - 1.0;
                 var r = Math.sqrt(x * x + y * y);
                 if (r > 1.0) {
-                    out[py * SkylineVortexTextures.WISP_SIZE + px] = 0;
+                    out[py * VORTEX_SIZE + px] = 0;
                     continue;
                 }
                 var twist = 7.5 * Math.pow(1.0 - r, 2.0);
@@ -178,7 +186,7 @@ public final class SkylineVortexTextures {
                 density = clamp01((density - 0.42) * 2.4);
                 var alpha = density * density * 0.63 * smooth(0.12, 0.35, r) * (1.0 - smooth(0.78, 0.99, r));
                 var warm = smooth(0.2, 0.9, r);
-                out[py * SkylineVortexTextures.WISP_SIZE + px] = argb(
+                out[py * VORTEX_SIZE + px] = argb(
                     alpha,
                     mix(250, 236, warm),
                     mix(150, 196, warm),

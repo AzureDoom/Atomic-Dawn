@@ -7,11 +7,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -19,13 +16,15 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
+import java.util.Objects;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.helper.ADWorldgenUtil;
+import mod.azure.atomicdawn.network.SkylineStormPayload;
 import mod.azure.atomicdawn.worldgen.ADBiomes;
-import mod.azure.atomicdawn.worldgen.SkylineStormEvents;
+import mod.azure.atomicdawn.worldgen.SkylineStormSites;
 
 @SuppressWarnings("unused")
 @EventBusSubscriber(modid = AtomicDawn.MOD_ID, value = Dist.CLIENT)
@@ -37,155 +36,135 @@ public final class SkylineSkyRenderer {
 
     private static final int SEGMENTS = 96;
 
-    private static final int HAZE_SEGMENTS = 96;
+    private static final double CLOUD_HEIGHT = 192.33;
+
+    private static final double CEILING_GAP = 8.0;
+
+    private static final float EDGE_FADE_START = 0.5F;
+
+    private static final float MIN_RADIUS = 96F;
+
+    private static final float MAX_RADIUS = 768F;
+
+    private static final float MAX_DOME_RADIUS = 384F;
 
     private static float strength;
 
     private static float previousStrength;
 
+    private static float localStrength;
+
+    private static float previousLocalStrength;
+
     private static ClientLevel sampledLevel;
 
-    private static Vec3 stormCenter;
+    private static @Nullable SkylineStormSites.Site site;
 
-    private static Vec3 targetCenter;
+    private static @Nullable SkylineStormSites.Site pendingSite;
 
-    private static float localBlend;
+    private static boolean swapPending;
 
-    private static float previousLocalBlend;
-
-    private static int scanTicks;
-
-    private static boolean localStorm;
+    private static double ceiling = Double.NaN;
 
     private SkylineSkyRenderer() {}
 
-    private static Vec3 findStorm(ClientLevel level, BlockPos origin, int range) {
-        var samples = new ArrayList<BlockPos>();
-        BlockPos best = null;
-        var bestDistance = Double.MAX_VALUE;
-        var step = 16;
-        var startX = Math.floorDiv(origin.getX() - range, step) * step + step / 2;
-        var startZ = Math.floorDiv(origin.getZ() - range, step) * step + step / 2;
-        for (var x = startX; x <= origin.getX() + range; x += step) {
-            for (var z = startZ; z <= origin.getZ() + range; z += step) {
-                var dx = (double) x - origin.getX();
-                var dz = (double) z - origin.getZ();
-                var distance = dx * dx + dz * dz;
-                if (distance > (double) range * range) {
-                    continue;
-                }
-                var probe = new BlockPos(x, origin.getY(), z);
-                if (!SkylineStormEvents.hasChunkAt(level, probe)) {
-                    continue;
-                }
-                var surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-                probe = new BlockPos(x, surface, z);
-                if (ADWorldgenUtil.biomeIs(level, probe, ADBiomes.SKYLINE_VALLEY)) {
-                    samples.add(probe);
-                    if (distance < bestDistance) {
-                        best = probe;
-                        bestDistance = distance;
-                    }
-                }
-            }
+    public static double ceiling() {
+        return ceiling;
+    }
+
+    public static void onSite(SkylineStormPayload payload) {
+        var incoming = payload.present()
+            ? new SkylineStormSites.Site(payload.x(), payload.z(), payload.radius())
+            : null;
+        if (swapPending ? Objects.equals(incoming, pendingSite) : Objects.equals(incoming, site)) {
+            return;
         }
-        if (best == null) {
-            return null;
+        if (site == null || strength <= 0F) {
+            site = incoming;
+            pendingSite = null;
+            swapPending = false;
+            return;
         }
-        var nearest = best;
-        var nearby = samples.stream().filter(sample -> {
-            var dx = sample.getX() - nearest.getX();
-            var dz = sample.getZ() - nearest.getZ();
-            return dx * dx + dz * dz <= 96 * 96;
-        }).toList();
-        var averageX = nearby.stream().mapToInt(BlockPos::getX).average().orElse(nearest.getX());
-        var averageZ = nearby.stream().mapToInt(BlockPos::getZ).average().orElse(nearest.getZ());
-        var center = nearest;
-        var centerDistance = Double.MAX_VALUE;
-        for (var sample : nearby) {
-            var dx = sample.getX() - averageX;
-            var dz = sample.getZ() - averageZ;
-            var distance = dx * dx + dz * dz;
-            if (distance < centerDistance) {
-                centerDistance = distance;
-                center = sample;
-            }
-        }
-        return Vec3.atCenterOf(center);
+        pendingSite = incoming;
+        swapPending = true;
+    }
+
+    private static double stormY(ClientLevel level) {
+        return CLOUD_HEIGHT;
     }
 
     private static RenderType type(Identifier texture) {
-        return RenderTypes.entityTranslucent(texture);
+        return RenderTypes.eyes(texture);
     }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         var minecraft = Minecraft.getInstance();
         previousStrength = strength;
-        previousLocalBlend = localBlend;
-        var target = 0F;
+        previousLocalStrength = localStrength;
         if (sampledLevel != minecraft.level) {
             sampledLevel = minecraft.level;
-            stormCenter = null;
-            targetCenter = null;
-            localBlend = 0F;
-            previousLocalBlend = 0F;
             strength = 0F;
             previousStrength = 0F;
-            scanTicks = 0;
+            localStrength = 0F;
+            previousLocalStrength = 0F;
+            ceiling = Double.NaN;
         }
-        localStorm = false;
+        if (swapPending && strength <= 0F) {
+            site = pendingSite;
+            pendingSite = null;
+            swapPending = false;
+        }
+        var target = 0F;
+        var localTarget = 0F;
         if (minecraft.level != null && AtomicDawn.CONFIG.client.effects.skyline.SKYLINE_SKY) {
             var camera = minecraft.gameRenderer.mainCamera();
-            var pos = camera.blockPosition();
-            localStorm = ADWorldgenUtil.biomeIs(minecraft.level, pos, ADBiomes.SKYLINE_VALLEY);
-            var range = Math.clamp(minecraft.options.getEffectiveRenderDistance() * 16 - 16, 16, 320);
-            if (scanTicks-- <= 0) {
-                scanTicks = 20;
-                targetCenter = findStorm(minecraft.level, pos, range);
-            }
-            if (localStorm) {
+            var stormY = stormY(minecraft.level);
+            ceiling = stormY - CEILING_GAP;
+            if (site != null && !swapPending) {
                 target = 1F;
-            } else if (targetCenter != null) {
-                var distance = Math.hypot(targetCenter.x - pos.getX(), targetCenter.z - pos.getZ());
-                target = (float) Math.clamp(1.15 - distance / (range * 1.2), 0.0, 0.85);
             }
-            if (targetCenter != null) {
-                stormCenter = stormCenter == null ? targetCenter : stormCenter.lerp(targetCenter, 0.12);
-            } else if (localStorm && stormCenter == null) {
-                stormCenter = camera.position();
+            if (
+                camera.position().y < ceiling
+                    && ADWorldgenUtil.biomeIs(minecraft.level, camera.blockPosition(), ADBiomes.SKYLINE_VALLEY)
+            ) {
+                localTarget = 1F;
             }
+        } else {
+            ceiling = Double.NaN;
         }
-        localBlend = Math.clamp(localBlend + (localStorm ? FADE_PER_TICK : -FADE_PER_TICK), 0F, 1F);
-        strength = strength < target
-            ? Math.min(target, strength + FADE_PER_TICK)
-            : Math.max(target, strength - FADE_PER_TICK);
+        strength = approach(strength, target);
+        localStrength = approach(localStrength, localTarget);
         if (strength > 0F) {
             SkylineVortexTextures.ready();
-        } else if (targetCenter == null) {
-            stormCenter = null;
         }
+    }
+
+    private static float approach(float value, float target) {
+        return value < target ? Math.min(target, value + FADE_PER_TICK) : Math.max(target, value - FADE_PER_TICK);
     }
 
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         strength = 0F;
         previousStrength = 0F;
-        stormCenter = null;
-        targetCenter = null;
-        localBlend = 0F;
-        previousLocalBlend = 0F;
+        localStrength = 0F;
+        previousLocalStrength = 0F;
         sampledLevel = null;
-        localStorm = false;
-        scanTicks = 0;
+        ceiling = Double.NaN;
+        site = null;
+        pendingSite = null;
+        swapPending = false;
         SkylineVortexTextures.release();
     }
 
     @SubscribeEvent
     public static void onExtractSky(ExtractLevelRenderStateEvent event) {
         var partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        var fade = Mth.clamp(Mth.lerp(partialTick, previousStrength, strength), 0F, 1F);
-        fade *= Mth.lerp(partialTick, previousLocalBlend, localBlend);
+        var fade = Mth.clamp(Mth.lerp(partialTick, previousLocalStrength, localStrength), 0F, 1F);
+        if (fade <= 0F) {
+            return;
+        }
         var state = event.getRenderState();
         var color = state.cloudColor;
         var alpha = Math.round((color >>> 24) * (1F - fade));
@@ -196,100 +175,113 @@ public final class SkylineSkyRenderer {
     public static void onSubmitSky(SubmitCustomGeometryEvent event) {
         var minecraft = Minecraft.getInstance();
         var level = minecraft.level;
-        if (level == null) {
+        var current = site;
+        if (level == null || current == null) {
             return;
         }
 
         var partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        var camera = event.getLevelRenderState().cameraRenderState.pos;
+        var stormY = stormY(level);
         var fade = Mth.lerp(partialTick, previousStrength, strength);
-        if (fade <= 0.001F || stormCenter == null || !SkylineVortexTextures.ready()) {
+        if (fade <= 0.001F || !SkylineVortexTextures.ready()) {
             return;
         }
 
-        var far = event.getLevelRenderState().cameraRenderState.depthFar;
-        var blend = Mth.lerp(partialTick, previousLocalBlend, localBlend);
-        var localRadius = Math.min(Math.max(192F, minecraft.options.getEffectiveRenderDistance() * 24F), far * 0.8F);
-        var radius = Mth.lerp(blend, Math.min(96F, far * 0.35F), localRadius);
-        var height = 48F * (float) Math.sqrt(radius / 72F);
+        var radius = Mth.clamp(current.radius() * 1.15F, MIN_RADIUS, MAX_RADIUS);
+        var height = 48F * (float) Math.sqrt(Math.min(radius, MAX_DOME_RADIUS) / 72F);
         var time = (level.getGameTime() + partialTick)
             * AtomicDawn.CONFIG.client.effects.skyline.SKYLINE_SKY_SPIN;
-
         var flash = 1F + 0.45F * level.getThunderLevel(partialTick);
 
         var pose = event.getPoseStack();
         pose.pushPose();
-        var camera = event.getLevelRenderState().cameraRenderState.pos;
-        var remote = 1F - blend;
-        pose.translate(
-            (stormCenter.x - camera.x) * remote,
-            (stormCenter.y - camera.y + 20) * remote,
-            (stormCenter.z - camera.z) * remote
-        );
+        pose.translate(current.x() - camera.x, stormY - height - camera.y, current.z() - camera.z);
 
         var collector = event.getSubmitNodeCollector();
+        var vortexRotation = (float) (time * 0.0007F);
+        var innerRotation = (float) (-time * 0.0013F);
+        var outerRotation = (float) (time * 0.0017F + 1.9F);
+        var below = camera.y < stormY;
         collector.submitCustomGeometry(
             pose,
-            type(SkylineVortexTextures.HAZE),
-            (transform, consumer) -> drawHaze(
-                consumer,
-                transform,
-                radius * 0.96F,
-                -height * 0.7F,
-                height * 1.15F,
-                fade * 0.85F
-            )
-        );
-
-        collector.submitCustomGeometry(
-            pose,
-            type(SkylineVortexTextures.VORTEX),
-            (transform, consumer) -> drawDisk(
-                consumer,
-                transform,
-                height,
-                radius,
-                (float) (time * 0.0007F),
-                fade,
-                flash
-            )
-        );
-
-        collector.submitCustomGeometry(
-            pose,
-            type(SkylineVortexTextures.WISPS),
-            (transform, consumer) -> drawDisk(
-                consumer,
-                transform,
-                height * 0.94F,
-                radius * 0.96F,
-                (float) (-time * 0.0013F),
-                fade * 0.67F,
-                flash
-            )
-        );
-
-        collector.submitCustomGeometry(
-            pose,
-            type(SkylineVortexTextures.WISPS),
-            (transform, consumer) -> drawDisk(
-                consumer,
-                transform,
-                height * 0.985F,
-                radius * 0.985F,
-                (float) (time * 0.0017F + 1.9F),
-                fade * 0.35F,
-                flash * 0.85F
-            )
+            type(SkylineVortexTextures.STORM),
+            (transform, consumer) -> {
+                if (below) {
+                    drawDisk(
+                        consumer,
+                        transform,
+                        height,
+                        radius,
+                        SkylineVortexTextures.VORTEX_U,
+                        vortexRotation,
+                        fade,
+                        flash
+                    );
+                    drawDisk(
+                        consumer,
+                        transform,
+                        height * 0.985F,
+                        radius * 0.985F,
+                        SkylineVortexTextures.WISPS_U,
+                        outerRotation,
+                        fade * 0.35F,
+                        flash * 0.85F
+                    );
+                    drawDisk(
+                        consumer,
+                        transform,
+                        height * 0.94F,
+                        radius * 0.96F,
+                        SkylineVortexTextures.WISPS_U,
+                        innerRotation,
+                        fade * 0.67F,
+                        flash
+                    );
+                } else {
+                    drawDisk(
+                        consumer,
+                        transform,
+                        height * 0.94F,
+                        radius * 0.96F,
+                        SkylineVortexTextures.WISPS_U,
+                        innerRotation,
+                        fade * 0.67F,
+                        flash
+                    );
+                    drawDisk(
+                        consumer,
+                        transform,
+                        height * 0.985F,
+                        radius * 0.985F,
+                        SkylineVortexTextures.WISPS_U,
+                        outerRotation,
+                        fade * 0.35F,
+                        flash * 0.85F
+                    );
+                    drawDisk(
+                        consumer,
+                        transform,
+                        height,
+                        radius,
+                        SkylineVortexTextures.VORTEX_U,
+                        vortexRotation,
+                        fade,
+                        flash
+                    );
+                }
+            }
         );
 
         var lightningTime = level.getGameTime() + partialTick;
         var phase = lightningTime % 109F;
         if (phase < 8F) {
             var strikeAlpha = fade * (phase < 2F ? 1F : phase < 4F ? 0.12F : (8F - phase) / 4F);
+            var scale = Math.min(radius, MAX_DOME_RADIUS) / 72F;
             collector.submitCustomGeometry(
                 pose,
                 type(SkylineVortexTextures.HAZE),
-                (transform, consumer) -> drawLightning(consumer, transform, lightningTime, strikeAlpha, radius / 72F)
+                (transform, consumer) -> drawLightning(consumer, transform, lightningTime, strikeAlpha, scale)
             );
         }
 
@@ -301,22 +293,28 @@ public final class SkylineSkyRenderer {
         PoseStack.Pose pose,
         float height,
         float radius,
+        float uOffset,
         float rotation,
         float alpha,
         float brightness
     ) {
         var shade = Math.min(255, Math.round(255 * brightness));
-        var a = Math.round(255 * Mth.clamp(alpha, 0F, 1F));
+        var base = 255 * Mth.clamp(alpha, 0F, 1F);
         for (var ring = 0; ring < RINGS; ring++) {
             var r0 = ring / (float) RINGS;
             var r1 = (ring + 1) / (float) RINGS;
+            var inner = Math.round(base * edgeFade(r0));
+            var outer = Math.round(base * edgeFade(r1));
+            if (inner == 0 && outer == 0) {
+                continue;
+            }
             for (var segment = 0; segment < SEGMENTS; segment++) {
                 var a0 = segment / (float) SEGMENTS * Mth.TWO_PI;
                 var a1 = (segment + 1) / (float) SEGMENTS * Mth.TWO_PI;
-                diskVertex(consumer, pose, height, radius, r0, a0, rotation, shade, a);
-                diskVertex(consumer, pose, height, radius, r1, a0, rotation, shade, a);
-                diskVertex(consumer, pose, height, radius, r1, a1, rotation, shade, a);
-                diskVertex(consumer, pose, height, radius, r0, a1, rotation, shade, a);
+                diskVertex(consumer, pose, height, radius, uOffset, r0, a0, rotation, shade, inner);
+                diskVertex(consumer, pose, height, radius, uOffset, r1, a0, rotation, shade, outer);
+                diskVertex(consumer, pose, height, radius, uOffset, r1, a1, rotation, shade, outer);
+                diskVertex(consumer, pose, height, radius, uOffset, r0, a1, rotation, shade, inner);
             }
         }
     }
@@ -326,6 +324,7 @@ public final class SkylineSkyRenderer {
         PoseStack.Pose pose,
         float height,
         float radius,
+        float uOffset,
         float r,
         float angle,
         float rotation,
@@ -334,33 +333,18 @@ public final class SkylineSkyRenderer {
     ) {
         var x = Mth.cos(angle) * r * radius;
         var z = Mth.sin(angle) * r * radius;
-        var u = 0.5F + 0.5F * r * Mth.cos(angle + rotation);
+        var u = uOffset + 0.25F + 0.25F * r * Mth.cos(angle + rotation);
         var v = 0.5F + 0.5F * r * Mth.sin(angle + rotation);
-        var dip = r * r * height * 0.35F;
+        var dip = r * r * height * 0.2F;
         vertex(consumer, pose, x, height - dip, z, u, v, shade, shade, shade, alpha);
     }
 
-    private static void drawHaze(
-        VertexConsumer consumer,
-        PoseStack.Pose pose,
-        float radius,
-        float bottom,
-        float top,
-        float alpha
-    ) {
-        var a = Math.round(255 * Mth.clamp(alpha, 0F, 1F));
-        for (var segment = 0; segment < HAZE_SEGMENTS; segment++) {
-            var a0 = segment / (float) HAZE_SEGMENTS * Mth.TWO_PI;
-            var a1 = (segment + 1) / (float) HAZE_SEGMENTS * Mth.TWO_PI;
-            var x0 = Mth.cos(a0) * radius;
-            var z0 = Mth.sin(a0) * radius;
-            var x1 = Mth.cos(a1) * radius;
-            var z1 = Mth.sin(a1) * radius;
-            vertex(consumer, pose, x0, bottom, z0, 0F, 0F, 226, 170, 206, a);
-            vertex(consumer, pose, x1, bottom, z1, 1F, 0F, 226, 170, 206, a);
-            vertex(consumer, pose, x1, top, z1, 1F, 1F, 226, 170, 206, a);
-            vertex(consumer, pose, x0, top, z0, 0F, 1F, 226, 170, 206, a);
-        }
+    private static float edgeFade(float r) {
+        return 1F - smooth(Mth.clamp((r - EDGE_FADE_START) / (1F - EDGE_FADE_START), 0F, 1F));
+    }
+
+    private static float smooth(float t) {
+        return t * t * (3F - 2F * t);
     }
 
     private static void drawLightning(

@@ -11,6 +11,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.client.sky.SkylineSkyRenderer;
 import mod.azure.atomicdawn.helper.ADWorldgenUtil;
 import mod.azure.atomicdawn.worldgen.ADBiomes;
 
@@ -58,6 +59,12 @@ public final class SkylineStormVisuals {
         RandomSource random = level.getRandom();
         Vec3 center = minecraft.player.position();
         int detail = AtomicDawn.CONFIG.client.effects.skyline.SKYLINE_STORM_DETAIL;
+        double ceiling = SkylineSkyRenderer.ceiling();
+        double glowBase = Double.isNaN(ceiling) ? center.y + 27 : Math.min(center.y + 27, ceiling - 9);
+        double arcTop = Double.isNaN(ceiling) ? center.y + 44 : Math.min(center.y + 44, ceiling);
+        if (!Double.isNaN(ceiling) && center.y > ceiling) {
+            return;
+        }
 
         if (ticks % 2 == 0) {
             for (int i = 0; i < detail + 1; i++) {
@@ -66,7 +73,7 @@ public final class SkylineStormVisuals {
                 level.addParticle(
                     INNER_GLOW,
                     center.x + Math.cos(angle) * radius,
-                    center.y + 27 + random.nextDouble() * 9,
+                    glowBase + random.nextDouble() * 9,
                     center.z + Math.sin(angle) * radius,
                     -Math.sin(angle) * 0.08,
                     -0.016,
@@ -79,11 +86,12 @@ public final class SkylineStormVisuals {
             nextArcTick = ticks + 28 + random.nextInt(53);
             double angle = random.nextDouble() * TAU;
             double radius = 18.0 + random.nextDouble() * 25.0;
-            Vec3 from = center.add(Math.cos(angle) * radius, 44 + random.nextDouble() * 9, Math.sin(angle) * radius);
-            Vec3 to = center.add(
-                Math.cos(angle + 0.35) * (radius * 0.6),
-                20 + random.nextDouble() * 9,
-                Math.sin(angle + 0.35) * (radius * 0.6)
+            double fromY = arcTop + random.nextDouble() * 9;
+            Vec3 from = new Vec3(center.x + Math.cos(angle) * radius, fromY, center.z + Math.sin(angle) * radius);
+            Vec3 to = new Vec3(
+                center.x + Math.cos(angle + 0.35) * (radius * 0.6),
+                fromY - 24 - random.nextDouble() * 9,
+                center.z + Math.sin(angle + 0.35) * (radius * 0.6)
             );
             drawFork(level, random, from, to, detail);
         }
