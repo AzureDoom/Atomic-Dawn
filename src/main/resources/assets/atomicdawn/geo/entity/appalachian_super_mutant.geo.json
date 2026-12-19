@@ -112,6 +112,11 @@
 					]
 				},
 				{
+					"name": "right_hand_item",
+					"parent": "right_forearm",
+					"pivot": [11.5, 15, -0.2]
+				},
+				{
 					"name": "left_arm",
 					"parent": "body",
 					"pivot": [-8, 38, 0],
@@ -135,6 +140,11 @@
 						{"origin": [-15, 21, -4.3], "size": [6.5, 2, 8.3], "uv": [146, 50]},
 						{"origin": [-15, 26, -4.3], "size": [6.5, 1, 8.3], "uv": [210, 63]}
 					]
+				},
+				{
+					"name": "left_hand_item",
+					"parent": "left_forearm",
+					"pivot": [-11.5, 15, -0.2]
 				},
 				{
 					"name": "front_rags",
