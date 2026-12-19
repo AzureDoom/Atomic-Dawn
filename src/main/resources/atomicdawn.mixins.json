@@ -4,6 +4,8 @@
   "package": "mod.azure.atomicdawn.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "ChunkMapAccessor",
+    "ServerChunkCacheAccessor",
     "FoodDataAccessor",
     "MobLegendarySpawnMixin"
   ],

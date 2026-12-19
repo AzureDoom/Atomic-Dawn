@@ -7,7 +7,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class ADNetwork {
 
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "2";
 
     private ADNetwork() {}
 
@@ -54,6 +54,12 @@ public final class ADNetwork {
             PipBoyActionPayload.STREAM_CODEC,
             PipBoyActionPayload::handleOnServer
         );
+        registrar.playToServer(
+            PipBoyMapRequestPayload.TYPE,
+            PipBoyMapRequestPayload.STREAM_CODEC,
+            PipBoyMapRequestPayload::handleOnServer
+        );
+        registrar.playToClient(PipBoyMapTilePayload.TYPE, PipBoyMapTilePayload.STREAM_CODEC);
         registrar.playToServer(
             FastTravelPayload.TYPE,
             FastTravelPayload.STREAM_CODEC,

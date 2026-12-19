@@ -11,6 +11,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.client.input.ADKeyMappings;
+import mod.azure.atomicdawn.client.pipboy.tab.MapTab;
 import mod.azure.atomicdawn.config.ADColors;
 import mod.azure.atomicdawn.config.ADConfigHelper;
 import mod.azure.atomicdawn.network.PipBoyActionPayload;
@@ -82,6 +83,7 @@ public final class PipBoyClient {
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         lastLightColor = -1;
         PipBoyClientState.reset();
+        MapTab.resetMap();
         PipBoyNotificationHud.clear();
     }
 

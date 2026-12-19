@@ -23,6 +23,7 @@ import mod.azure.atomicdawn.client.pipboy.map.PipBoyMapRenderer;
 import mod.azure.atomicdawn.config.ADConfigHelper;
 import mod.azure.atomicdawn.helper.ADWorldgenUtil;
 import mod.azure.atomicdawn.network.CampSyncPayload;
+import mod.azure.atomicdawn.network.PipBoyMapTilePayload;
 import mod.azure.atomicdawn.network.WaypointActionPayload;
 import mod.azure.atomicdawn.pipboy.PipBoyNames;
 import mod.azure.atomicdawn.registry.ADAttachments;
@@ -66,6 +67,16 @@ public final class MapTab implements PipBoyTab {
         RENDERER.panX = pos.getX() - Mth.floor(player.getX());
         RENDERER.panZ = pos.getZ() - Mth.floor(player.getZ());
         screen.open("map", WORLD);
+    }
+
+    public static void acceptMapTile(PipBoyMapTilePayload payload) {
+        RENDERER.accept(payload);
+    }
+
+    public static void resetMap() {
+        RENDERER.reset();
+        RENDERER.center();
+        RENDERER.close();
     }
 
     static void addWaypoint(BlockPos pos, String name) {
@@ -183,9 +194,11 @@ public final class MapTab implements PipBoyTab {
         var level = Minecraft.getInstance().level;
         var x = Mth.floor(RENDERER.originX() + (mouseX - map.x()) / scale());
         var z = Mth.floor(RENDERER.originZ() + (mouseY - map.y()) / scale());
-        var y = level != null && level.hasChunk(x >> 4, z >> 4)
+        var y = level != null && level.getChunkSource().hasChunk(x >> 4, z >> 4)
             ? level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z)
-            : Mth.floor(Minecraft.getInstance().player.getY());
+            : level != null
+                ? RENDERER.cachedHeight(level, x, z, Mth.floor(Minecraft.getInstance().player.getY()))
+                : Mth.floor(Minecraft.getInstance().player.getY());
         return new BlockPos(x, y, z);
     }
 
@@ -237,7 +250,7 @@ public final class MapTab implements PipBoyTab {
 
     @Nullable
     static Component biomeAt(ClientLevel level, int x, int z) {
-        if (!level.hasChunk(x >> 4, z >> 4)) {
+        if (!level.getChunkSource().hasChunk(x >> 4, z >> 4)) {
             return null;
         }
         var y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
