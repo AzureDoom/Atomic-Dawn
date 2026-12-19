@@ -1,0 +1,11 @@
+{
+  "type": "atomicdawn:landmark_complex_extension",
+  "biomes": "atomicdawn:ash_heap",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "primary": "atomicdawn:ash_heap/rockhound",
+  "primary_set": "atomicdawn:rockhounds",
+  "chunk_offset_x": 9,
+  "chunk_offset_z": 0
+}

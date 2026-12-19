@@ -1,0 +1,349 @@
+{
+  "type": "atomicdawn:landmark_complex",
+  "biomes": "atomicdawn:mojave_wasteland",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "size": [
+    163,
+    240,
+    164
+  ],
+  "anchor": [
+    81,
+    0,
+    82
+  ],
+  "y_offset": -1,
+  "max_variation": 28,
+  "sample_spacing": 16,
+  "foundation": {
+    "state": "minecraft:dirt",
+    "depth": 32
+  },
+  "random_rotation": true,
+  "parts": [
+    {
+      "template": "atomicdawn:lucky_38/parts/x00_y00_z00",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y00_z00",
+      "offset": [
+        48,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x02_y00_z00",
+      "offset": [
+        96,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x03_y00_z00",
+      "offset": [
+        144,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x00_y00_z01",
+      "offset": [
+        0,
+        0,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y00_z01",
+      "offset": [
+        48,
+        0,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x02_y00_z01",
+      "offset": [
+        96,
+        0,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x03_y00_z01",
+      "offset": [
+        144,
+        0,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x00_y00_z02",
+      "offset": [
+        0,
+        0,
+        96
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y00_z02",
+      "offset": [
+        48,
+        0,
+        96
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x02_y00_z02",
+      "offset": [
+        96,
+        0,
+        96
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x03_y00_z02",
+      "offset": [
+        144,
+        0,
+        96
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x00_y00_z03",
+      "offset": [
+        0,
+        0,
+        144
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y00_z03",
+      "offset": [
+        48,
+        0,
+        144
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x02_y00_z03",
+      "offset": [
+        96,
+        0,
+        144
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y01_z01",
+      "offset": [
+        48,
+        48,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x02_y01_z01",
+      "offset": [
+        96,
+        48,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y01_z02",
+      "offset": [
+        48,
+        48,
+        96
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x02_y01_z02",
+      "offset": [
+        96,
+        48,
+        96
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y02_z01",
+      "offset": [
+        48,
+        96,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x02_y02_z01",
+      "offset": [
+        96,
+        96,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y02_z02",
+      "offset": [
+        48,
+        96,
+        96
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y03_z00",
+      "offset": [
+        48,
+        144,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x00_y03_z01",
+      "offset": [
+        0,
+        144,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y03_z01",
+      "offset": [
+        48,
+        144,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x02_y03_z01",
+      "offset": [
+        96,
+        144,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x03_y03_z01",
+      "offset": [
+        144,
+        144,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y03_z02",
+      "offset": [
+        48,
+        144,
+        96
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x02_y03_z02",
+      "offset": [
+        96,
+        144,
+        96
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y03_z03",
+      "offset": [
+        48,
+        144,
+        144
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y04_z00",
+      "offset": [
+        48,
+        192,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x02_y04_z00",
+      "offset": [
+        96,
+        192,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x00_y04_z01",
+      "offset": [
+        0,
+        192,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y04_z01",
+      "offset": [
+        48,
+        192,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x02_y04_z01",
+      "offset": [
+        96,
+        192,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x03_y04_z01",
+      "offset": [
+        144,
+        192,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x00_y04_z02",
+      "offset": [
+        0,
+        192,
+        96
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y04_z02",
+      "offset": [
+        48,
+        192,
+        96
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x02_y04_z02",
+      "offset": [
+        96,
+        192,
+        96
+      ]
+    },
+    {
+      "template": "atomicdawn:lucky_38/parts/x01_y04_z03",
+      "offset": [
+        48,
+        192,
+        144
+      ]
+    }
+  ],
+  "max_water_ratio": 0.1,
+  "site_search": 32
+}

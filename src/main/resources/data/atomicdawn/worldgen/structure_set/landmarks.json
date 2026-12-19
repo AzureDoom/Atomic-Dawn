@@ -1,0 +1,42 @@
+{
+  "structures": [
+    {
+      "structure": "atomicdawn:landmarks/red_rocket",
+      "weight": 3
+    },
+    {
+      "structure": "atomicdawn:landmarks/roadside_diner",
+      "weight": 3
+    },
+    {
+      "structure": "atomicdawn:landmarks/medical_clinic",
+      "weight": 3
+    },
+    {
+      "structure": "atomicdawn:landmarks/radio_relay",
+      "weight": 2
+    },
+    {
+      "structure": "atomicdawn:landmarks/train_station",
+      "weight": 2
+    },
+    {
+      "structure": "atomicdawn:landmarks/power_armor_depot",
+      "weight": 2
+    },
+    {
+      "structure": "atomicdawn:landmarks/munitions_factory",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 34,
+    "separation": 12,
+    "salt": 81457302,
+    "exclusion_zone": {
+      "other_set": "atomicdawn:settlements/small_towns",
+      "chunk_count": 6
+    }
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "type": "atomicdawn:landmark_complex",
+  "biomes": "atomicdawn:ash_heap",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "size": [
+    307,
+    121,
+    77
+  ],
+  "anchor": [
+    135,
+    0,
+    38
+  ],
+  "y_offset": 0,
+  "max_variation": 36,
+  "sample_spacing": 16,
+  "foundation": {
+    "state": "minecraft:stone",
+    "depth": 40
+  },
+  "random_rotation": true,
+  "parts": [
+    {
+      "template": "atomicdawn:rockhound/parts/x00_y00_z00",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x01_y00_z00",
+      "offset": [
+        48,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x02_y00_z00",
+      "offset": [
+        96,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x03_y00_z00",
+      "offset": [
+        144,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x04_y00_z00",
+      "offset": [
+        192,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x05_y00_z00",
+      "offset": [
+        240,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x06_y00_z00",
+      "offset": [
+        288,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x02_y00_z01",
+      "offset": [
+        96,
+        0,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x03_y00_z01",
+      "offset": [
+        144,
+        0,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x04_y00_z01",
+      "offset": [
+        192,
+        0,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x05_y00_z01",
+      "offset": [
+        240,
+        0,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x01_y01_z00",
+      "offset": [
+        48,
+        48,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x02_y01_z00",
+      "offset": [
+        96,
+        48,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x03_y01_z00",
+      "offset": [
+        144,
+        48,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x04_y01_z00",
+      "offset": [
+        192,
+        48,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x05_y01_z00",
+      "offset": [
+        240,
+        48,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x03_y01_z01",
+      "offset": [
+        144,
+        48,
+        48
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x03_y02_z00",
+      "offset": [
+        144,
+        96,
+        0
+      ]
+    },
+    {
+      "template": "atomicdawn:rockhound/parts/x03_y02_z01",
+      "offset": [
+        144,
+        96,
+        48
+      ]
+    }
+  ],
+  "max_water_ratio": 0.15
+}

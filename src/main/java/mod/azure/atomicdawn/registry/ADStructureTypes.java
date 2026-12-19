@@ -26,6 +26,9 @@ import mod.azure.atomicdawn.worldgen.structure.CraterStructure;
 import mod.azure.atomicdawn.worldgen.structure.DryLandStructure;
 import mod.azure.atomicdawn.worldgen.structure.FissurePiece;
 import mod.azure.atomicdawn.worldgen.structure.FissureStructure;
+import mod.azure.atomicdawn.worldgen.structure.LandmarkComplexExtension;
+import mod.azure.atomicdawn.worldgen.structure.LandmarkComplexStructure;
+import mod.azure.atomicdawn.worldgen.structure.LandmarkPartPiece;
 import mod.azure.atomicdawn.worldgen.structure.MineCoverPiece;
 import mod.azure.atomicdawn.worldgen.structure.MineStructure;
 import mod.azure.atomicdawn.worldgen.structure.MountainVaultStructure;
@@ -87,6 +90,15 @@ public final class ADStructureTypes {
     public static final DeferredHolder<StructureType<?>, StructureType<CityDistrictStructure>> CITY_DISTRICT = REGISTER
         .register("city_district", () -> () -> CityDistrictStructure.CODEC);
 
+    public static final DeferredHolder<StructureType<?>, StructureType<LandmarkComplexStructure>> LANDMARK_COMPLEX =
+        REGISTER.register("landmark_complex", () -> () -> LandmarkComplexStructure.CODEC);
+
+    public static final DeferredHolder<StructureType<?>, StructureType<LandmarkComplexExtension>> LANDMARK_COMPLEX_EXTENSION =
+        REGISTER.register(
+            "landmark_complex_extension",
+            () -> () -> LandmarkComplexExtension.CODEC
+        );
+
     public static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(
         Registries.STRUCTURE_PIECE,
         AtomicDawn.MOD_ID
@@ -142,6 +154,11 @@ public final class ADStructureTypes {
 
     public static final DeferredHolder<StructurePieceType, StructurePieceType> SETTLEMENT_HOTSPOT_PIECE = PIECES
         .register("settlement_hotspot", () -> (ignored, tag) -> new SettlementHotspotPiece(tag));
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> LANDMARK_PART_PIECE = PIECES.register(
+        "landmark_part",
+        () -> (ignored, tag) -> new LandmarkPartPiece(tag)
+    );
 
     public static final DeferredRegister<MapCodec<? extends StructureProcessor>> PROCESSORS =
         DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, "atomicdawn");

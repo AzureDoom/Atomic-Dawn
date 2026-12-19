@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "atomicdawn:mojave_wasteland/lucky_38",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 40,
+    "separation": 16,
+    "salt": 38381238,
+    "exclusion_zone": {
+      "other_set": "atomicdawn:settlements/small_towns",
+      "chunk_count": 12
+    }
+  }
+}

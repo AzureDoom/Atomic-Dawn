@@ -190,6 +190,7 @@
       "id": "#atomicdawn:radiation_sites",
       "required": false
     },
-    "atomicdawn:highway"
+    "atomicdawn:highway",
+    "#atomicdawn:landmarks"
   ]
 }

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "atomicdawn:ash_heap/rockhound",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 20,
+    "salt": 61840327
+  }
+}
