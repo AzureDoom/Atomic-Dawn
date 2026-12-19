@@ -136,11 +136,8 @@ public class PowerArmorEntity extends LivingEntity {
 
     public static final float SPRINT_SPEED_MULTIPLIER = 1.5F;
 
-    private static final EntityDimensions CROUCH_DIMENSIONS = EntityDimensions.scalable(
-        0.78F * MODEL_SCALE,
-        1.85F * MODEL_SCALE
-    )
-        .withEyeHeight(1.65F * MODEL_SCALE);
+    private static final EntityDimensions CROUCH_DIMENSIONS = EntityDimensions.scalable(0.78F, 1.9F)
+        .withEyeHeight(1.7F);
 
     public static final double FLY_VERTICAL_SPEED = 0.3;
 
