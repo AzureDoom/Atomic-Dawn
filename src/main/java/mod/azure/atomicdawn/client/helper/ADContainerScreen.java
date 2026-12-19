@@ -16,26 +16,30 @@ public abstract class ADContainerScreen<T extends AbstractContainerMenu> extends
     }
 
     @Override
-    public final void extractBackground(
-        @NotNull GuiGraphicsExtractor graphics,
-        int mouseX,
-        int mouseY,
-        float partialTick
-    ) {
-        drawBackground(ADGuiGraphics.of(graphics), mouseX, mouseY, partialTick);
+    public final void extractBackground(@NotNull GuiGraphicsExtractor graphics) {
+        drawBackground(
+            ADGuiGraphics.of(graphics),
+            graphics.mouseX(),
+            graphics.mouseY(),
+            graphics.partialTicks()
+        );
     }
 
     protected void drawBackground(ADGuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics.raw(), mouseX, mouseY, partialTick);
+        super.extractBackground(graphics.raw());
     }
 
     @Override
-    protected final void extractLabels(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        drawLabels(ADGuiGraphics.of(graphics), mouseX, mouseY);
+    protected final void extractLabels(@NotNull GuiGraphicsExtractor graphics) {
+        drawLabels(
+            ADGuiGraphics.of(graphics),
+            graphics.mouseX(),
+            graphics.mouseY()
+        );
     }
 
     protected void drawLabels(ADGuiGraphics graphics, int mouseX, int mouseY) {
-        super.extractLabels(graphics.raw(), mouseX, mouseY);
+        super.extractLabels(graphics.raw());
     }
 
     @Override

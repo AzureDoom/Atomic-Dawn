@@ -14,17 +14,17 @@ public abstract class ADScreen extends Screen {
     }
 
     @Override
-    public final void extractBackground(
-        @NotNull GuiGraphicsExtractor graphics,
-        int mouseX,
-        int mouseY,
-        float partialTick
-    ) {
-        drawBackground(ADGuiGraphics.of(graphics), mouseX, mouseY, partialTick);
+    public final void extractBackground(@NotNull GuiGraphicsExtractor graphics) {
+        drawBackground(
+            ADGuiGraphics.of(graphics),
+            graphics.mouseX(),
+            graphics.mouseY(),
+            graphics.partialTicks()
+        );
     }
 
     protected void drawBackground(ADGuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics.raw(), mouseX, mouseY, partialTick);
+        super.extractBackground(graphics.raw());
     }
 
     @Override

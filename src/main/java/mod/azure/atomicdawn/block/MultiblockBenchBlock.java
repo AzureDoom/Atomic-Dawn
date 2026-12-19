@@ -314,7 +314,7 @@ public abstract class MultiblockBenchBlock extends BaseEntityBlock {
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
             var master = masterPos(pos, state);
             if (level.getBlockEntity(master) instanceof BenchBlockEntity bench) {
-                serverPlayer.openMenu(bench, master);
+                serverPlayer.openMenu(bench);
             }
         }
         return InteractionResult.SUCCESS;

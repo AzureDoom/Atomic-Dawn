@@ -114,16 +114,19 @@ public final class PipBoyInventoryActions {
         }
         var equippable = equipping.get(DataComponents.EQUIPPABLE);
         if (equippable != null) {
-            player.level()
-                .playSound(
-                    null,
-                    player.getX(),
-                    player.getY(),
-                    player.getZ(),
-                    equippable.equipSound(),
-                    SoundSource.PLAYERS,
-                    1F,
-                    1F
+            equippable.equipSound()
+                .ifPresent(
+                    sound -> player.level()
+                        .playSound(
+                            null,
+                            player.getX(),
+                            player.getY(),
+                            player.getZ(),
+                            sound,
+                            SoundSource.PLAYERS,
+                            1F,
+                            1F
+                        )
                 );
         }
         player.containerMenu.broadcastChanges();

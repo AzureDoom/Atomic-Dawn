@@ -7,6 +7,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -61,7 +63,7 @@ public final class FastTravelService {
 
     private static boolean defaultAllowed(ServerPlayer player) {
         return !AtomicDawn.CONFIG.common.pipboy.fastTravel.FAST_TRAVEL_OP_ONLY || Commands.hasPermission(
-            Commands.LEVEL_GAMEMASTERS
+            new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)
         ).test(player.createCommandSourceStack());
     }
 

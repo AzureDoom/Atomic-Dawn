@@ -66,7 +66,7 @@ public class PowerArmorStationMenu extends AbstractContainerMenu {
             addSlot(new FilteredSlot(container, slot.ordinal(), position[0], position[1]));
         }
         addSlot(new FilteredSlot(container, PowerArmorEntity.CORE_SLOT, CORE_X, CORE_Y));
-        addSlot(new Slot(dye, 0, DYE_X, DYE_Y) {
+        addSlot(new Slot(dye, 0, DYE_X, DYE_Y, Slot.Section.CONTAINER) {
 
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
@@ -139,7 +139,7 @@ public class PowerArmorStationMenu extends AbstractContainerMenu {
     private static final class FilteredSlot extends Slot {
 
         FilteredSlot(Container container, int index, int x, int y) {
-            super(container, index, x, y);
+            super(container, index, x, y, Slot.Section.CONTAINER);
         }
 
         @Override

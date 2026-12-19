@@ -1,17 +1,20 @@
 package mod.azure.atomicdawn.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 
 import java.util.function.BiPredicate;
 
@@ -27,7 +30,7 @@ public final class QuestCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("atomicdawn")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(
                     Commands.literal("quest")
                         .then(
@@ -46,13 +49,15 @@ public final class QuestCommands {
     ) {
         return Commands.literal(name)
             .then(
-                Commands.argument("quest", StringArgumentType.greedyString())
+                Commands.argument("quest", StringArgument.greedyString())
                     .suggests(
-                        (context, builder) -> SharedSuggestionProvider.suggest(
-                            QuestDefinition.all(context.getSource().registryAccess())
-                                .stream()
-                                .map(holder -> holder.key().identifier().toString()),
-                            builder
+                        SuggestionProviders.serverOnly(
+                            (server, context, builder) -> SuggestionContext.suggest(
+                                QuestDefinition.all(server.registryAccess())
+                                    .stream()
+                                    .map(holder -> holder.key().identifier().toString()),
+                                builder
+                            )
                         )
                     )
                     .executes(context -> run(context, name, handler))
@@ -65,7 +70,7 @@ public final class QuestCommands {
         BiPredicate<ServerPlayer, Identifier> handler
     ) throws CommandSyntaxException {
         var player = EntityArgument.getPlayer(context, "player");
-        var id = ADRegistryUtil.tryParse(StringArgumentType.getString(context, "quest"));
+        var id = ADRegistryUtil.tryParse(StringArgument.getString(context, "quest"));
         if (id == null || !handler.test(player, id)) {
             context.getSource().sendFailure(Component.translatable("commands.atomicdawn.quest.failed"));
             return 0;

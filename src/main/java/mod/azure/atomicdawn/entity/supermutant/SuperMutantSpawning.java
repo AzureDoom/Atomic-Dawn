@@ -42,7 +42,7 @@ public final class SuperMutantSpawning {
 
     public static Optional<BlockPos> campCenter(ServerLevel level, BlockPos pos) {
         var start = ADWorldgenUtil.structureWithPieceAt(level, pos, CAMPS);
-        if (!start.isValid()) {
+        if (start == null || start.getPieces().isEmpty()) {
             return Optional.empty();
         }
         return Optional.of(start.getBoundingBox().getCenter());

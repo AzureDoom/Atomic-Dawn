@@ -1,12 +1,13 @@
 package mod.azure.atomicdawn.mutation;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,6 +15,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -503,7 +506,7 @@ public final class MutationEvents {
         event.getDispatcher()
             .register(
                 Commands.literal("atomicdawn")
-                    .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                    .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                     .then(Commands.literal("mutation").then(player))
             );
     }
@@ -512,10 +515,12 @@ public final class MutationEvents {
         BiConsumer<ServerPlayer, Mutation> action
     ) {
         var names = Arrays.stream(Mutation.values()).map(Mutation::getSerializedName).toList();
-        return Commands.argument("mutation", StringArgumentType.word())
-            .suggests((ignored, builder) -> SharedSuggestionProvider.suggest(names, builder))
+        return Commands.argument("mutation", StringArgument.word())
+            .suggests(
+                SuggestionProviders.serverOnly((server, ignored, builder) -> SuggestionContext.suggest(names, builder))
+            )
             .executes(context -> {
-                var mutation = parse(StringArgumentType.getString(context, "mutation"));
+                var mutation = parse(StringArgument.getString(context, "mutation"));
                 if (mutation == null) {
                     return 0;
                 }

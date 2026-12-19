@@ -39,10 +39,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -865,7 +865,7 @@ public class NpcEntity extends PathfinderMob {
     }
 
     @Override
-    public boolean isPushedByFluid(@NonNull FluidType type) {
+    public boolean isPushedByFluid(@NonNull Fluid type) {
         return !config().behavior().immovable() && super.isPushedByFluid(type);
     }
 

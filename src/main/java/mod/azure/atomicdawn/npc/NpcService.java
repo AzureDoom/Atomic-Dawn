@@ -6,6 +6,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 
@@ -27,7 +29,8 @@ public final class NpcService {
     private NpcService() {}
 
     public static boolean canEdit(ServerPlayer player) {
-        return Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(player.createCommandSourceStack());
+        return Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER))
+            .test(player.createCommandSourceStack());
     }
 
     public static boolean requireEditor(ServerPlayer player) {

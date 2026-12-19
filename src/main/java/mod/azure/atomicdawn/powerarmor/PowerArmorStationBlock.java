@@ -8,7 +8,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -44,6 +43,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import mod.azure.atomicdawn.helper.ADExtendedMenuProvider;
 import mod.azure.atomicdawn.util.PlayerItems;
 
 public class PowerArmorStationBlock extends BaseEntityBlock {
@@ -161,11 +161,11 @@ public class PowerArmorStationBlock extends BaseEntityBlock {
 
     public static void openMenu(ServerPlayer player, PowerArmorEntity armor) {
         player.openMenu(
-            new SimpleMenuProvider(
+            new ADExtendedMenuProvider(
                 (id, inventory, ignored) -> new PowerArmorStationMenu(id, inventory, armor),
-                Component.translatable("container.atomicdawn.power_armor_station")
-            ),
-            buffer -> buffer.writeVarInt(armor.getId())
+                Component.translatable("container.atomicdawn.power_armor_station"),
+                buffer -> buffer.writeVarInt(armor.getId())
+            )
         );
     }
 

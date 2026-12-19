@@ -69,7 +69,7 @@ public class ArmorBenchMenu extends AbstractContainerMenu {
         super(ADMenus.ARMOR_BENCH.get(), containerId);
         this.access = access;
         this.bench = bench;
-        addSlot(new Slot(work, WORK_SLOT, WORK_X, WORK_Y) {
+        addSlot(new Slot(work, WORK_SLOT, WORK_X, WORK_Y, Slot.Section.CONTAINER) {
 
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {

@@ -161,7 +161,7 @@ public final class SkylineSkyRenderer {
     @SubscribeEvent
     public static void onExtractSky(ExtractLevelRenderStateEvent event) {
         var partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        var fade = Mth.clamp(Mth.lerp(partialTick, previousLocalStrength, localStrength), 0F, 1F);
+        var fade = Math.clamp(Mth.lerp(partialTick, previousLocalStrength, localStrength), 0F, 1F);
         if (fade <= 0F) {
             return;
         }
@@ -188,7 +188,7 @@ public final class SkylineSkyRenderer {
             return;
         }
 
-        var radius = Mth.clamp(current.radius() * 1.15F, MIN_RADIUS, MAX_RADIUS);
+        var radius = Math.clamp(current.radius() * 1.15F, MIN_RADIUS, MAX_RADIUS);
         var height = 48F * (float) Math.sqrt(Math.min(radius, MAX_DOME_RADIUS) / 72F);
         var time = (level.getGameTime() + partialTick)
             * AtomicDawn.CONFIG.client.effects.skyline.SKYLINE_SKY_SPIN;
@@ -299,7 +299,7 @@ public final class SkylineSkyRenderer {
         float brightness
     ) {
         var shade = Math.min(255, Math.round(255 * brightness));
-        var base = 255 * Mth.clamp(alpha, 0F, 1F);
+        var base = 255 * Math.clamp(alpha, 0F, 1F);
         for (var ring = 0; ring < RINGS; ring++) {
             var r0 = ring / (float) RINGS;
             var r1 = (ring + 1) / (float) RINGS;
@@ -340,7 +340,7 @@ public final class SkylineSkyRenderer {
     }
 
     private static float edgeFade(float r) {
-        return 1F - smooth(Mth.clamp((r - EDGE_FADE_START) / (1F - EDGE_FADE_START), 0F, 1F));
+        return 1F - smooth(Math.clamp((r - EDGE_FADE_START) / (1F - EDGE_FADE_START), 0F, 1F));
     }
 
     private static float smooth(float t) {
@@ -412,7 +412,7 @@ public final class SkylineSkyRenderer {
             var inv = Mth.invSqrt(dx * dx + dz * dz + 0.00001F) * width * 0.5F;
             var nx = -dz * inv;
             var nz = dx * inv;
-            var a = Math.round(255 * Mth.clamp(alpha, 0F, 1F));
+            var a = Math.round(255 * Math.clamp(alpha, 0F, 1F));
             vertex(consumer, pose, prevX - nx, height, prevZ - nz, 0F, 0F, red, green, blue, a);
             vertex(consumer, pose, x - nx, height, z - nz, 1F, 0F, red, green, blue, a);
             vertex(consumer, pose, x + nx, height, z + nz, 1F, 0F, red, green, blue, a);

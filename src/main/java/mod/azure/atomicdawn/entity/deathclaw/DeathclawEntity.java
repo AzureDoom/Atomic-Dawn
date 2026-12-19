@@ -267,7 +267,7 @@ public class DeathclawEntity extends Monster implements AzHitboxHolder, Movement
         if (damage <= 0F || !hasLineOfSight(target)) {
             return false;
         }
-        var piercing = damage * (float) Mth.clamp(pierceFraction, 0.0, 1.0);
+        var piercing = damage * (float) Math.clamp(pierceFraction, 0.0, 1.0);
         var normal = damage - piercing;
         var hit = false;
         if (normal > 0F) {

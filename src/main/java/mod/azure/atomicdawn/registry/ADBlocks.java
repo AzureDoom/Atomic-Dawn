@@ -1,7 +1,7 @@
 package mod.azure.atomicdawn.registry;
 
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -32,7 +32,7 @@ public final class ADBlocks {
         WeaponsWorkbenchBlock::new,
         properties -> properties.mapColor(MapColor.METAL)
             .strength(3.5F, 6.0F)
-            .sound(SoundType.METAL)
+            .sound(BlockSoundSets.METAL)
             .requiresCorrectToolForDrops()
             .noOcclusion()
             .isViewBlocking((ignored, ignored2, ignored3, ignored4) -> false)
@@ -45,7 +45,7 @@ public final class ADBlocks {
         TinkersBenchBlock::new,
         properties -> properties.mapColor(MapColor.METAL)
             .strength(3.5F, 6.0F)
-            .sound(SoundType.METAL)
+            .sound(BlockSoundSets.METAL)
             .requiresCorrectToolForDrops()
             .noOcclusion()
             .isViewBlocking((ignored, ignored2, ignored3, ignored4) -> false)
@@ -58,7 +58,7 @@ public final class ADBlocks {
         ArmorBenchBlock::new,
         properties -> properties.mapColor(MapColor.METAL)
             .strength(3.5F, 6.0F)
-            .sound(SoundType.METAL)
+            .sound(BlockSoundSets.METAL)
             .requiresCorrectToolForDrops()
             .noOcclusion()
             .isViewBlocking((ignored, ignored2, ignored3, ignored4) -> false)
@@ -71,7 +71,7 @@ public final class ADBlocks {
         PowerArmorStationBlock::new,
         properties -> properties.mapColor(MapColor.COLOR_YELLOW)
             .strength(4.0F, 8.0F)
-            .sound(SoundType.METAL)
+            .sound(BlockSoundSets.METAL)
             .requiresCorrectToolForDrops()
             .noOcclusion()
             .isViewBlocking((ignored, ignored2, ignored3, ignored4) -> false)
@@ -84,7 +84,7 @@ public final class ADBlocks {
         TerminalBlock::new,
         properties -> properties.mapColor(MapColor.METAL)
             .strength(3.0F, 6.0F)
-            .sound(SoundType.METAL)
+            .sound(BlockSoundSets.METAL)
             .requiresCorrectToolForDrops()
             .noOcclusion()
             .lightLevel(state -> state.getValue(TerminalBlock.POWERED) ? 4 : 0)
@@ -98,7 +98,7 @@ public final class ADBlocks {
         VaultDoorBlock::new,
         properties -> properties.mapColor(MapColor.METAL)
             .strength(-1.0F, 3600000.0F)
-            .sound(SoundType.METAL)
+            .sound(BlockSoundSets.METAL)
             .noOcclusion()
             .noLootTable()
             .isViewBlocking((ignored, ignored2, ignored3, ignored4) -> false)
@@ -124,7 +124,7 @@ public final class ADBlocks {
         CampModuleBlock::new,
         properties -> properties.mapColor(MapColor.METAL)
             .strength(3.5F, 3600000.0F)
-            .sound(SoundType.METAL)
+            .sound(BlockSoundSets.METAL)
             .requiresCorrectToolForDrops()
             .lightLevel(ignored -> 7)
             .noOcclusion()
@@ -138,7 +138,7 @@ public final class ADBlocks {
         CampStashBlock::new,
         properties -> properties.mapColor(MapColor.WOOD)
             .strength(2.5F, 6.0F)
-            .sound(SoundType.WOOD)
+            .sound(BlockSoundSets.WOOD)
             .noOcclusion()
             .pushReaction(PushReaction.IMMOVEABLE)
     );
@@ -148,7 +148,7 @@ public final class ADBlocks {
         properties -> new WasteBarrelBlock(properties, false),
         properties -> properties.mapColor(MapColor.COLOR_YELLOW)
             .strength(2.0F, 4.0F)
-            .sound(SoundType.METAL)
+            .sound(BlockSoundSets.METAL)
             .noOcclusion()
             .lightLevel(ignored -> 3)
     );
@@ -158,7 +158,7 @@ public final class ADBlocks {
         properties -> new WasteBarrelBlock(properties, true),
         properties -> properties.mapColor(MapColor.COLOR_YELLOW)
             .strength(2.0F, 4.0F)
-            .sound(SoundType.METAL)
+            .sound(BlockSoundSets.METAL)
             .noOcclusion()
             .lightLevel(ignored -> 7)
     );
@@ -168,7 +168,7 @@ public final class ADBlocks {
         ToxicSludgeBlock::new,
         properties -> properties.mapColor(MapColor.COLOR_LIGHT_GREEN)
             .strength(0.3F)
-            .sound(SoundType.SLIME_BLOCK)
+            .sound(BlockSoundSets.SLIME_BLOCK)
             .noOcclusion()
             .speedFactor(0.6F)
             .lightLevel(ignored -> 9)
@@ -181,7 +181,7 @@ public final class ADBlocks {
         Block::new,
         properties -> properties.mapColor(MapColor.COLOR_BLACK)
             .strength(2.5F, 6.0F)
-            .sound(SoundType.BASALT)
+            .sound(BlockSoundSets.BASALT)
             .requiresCorrectToolForDrops()
     );
 
@@ -190,7 +190,7 @@ public final class ADBlocks {
         Block::new,
         properties -> properties.mapColor(MapColor.COLOR_LIGHT_GREEN)
             .strength(2.5F, 6.0F)
-            .sound(SoundType.BASALT)
+            .sound(BlockSoundSets.BASALT)
             .requiresCorrectToolForDrops()
             .lightLevel(ignored -> 13)
             .emissiveRendering((ignored) -> true)
@@ -201,7 +201,7 @@ public final class ADBlocks {
         FissureVentBlock::new,
         properties -> properties.mapColor(MapColor.COLOR_LIGHT_GREEN)
             .strength(3.0F, 6.0F)
-            .sound(SoundType.BASALT)
+            .sound(BlockSoundSets.BASALT)
             .requiresCorrectToolForDrops()
             .lightLevel(ignored -> 15)
             .emissiveRendering((ignored) -> true)
@@ -212,7 +212,7 @@ public final class ADBlocks {
         ScrapboxBlock::new,
         properties -> properties.mapColor(MapColor.METAL)
             .strength(3.0F, 6.0F)
-            .sound(SoundType.METAL)
+            .sound(BlockSoundSets.METAL)
             .requiresCorrectToolForDrops()
             .pushReaction(PushReaction.IMMOVEABLE)
     );

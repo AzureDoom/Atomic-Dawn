@@ -10,9 +10,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -105,8 +105,8 @@ public final class ScopeClient {
     }
 
     @SubscribeEvent
-    public static void onGuiLayer(RenderGuiLayerEvent.Pre event) {
-        if (active != null && event.getName().equals(VanillaGuiLayers.CROSSHAIR)) {
+    public static void onGuiLayer(RenderHudLayerEvent.Pre event) {
+        if (active != null && event.getName().equals(VanillaHudLayers.CROSSHAIR)) {
             event.setCanceled(true);
         }
     }

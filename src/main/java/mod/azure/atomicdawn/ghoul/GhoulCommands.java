@@ -1,14 +1,16 @@
 package mod.azure.atomicdawn.ghoul;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 
 import java.util.Locale;
 
@@ -19,7 +21,7 @@ public final class GhoulCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("atomicdawn")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(
                     Commands.literal("ghoul")
                         .then(
@@ -44,7 +46,7 @@ public final class GhoulCommands {
                                 .then(
                                     Commands.literal("glow")
                                         .then(
-                                            Commands.argument("amount", FloatArgumentType.floatArg(0F, 10_000F))
+                                            Commands.argument("amount", FloatArgument.floatArg(0F, 10_000F))
                                                 .executes(context -> {
                                                     var player = player(context);
                                                     if (!GhoulService.state(player).isGhoul()) {
@@ -52,7 +54,7 @@ public final class GhoulCommands {
                                                     }
                                                     GhoulService.setGlow(
                                                         player,
-                                                        FloatArgumentType.getFloat(context, "amount")
+                                                        FloatArgument.getFloat(context, "amount")
                                                     );
                                                     return feedback(context, "glow", player);
                                                 })
@@ -61,7 +63,7 @@ public final class GhoulCommands {
                                 .then(
                                     Commands.literal("stability")
                                         .then(
-                                            Commands.argument("amount", FloatArgumentType.floatArg(0F, 10_000F))
+                                            Commands.argument("amount", FloatArgument.floatArg(0F, 10_000F))
                                                 .executes(context -> {
                                                     var player = player(context);
                                                     if (!GhoulService.state(player).isGhoul()) {
@@ -69,7 +71,7 @@ public final class GhoulCommands {
                                                     }
                                                     GhoulService.setStability(
                                                         player,
-                                                        FloatArgumentType.getFloat(context, "amount")
+                                                        FloatArgument.getFloat(context, "amount")
                                                     );
                                                     return feedback(context, "stability", player);
                                                 })

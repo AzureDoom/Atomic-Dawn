@@ -1,17 +1,21 @@
 package mod.azure.atomicdawn.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.UuidArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 
 import mod.azure.atomicdawn.camp.CampAttachments;
 import mod.azure.atomicdawn.camp.CampBlueprintFiles;
@@ -31,7 +35,7 @@ public final class CampCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("atomicdawn")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(
                     Commands.literal("camp")
                         .then(Commands.literal("list").executes(CampCommands::list))
@@ -43,13 +47,25 @@ public final class CampCommands {
                                         .then(
                                             Commands.argument("owner", EntityArgument.player())
                                                 .then(
-                                                    Commands.argument("name", StringArgumentType.greedyString())
+                                                    Commands.argument("name", StringArgument.greedyString())
                                                         .suggests(
-                                                            (context, builder) -> SharedSuggestionProvider.suggest(
-                                                                CampBlueprintLibrary.of(
-                                                                    EntityArgument.getPlayer(context, "owner")
-                                                                ).blueprints().keySet(),
-                                                                builder
+                                                            SuggestionProviders.serverOnly(
+                                                                (server, context, builder) -> SuggestionContext.suggest(
+                                                                    EntityArgument.getSuggestedEntities(
+                                                                        server,
+                                                                        context,
+                                                                        "owner"
+                                                                    )
+                                                                        .filter(ServerPlayer.class::isInstance)
+                                                                        .map(ServerPlayer.class::cast)
+                                                                        .flatMap(
+                                                                            owner -> CampBlueprintLibrary.of(owner)
+                                                                                .blueprints()
+                                                                                .keySet()
+                                                                                .stream()
+                                                                        ),
+                                                                    builder
+                                                                )
                                                             )
                                                         )
                                                         .executes(CampCommands::export)
@@ -67,12 +83,14 @@ public final class CampCommands {
                                 .then(
                                     Commands.argument("camp", UuidArgument.uuid())
                                         .suggests(
-                                            (context, builder) -> SharedSuggestionProvider.suggest(
-                                                CampManager.registry(context.getSource().getServer())
-                                                    .list()
-                                                    .stream()
-                                                    .map(slot -> slot.campId().toString()),
-                                                builder
+                                            SuggestionProviders.serverOnly(
+                                                (server, context, builder) -> SuggestionContext.suggest(
+                                                    CampManager.registry(server)
+                                                        .list()
+                                                        .stream()
+                                                        .map(slot -> slot.campId().toString()),
+                                                    builder
+                                                )
                                             )
                                         )
                                         .executes(CampCommands::remove)
@@ -87,15 +105,17 @@ public final class CampCommands {
             .then(
                 Commands.argument("targets", EntityArgument.players())
                     .then(
-                        Commands.argument("plan", StringArgumentType.greedyString())
+                        Commands.argument("plan", StringArgument.greedyString())
                             .suggests(
-                                (context, builder) -> SharedSuggestionProvider.suggest(
-                                    CampBuildable.all(context.getSource().registryAccess())
-                                        .stream()
-                                        .flatMap(holder -> holder.value().plan().stream())
-                                        .map(Identifier::toString)
-                                        .distinct(),
-                                    builder
+                                SuggestionProviders.serverOnly(
+                                    (server, context, builder) -> SuggestionContext.suggest(
+                                        CampBuildable.all(server.registryAccess())
+                                            .stream()
+                                            .flatMap(holder -> holder.value().plan().stream())
+                                            .map(Identifier::toString)
+                                            .distinct(),
+                                        builder
+                                    )
                                 )
                             )
                             .executes(context -> plan(context, grant))
@@ -105,7 +125,7 @@ public final class CampCommands {
 
     private static int plan(CommandContext<CommandSourceStack> context, boolean grant) throws CommandSyntaxException {
         var source = context.getSource();
-        var id = ADRegistryUtil.tryParse(StringArgumentType.getString(context, "plan").trim());
+        var id = ADRegistryUtil.tryParse(StringArgument.getString(context, "plan").trim());
         if (id == null) {
             source.sendFailure(Component.translatable("commands.atomicdawn.camp.plan.invalid"));
             return 0;
@@ -122,7 +142,7 @@ public final class CampCommands {
 
     private static int blueprints(CommandContext<CommandSourceStack> context) {
         var source = context.getSource();
-        var blueprints = CampBlueprints.datapack(source.registryAccess());
+        var blueprints = CampBlueprints.datapack(source.getServer().registryAccess());
         if (blueprints.isEmpty()) {
             source.sendSuccess(() -> Component.translatable("commands.atomicdawn.camp.blueprint.none"), false);
             return 0;
@@ -145,7 +165,7 @@ public final class CampCommands {
     private static int export(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var source = context.getSource();
         var owner = EntityArgument.getPlayer(context, "owner");
-        var key = CampBlueprints.slug(StringArgumentType.getString(context, "name"));
+        var key = CampBlueprints.slug(StringArgument.getString(context, "name"));
         var blueprint = CampBlueprintLibrary.of(owner).get(key);
         if (blueprint.isEmpty()) {
             source.sendFailure(

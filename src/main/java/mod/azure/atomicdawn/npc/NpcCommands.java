@@ -1,13 +1,15 @@
 package mod.azure.atomicdawn.npc;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.ItemStack;
 
 import mod.azure.atomicdawn.registry.ADItems;
@@ -19,7 +21,7 @@ public final class NpcCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("atomicdawn")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(
                     Commands.literal("npc")
                         .then(Commands.literal("wand").executes(NpcCommands::wand))
@@ -27,9 +29,9 @@ public final class NpcCommands {
                             Commands.literal("spawn")
                                 .executes(context -> spawn(context, ""))
                                 .then(
-                                    Commands.argument("name", StringArgumentType.greedyString())
+                                    Commands.argument("name", StringArgument.greedyString())
                                         .executes(
-                                            context -> spawn(context, StringArgumentType.getString(context, "name"))
+                                            context -> spawn(context, StringArgument.getString(context, "name"))
                                         )
                                 )
                         )

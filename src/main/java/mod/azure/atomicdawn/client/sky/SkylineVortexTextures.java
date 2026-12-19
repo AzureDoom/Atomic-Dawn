@@ -1,7 +1,9 @@
 package mod.azure.atomicdawn.client.sky;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -83,15 +85,15 @@ public final class SkylineVortexTextures {
     }
 
     private static void upload(Identifier id, int width, int height, int[] argb) {
-        var texture = new DynamicTexture(() -> "Atomic Dawn " + id.getPath(), width, height, true);
-        var image = texture.getPixels();
-        for (var y = 0; y < height; y++) {
-            for (var x = 0; x < width; x++) {
-                image.setPixel(x, y, argb[y * width + x]);
+        try (var image = new NativeImage(width, height, true)) {
+            for (var y = 0; y < height; y++) {
+                for (var x = 0; x < width; x++) {
+                    image.setPixel(x, y, argb[y * width + x]);
+                }
             }
+            var texture = TextureResources.from2dImage(() -> "Atomic Dawn " + id.getPath(), image);
+            Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(texture));
         }
-        texture.upload();
-        Minecraft.getInstance().getTextureManager().register(id, texture);
     }
 
     private static int[] atlas(int[] vortex, int[] wisps) {

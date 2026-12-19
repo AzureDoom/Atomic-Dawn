@@ -13,10 +13,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -246,16 +246,16 @@ public final class PowerArmorClient {
     }
 
     @SubscribeEvent
-    public static void onGuiLayer(RenderGuiLayerEvent.Pre event) {
+    public static void onGuiLayer(RenderHudLayerEvent.Pre event) {
         if (!inPowerArmor()) {
             return;
         }
         var name = event.getName();
         if (
-            name.equals(VanillaGuiLayers.PLAYER_HEALTH)
-                || name.equals(VanillaGuiLayers.ARMOR_LEVEL)
-                || name.equals(VanillaGuiLayers.VEHICLE_HEALTH)
-                || name.equals(VanillaGuiLayers.FOOD_LEVEL)
+            name.equals(VanillaHudLayers.PLAYER_HEALTH)
+                || name.equals(VanillaHudLayers.ARMOR_LEVEL)
+                || name.equals(VanillaHudLayers.VEHICLE_HEALTH)
+                || name.equals(VanillaHudLayers.FOOD_LEVEL)
         ) {
             event.setCanceled(true);
         }

@@ -74,7 +74,7 @@ public class NpcGearMenu extends AbstractContainerMenu {
                 gear.setItem(i, npc.getItemBySlot(SLOTS[i]).copy());
             }
             var equipment = SLOTS[i];
-            addSlot(new Slot(gear, i, POSITIONS[i][0], POSITIONS[i][1]) {
+            addSlot(new Slot(gear, i, POSITIONS[i][0], POSITIONS[i][1], Slot.Section.CONTAINER) {
 
                 @Override
                 public boolean mayPlace(@NotNull ItemStack stack) {

@@ -27,11 +27,11 @@ public class PowerCoreItem extends Item {
             return 0;
         }
         var charge = stack.get(ADDataComponents.CORE_CHARGE.get());
-        return charge == null ? capacity() : Mth.clamp(charge, 0, capacity());
+        return charge == null ? capacity() : Math.clamp(charge, 0, capacity());
     }
 
     public static void setCharge(ItemStack stack, int charge) {
-        stack.set(ADDataComponents.CORE_CHARGE.get(), Mth.clamp(charge, 0, capacity()));
+        stack.set(ADDataComponents.CORE_CHARGE.get(), Math.clamp(charge, 0, capacity()));
     }
 
     public static float fraction(ItemStack stack) {

@@ -3,6 +3,7 @@ package mod.azure.atomicdawn.radiation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -11,7 +12,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -105,9 +105,8 @@ public final class RadiationEvents {
     }
 
     private static float wastelandWaterRadiation(Player player) {
-        var type = NeoForgeMod.WATER_TYPE.value();
         if (
-            !player.isInFluidType(type) || !ADWorldgenUtil.biomeIs(
+            !player.isInWater() || !ADWorldgenUtil.biomeIs(
                 player.level(),
                 player.blockPosition(),
                 ADBiomes.WASTELAND
@@ -116,7 +115,7 @@ public final class RadiationEvents {
             return 0F;
         }
         var rate = (float) AtomicDawn.CONFIG.common.survival.radiation.water.WASTELAND_WATER_RADS_PER_SECOND;
-        return player.isEyeInFluidType(type) ? rate * 2F : rate;
+        return player.isEyeInFluid(FluidTags.WATER) ? rate * 2F : rate;
     }
 
     private static float environmentalRadiation(ServerLevel level, Player player) {

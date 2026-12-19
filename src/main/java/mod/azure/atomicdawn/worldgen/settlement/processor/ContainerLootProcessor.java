@@ -45,7 +45,7 @@ public class ContainerLootProcessor implements StructureProcessor {
     }
 
     @Override
-    public @Nullable StructureTemplate.StructureBlockInfo process(
+    public @Nullable StructureTemplate.StructureBlockInfo processBlock(
         @NotNull LevelReader level,
         @NotNull BlockPos offset,
         @NotNull BlockPos pos,

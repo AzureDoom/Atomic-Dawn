@@ -1,7 +1,7 @@
 package mod.azure.atomicdawn.worldgen.settlement.structure;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -87,7 +87,7 @@ public final class SettlementGeneration {
 
     public static PlanResult plan(
         WorldView view,
-        RegistryAccess access,
+        HolderGetter.Provider access,
         StructureTemplateManager templates,
         long worldSeed,
         int centerX,
@@ -147,7 +147,7 @@ public final class SettlementGeneration {
 
     private static boolean conflicts(
         WorldView view,
-        RegistryAccess access,
+        HolderGetter.Provider access,
         SettlementDefinitions.Snapshot snapshot,
         long worldSeed,
         int centerX,

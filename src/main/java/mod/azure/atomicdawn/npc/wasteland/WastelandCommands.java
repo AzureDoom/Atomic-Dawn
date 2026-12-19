@@ -1,19 +1,22 @@
 package mod.azure.atomicdawn.npc.wasteland;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySpawnReason;
 import org.jetbrains.annotations.Nullable;
@@ -30,7 +33,7 @@ public final class WastelandCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("atomicdawn")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(
                     Commands.literal("wasteland")
                         .then(
@@ -38,21 +41,21 @@ public final class WastelandCommands {
                                 .then(
                                     type().executes(context -> patrol(context, -1, null))
                                         .then(
-                                            Commands.argument("size", IntegerArgumentType.integer(1, 16))
+                                            Commands.argument("size", IntegerArgument.integer(1, 16))
                                                 .executes(
                                                     context -> patrol(
                                                         context,
-                                                        IntegerArgumentType.getInteger(context, "size"),
+                                                        IntegerArgument.getInteger(context, "size"),
                                                         null
                                                     )
                                                 )
                                                 .then(
-                                                    Commands.argument("leader_power_armor", BoolArgumentType.bool())
+                                                    Commands.argument("leader_power_armor", BooleanArgument.bool())
                                                         .executes(
                                                             context -> patrol(
                                                                 context,
-                                                                IntegerArgumentType.getInteger(context, "size"),
-                                                                BoolArgumentType.getBool(context, "leader_power_armor")
+                                                                IntegerArgument.getInteger(context, "size"),
+                                                                BooleanArgument.getBool(context, "leader_power_armor")
                                                             )
                                                         )
                                                 )
@@ -64,11 +67,13 @@ public final class WastelandCommands {
                                 .then(
                                     type().executes(context -> spawn(context, null))
                                         .then(
-                                            Commands.argument("power_armor", BoolArgumentType.bool())
+                                            Commands.argument("power_armor", BooleanArgument.bool())
                                                 .executes(
                                                     context -> spawn(
                                                         context,
-                                                        BoolArgumentType.getBool(context, "power_armor")
+                                                        Boolean.valueOf(
+                                                            BooleanArgument.getBool(context, "power_armor")
+                                                        )
                                                     )
                                                 )
                                         )
@@ -79,15 +84,17 @@ public final class WastelandCommands {
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, String> type() {
-        return Commands.argument("type", StringArgumentType.word())
+        return Commands.argument("type", StringArgument.word())
             .suggests(
-                (ignored, builder) -> SharedSuggestionProvider.suggest(WastelandArchetype.COMMAND_NAMES, builder)
+                SuggestionProviders.serverOnly(
+                    (server, ignored, builder) -> SuggestionContext.suggest(WastelandArchetype.COMMAND_NAMES, builder)
+                )
             );
     }
 
     @Nullable
     private static WastelandArchetype archetype(CommandContext<CommandSourceStack> context) {
-        var name = StringArgumentType.getString(context, "type");
+        var name = StringArgument.getString(context, "type");
         var archetype = WastelandArchetype.byName(name);
         if (archetype == null) {
             context.getSource()

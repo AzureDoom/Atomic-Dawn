@@ -80,67 +80,67 @@ public final class ADItems {
     public static final DeferredItem<SpawnEggItem> FERAL_GHOUL_SPAWN_EGG = REGISTER.registerItem(
         "feral_ghoul_spawn_egg",
         SpawnEggItem::new,
-        properties -> properties.spawnEgg(ADEntities.FERAL_GHOUL.get())
+        properties -> properties.spawns(ADEntities.FERAL_GHOUL.get())
     );
 
     public static final DeferredItem<SpawnEggItem> SCORCHED_SPAWN_EGG = REGISTER.registerItem(
         "scorched_spawn_egg",
         SpawnEggItem::new,
-        properties -> properties.spawnEgg(ADEntities.SCORCHED.get())
+        properties -> properties.spawns(ADEntities.SCORCHED.get())
     );
 
     public static final DeferredItem<SpawnEggItem> MISTER_HANDY_SPAWN_EGG = REGISTER.registerItem(
         "mister_handy_spawn_egg",
         SpawnEggItem::new,
-        properties -> properties.spawnEgg(ADEntities.MISTER_HANDY.get())
+        properties -> properties.spawns(ADEntities.MISTER_HANDY.get())
     );
 
     public static final DeferredItem<SpawnEggItem> DEATHCLAW_SPAWN_EGG = REGISTER.registerItem(
         "deathclaw_spawn_egg",
         SpawnEggItem::new,
-        properties -> properties.spawnEgg(ADEntities.DEATHCLAW.get())
+        properties -> properties.spawns(ADEntities.DEATHCLAW.get())
     );
 
     public static final DeferredItem<SpawnEggItem> SCORCHBEAST_SPAWN_EGG = REGISTER.registerItem(
         "scorchbeast_spawn_egg",
         SpawnEggItem::new,
-        properties -> properties.spawnEgg(ADEntities.SCORCHBEAST.get())
+        properties -> properties.spawns(ADEntities.SCORCHBEAST.get())
     );
 
     public static final DeferredItem<SpawnEggItem> SUPER_MUTANT_SPAWN_EGG = REGISTER.registerItem(
         "super_mutant_spawn_egg",
         SpawnEggItem::new,
-        properties -> properties.spawnEgg(ADEntities.SUPER_MUTANT.get())
+        properties -> properties.spawns(ADEntities.SUPER_MUTANT.get())
     );
 
     public static final DeferredItem<SpawnEggItem> BRAHMIN_SPAWN_EGG = REGISTER.registerItem(
         "brahmin_spawn_egg",
         SpawnEggItem::new,
-        properties -> properties.spawnEgg(ADEntities.BRAHMIN.get())
+        properties -> properties.spawns(ADEntities.BRAHMIN.get())
     );
 
     public static final DeferredItem<SpawnEggItem> SETTLER_SPAWN_EGG = REGISTER.registerItem(
         "settler_spawn_egg",
         SpawnEggItem::new,
-        properties -> properties.spawnEgg(ADEntities.SETTLER.get())
+        properties -> properties.spawns(ADEntities.SETTLER.get())
     );
 
     public static final DeferredItem<SpawnEggItem> VAULT_DWELLER_SPAWN_EGG = REGISTER.registerItem(
         "vault_dweller_spawn_egg",
         SpawnEggItem::new,
-        properties -> properties.spawnEgg(ADEntities.VAULT_DWELLER.get())
+        properties -> properties.spawns(ADEntities.VAULT_DWELLER.get())
     );
 
     public static final DeferredItem<SpawnEggItem> BROTHERHOOD_SOLDIER_SPAWN_EGG = REGISTER.registerItem(
         "brotherhood_soldier_spawn_egg",
         SpawnEggItem::new,
-        properties -> properties.spawnEgg(ADEntities.BROTHERHOOD_SOLDIER.get())
+        properties -> properties.spawns(ADEntities.BROTHERHOOD_SOLDIER.get())
     );
 
     public static final DeferredItem<SpawnEggItem> RAIDER_SPAWN_EGG = REGISTER.registerItem(
         "raider_spawn_egg",
         SpawnEggItem::new,
-        properties -> properties.spawnEgg(ADEntities.RAIDER.get())
+        properties -> properties.spawns(ADEntities.RAIDER.get())
     );
 
     public static final DeferredItem<AmmoContainerItem> AMMO_CONTAINER = REGISTER.registerItem(

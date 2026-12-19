@@ -10,8 +10,8 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -106,7 +106,7 @@ public final class PowerArmorFirstPerson {
     }
 
     @SubscribeEvent
-    public static void onGui(RenderGuiEvent.Pre event) {
+    public static void onGui(RenderHudEvent.Pre event) {
         end();
     }
 

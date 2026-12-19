@@ -70,7 +70,7 @@ public class WorkbenchMenu extends AbstractContainerMenu {
         this.access = access;
         this.workbench = workbench;
 
-        addSlot(new Slot(weaponContainer, WEAPON_SLOT, WEAPON_SLOT_X, WEAPON_SLOT_Y) {
+        addSlot(new Slot(weaponContainer, WEAPON_SLOT, WEAPON_SLOT_X, WEAPON_SLOT_Y, Slot.Section.CONTAINER) {
 
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {

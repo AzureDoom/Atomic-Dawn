@@ -20,7 +20,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.material.FluidState;
-import net.neoforged.neoforge.common.NeoForgeMod;
 
 import java.util.ArrayList;
 import java.util.function.Predicate;
@@ -45,13 +44,12 @@ public final class IrradiatedWater {
     }
 
     public static float exposure(LivingEntity living, float rate) {
-        var type = NeoForgeMod.WATER_TYPE.value();
-        if (rate <= 0F || !living.isInFluidType(type)) {
+        if (rate <= 0F || !living.isInWater()) {
             return 0F;
         }
         var level = living.level();
         if (
-            living.isEyeInFluidType(type) && ADWorldgenUtil.biomeIs(
+            living.isEyeInFluid(FluidTags.WATER) && ADWorldgenUtil.biomeIs(
                 level,
                 BlockPos.containing(living.getEyePosition()),
                 BIOMES
@@ -133,9 +131,9 @@ public final class IrradiatedWater {
         Holder<Biome> pool = biomes.getOrThrow(POOL);
         var changed = new boolean[1];
 
-        chunk.fillBiomesFromNoise((x, y, z) -> {
-            var current = chunk.getNoiseBiome(x, y, z);
-            if (!quarts.contains(BlockPos.asLong(x, y, z)) || current.is(BIOMES)) {
+        chunk.fillBiomes((x, y, z) -> {
+            var current = chunk.getBiome(x, y, z);
+            if (!quarts.contains(quart(x, y, z)) || current.is(BIOMES)) {
                 return current;
             }
             changed[0] = true;

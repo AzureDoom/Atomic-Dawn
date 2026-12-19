@@ -1,7 +1,7 @@
 package mod.azure.atomicdawn.client.helper;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.world.entity.LivingEntity;
 
 public final class ADGuiRenderUtil {
@@ -32,7 +32,11 @@ public final class ADGuiRenderUtil {
         float mouseY,
         LivingEntity entity
     ) {
-        InventoryScreen.renderEntityInInventoryFollowsAngle(
+        var renderState = Minecraft.getInstance()
+            .getEntityRenderDispatcher()
+            .extractEntity(entity, graphics.raw().partialTicks());
+
+        EntityPortraitWidget.renderEntityInInventoryFollowsAngle(
             graphics.raw(),
             x0,
             y0,
@@ -42,7 +46,7 @@ public final class ADGuiRenderUtil {
             yOffset,
             mouseX,
             mouseY,
-            entity
+            renderState
         );
     }
 }

@@ -203,7 +203,7 @@ public final class LimbService {
     private static BodyPart geometric(LivingEntity target, Vec3 position) {
         var box = target.getBoundingBox();
         var height = Math.max(0.1, box.getYsize());
-        var ratio = Mth.clamp((position.y - box.minY) / height, 0.0, 1.0);
+        var ratio = Math.clamp((position.y - box.minY) / height, 0.0, 1.0);
         var yaw = target.yBodyRot * Mth.DEG_TO_RAD;
         var left = new Vec3(Mth.cos(yaw), 0, Mth.sin(yaw));
         var forward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));

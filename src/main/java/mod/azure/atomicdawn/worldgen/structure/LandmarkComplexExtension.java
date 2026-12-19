@@ -4,9 +4,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -16,7 +18,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 
-import mod.azure.atomicdawn.helper.ADRegistryUtil;
 import mod.azure.atomicdawn.registry.ADStructureTypes;
 
 public class LandmarkComplexExtension extends Structure {
@@ -56,11 +57,11 @@ public class LandmarkComplexExtension extends Structure {
     @Override
     protected @NotNull Optional<GenerationStub> findGenerationPoint(@NotNull GenerationContext context) {
         var access = context.registryAccess();
-        var structure = ADRegistryUtil.registry(access, Registries.STRUCTURE).getOptional(primary).orElse(null);
+        var structure = access.get(ResourceKey.create(Registries.STRUCTURE, primary)).map(Holder::value).orElse(null);
         if (!(structure instanceof LandmarkComplexStructure complex)) {
             return Optional.empty();
         }
-        var set = ADRegistryUtil.registry(access, Registries.STRUCTURE_SET).getOptional(primarySet).orElse(null);
+        var set = access.get(ResourceKey.create(Registries.STRUCTURE_SET, primarySet)).map(Holder::value).orElse(null);
         if (set == null || !(set.placement() instanceof RandomSpreadStructurePlacement spread)) {
             return Optional.empty();
         }

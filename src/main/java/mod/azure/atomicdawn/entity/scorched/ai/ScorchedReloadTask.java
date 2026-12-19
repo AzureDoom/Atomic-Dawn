@@ -4,7 +4,6 @@ import com.azure.azurecortex.api.action.ActionOutcome;
 import com.azure.azurecortex.api.action.ActionStatus;
 import com.azure.azurecortex.api.blackboard.Blackboard;
 import com.azure.azurecortex.runtime.CooldownTracker;
-import net.minecraft.util.Mth;
 
 import mod.azure.atomicdawn.entity.scorched.ScorchedAction;
 import mod.azure.atomicdawn.entity.scorched.ScorchedCombatState;
@@ -38,7 +37,7 @@ final class ScorchedReloadTask extends ScorchedTask {
             duration = 0;
             return;
         }
-        duration = Mth.clamp(MobGunfire.reloadTicks(agent.getMainHandItem(), definition), 20, 100);
+        duration = Math.clamp(MobGunfire.reloadTicks(agent.getMainHandItem(), definition), 20, 100);
         agent.getNavigation().stop();
         agent.setStance(ScorchedWeapons.stance(agent, false));
         agent.playAction(ScorchedWeapons.reloadAction(definition));

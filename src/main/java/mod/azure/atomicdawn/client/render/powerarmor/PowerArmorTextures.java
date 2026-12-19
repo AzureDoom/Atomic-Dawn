@@ -6,7 +6,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -283,24 +284,21 @@ public final class PowerArmorTextures {
         }
         var width = base.getWidth();
         var height = base.getHeight();
-        var texture = new DynamicTexture(() -> "Atomic Dawn power armor paint", width, height, true);
-        var pixels = texture.getPixels();
-        if (pixels == null) {
-            return null;
-        }
-        for (var y = 0; y < height; y++) {
-            for (var x = 0; x < width; x++) {
-                var argb = base.getPixel(x, y);
-                var zone = zones[y * width + x];
-                if (zone != UNPAINTED && colors[zone] != PowerArmorPaint.NONE && (argb >>> 24) > 0) {
-                    argb = tint(argb, colors[zone]);
-                }
-                pixels.setPixel(x, y, argb);
-            }
-        }
-        texture.upload();
         var id = AtomicDawn.id("dynamic/power_armor/" + Integer.toHexString(key.hashCode()) + "_" + created++);
-        Minecraft.getInstance().getTextureManager().register(id, texture);
+        try (var pixels = new NativeImage(width, height, true)) {
+            for (var y = 0; y < height; y++) {
+                for (var x = 0; x < width; x++) {
+                    var argb = base.getPixel(x, y);
+                    var zone = zones[y * width + x];
+                    if (zone != UNPAINTED && colors[zone] != PowerArmorPaint.NONE && (argb >>> 24) > 0) {
+                        argb = tint(argb, colors[zone]);
+                    }
+                    pixels.setPixel(x, y, argb);
+                }
+            }
+            var texture = TextureResources.from2dImage(() -> "Atomic Dawn power armor paint", pixels);
+            Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(texture));
+        }
         CACHE.put(key, id);
         if (CACHE.size() > MAX_CACHED) {
             var eldest = CACHE.entrySet().iterator().next();

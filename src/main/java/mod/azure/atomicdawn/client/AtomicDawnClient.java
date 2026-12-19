@@ -6,16 +6,17 @@ import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.armor.ArmorSet;
@@ -150,33 +151,45 @@ public final class AtomicDawnClient {
         );
     }
 
-    @SubscribeEvent
-    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(ADBlockEntities.WEAPONS_WORKBENCH.get(), ignored -> new WorkbenchRenderer());
-        event.registerBlockEntityRenderer(ADBlockEntities.TINKERS_BENCH.get(), ignored -> new TinkersBenchRenderer());
-        event.registerBlockEntityRenderer(ADBlockEntities.ARMOR_BENCH.get(), ignored -> new ArmorBenchRenderer());
-        event.registerBlockEntityRenderer(ADBlockEntities.VAULT_DOOR.get(), ignored -> new VaultDoorRenderer());
-        event.registerBlockEntityRenderer(ADBlockEntities.TERMINAL.get(), ignored -> new TerminalRenderer());
-        event.registerEntityRenderer(ADEntities.MINI_NUKE.get(), MiniNukeRenderer::new);
-        event.registerEntityRenderer(ADEntities.FALLOUT_CLOUD.get(), NoopRenderer::new);
-        event.registerEntityRenderer(ADEntities.POWER_ARMOR.get(), PowerArmorRenderer::new);
-        event.registerEntityRenderer(ADEntities.NPC.get(), NpcRenderer::new);
-        for (var type : ADEntities.humans()) {
-            event.registerEntityRenderer(type, NpcRenderer::new);
-        }
-        event.registerEntityRenderer(ADEntities.FERAL_GHOUL.get(), FeralGhoulRenderer::new);
-        event.registerEntityRenderer(ADEntities.SCORCHED.get(), ScorchedRenderer::new);
-        event.registerEntityRenderer(ADEntities.SUPER_MUTANT.get(), SuperMutantRenderer::new);
-        event.registerEntityRenderer(ADEntities.SCORCHBEAST.get(), ScorchbeastRenderer::new);
-        event.registerEntityRenderer(ADEntities.MISTER_HANDY.get(), MisterHandyRenderer::new);
-        event.registerEntityRenderer(ADEntities.DEATHCLAW.get(), DeathclawRenderer::new);
-        event.registerEntityRenderer(ADEntities.SONIC_BLAST.get(), NoopRenderer::new);
-        event.registerEntityRenderer(ADEntities.SCORCHBEAST_CLOUD.get(), NoopRenderer::new);
-        event.registerEntityRenderer(ADEntities.BRAHMIN.get(), BrahminRenderer::new);
-        event.registerBlockEntityRenderer(
-            ADBlockEntities.POWER_ARMOR_STATION.get(),
+    public static void registerClientRegistries(IEventBus modBus) {
+        var blocks = DependentDeferredRegister.createBlockEntityRenderers(AtomicDawn.MOD_ID);
+        var entities = DependentDeferredRegister.createEntityRenderers(AtomicDawn.MOD_ID);
+        var screens = DependentDeferredRegister.createMenuScreens(AtomicDawn.MOD_ID);
+        blocks.registerRenderer(ADBlockEntities.WEAPONS_WORKBENCH, ignored -> new WorkbenchRenderer());
+        blocks.registerRenderer(ADBlockEntities.TINKERS_BENCH, ignored -> new TinkersBenchRenderer());
+        blocks.registerRenderer(ADBlockEntities.ARMOR_BENCH, ignored -> new ArmorBenchRenderer());
+        blocks.registerRenderer(ADBlockEntities.VAULT_DOOR, ignored -> new VaultDoorRenderer());
+        blocks.registerRenderer(ADBlockEntities.TERMINAL, ignored -> new TerminalRenderer());
+        entities.registerRenderer(ADEntities.MINI_NUKE, MiniNukeRenderer::new);
+        entities.registerRenderer(ADEntities.FALLOUT_CLOUD, NoopRenderer::new);
+        entities.registerRenderer(ADEntities.POWER_ARMOR, PowerArmorRenderer::new);
+        entities.registerRenderer(ADEntities.NPC, NpcRenderer::new);
+        entities.registerRenderer(ADEntities.SETTLER, NpcRenderer::new);
+        entities.registerRenderer(ADEntities.VAULT_DWELLER, NpcRenderer::new);
+        entities.registerRenderer(ADEntities.BROTHERHOOD_SOLDIER, NpcRenderer::new);
+        entities.registerRenderer(ADEntities.RAIDER, NpcRenderer::new);
+        entities.registerRenderer(ADEntities.FERAL_GHOUL, FeralGhoulRenderer::new);
+        entities.registerRenderer(ADEntities.SCORCHED, ScorchedRenderer::new);
+        entities.registerRenderer(ADEntities.SUPER_MUTANT, SuperMutantRenderer::new);
+        entities.registerRenderer(ADEntities.SCORCHBEAST, ScorchbeastRenderer::new);
+        entities.registerRenderer(ADEntities.MISTER_HANDY, MisterHandyRenderer::new);
+        entities.registerRenderer(ADEntities.DEATHCLAW, DeathclawRenderer::new);
+        entities.registerRenderer(ADEntities.SONIC_BLAST, NoopRenderer::new);
+        entities.registerRenderer(ADEntities.SCORCHBEAST_CLOUD, NoopRenderer::new);
+        entities.registerRenderer(ADEntities.BRAHMIN, BrahminRenderer::new);
+        blocks.registerRenderer(
+            ADBlockEntities.POWER_ARMOR_STATION,
             ignored -> new PowerArmorStationRenderer()
         );
+        screens.registerScreen(ADMenus.WEAPONS_WORKBENCH, WorkbenchScreen::new);
+        screens.registerScreen(ADMenus.TINKERS_BENCH, TinkersBenchScreen::new);
+        screens.registerScreen(ADMenus.AMMO_CONTAINER, AmmoContainerScreen::new);
+        screens.registerScreen(ADMenus.POWER_ARMOR_STATION, PowerArmorStationScreen::new);
+        screens.registerScreen(ADMenus.ARMOR_BENCH, ArmorBenchScreen::new);
+        screens.registerScreen(ADMenus.NPC_GEAR, NpcGearScreen::new);
+        blocks.register(modBus);
+        entities.register(modBus);
+        screens.register(modBus);
     }
 
     @SubscribeEvent
@@ -186,42 +199,32 @@ public final class AtomicDawnClient {
     }
 
     @SubscribeEvent
-    public static void onRegisterScreens(RegisterMenuScreensEvent event) {
-        event.register(ADMenus.WEAPONS_WORKBENCH.get(), WorkbenchScreen::new);
-        event.register(ADMenus.TINKERS_BENCH.get(), TinkersBenchScreen::new);
-        event.register(ADMenus.AMMO_CONTAINER.get(), AmmoContainerScreen::new);
-        event.register(ADMenus.POWER_ARMOR_STATION.get(), PowerArmorStationScreen::new);
-        event.register(ADMenus.ARMOR_BENCH.get(), ArmorBenchScreen::new);
-        event.register(ADMenus.NPC_GEAR.get(), NpcGearScreen::new);
-    }
-
-    @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         ADKeyMappings.register(event);
     }
 
     @SubscribeEvent
-    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.HOTBAR, AtomicDawn.id("fallout_health_hud"), new FalloutHealthHud());
-        event.registerAbove(VanillaGuiLayers.HOTBAR, AtomicDawn.id("fallout_ap_hud"), new FalloutActionPointsHud());
-        event.registerAbove(VanillaGuiLayers.HOTBAR, AtomicDawn.id("fallout_survival_hud"), new FalloutSurvivalHud());
-        event.registerAbove(VanillaGuiLayers.HOTBAR, AtomicDawn.id("weapon_hud"), new WeaponHud());
-        event.registerAbove(VanillaGuiLayers.HOTBAR, AtomicDawn.id("vats_hud"), new VatsHud());
-        event.registerAbove(VanillaGuiLayers.HOTBAR, AtomicDawn.id("radiation_hud"), new RadiationHud());
-        event.registerAbove(VanillaGuiLayers.HOTBAR, AtomicDawn.id("thirst_hud"), new ThirstHud());
-        event.registerAbove(VanillaGuiLayers.CROSSHAIR, AtomicDawn.id("drink_prompt"), new DrinkPromptClient.Layer());
-        event.registerAbove(VanillaGuiLayers.HOTBAR, AtomicDawn.id("limb_hud"), new LimbHud());
-        event.registerAbove(VanillaGuiLayers.HOTBAR, AtomicDawn.id("ghoul_hud"), new GhoulHud());
+    public static void onRegisterGuiLayers(RegisterHudLayersEvent event) {
+        event.registerAbove(VanillaHudLayers.HOTBAR, AtomicDawn.id("fallout_health_hud"), new FalloutHealthHud());
+        event.registerAbove(VanillaHudLayers.HOTBAR, AtomicDawn.id("fallout_ap_hud"), new FalloutActionPointsHud());
+        event.registerAbove(VanillaHudLayers.HOTBAR, AtomicDawn.id("fallout_survival_hud"), new FalloutSurvivalHud());
+        event.registerAbove(VanillaHudLayers.HOTBAR, AtomicDawn.id("weapon_hud"), new WeaponHud());
+        event.registerAbove(VanillaHudLayers.HOTBAR, AtomicDawn.id("vats_hud"), new VatsHud());
+        event.registerAbove(VanillaHudLayers.HOTBAR, AtomicDawn.id("radiation_hud"), new RadiationHud());
+        event.registerAbove(VanillaHudLayers.HOTBAR, AtomicDawn.id("thirst_hud"), new ThirstHud());
+        event.registerAbove(VanillaHudLayers.CROSSHAIR, AtomicDawn.id("drink_prompt"), new DrinkPromptClient.Layer());
+        event.registerAbove(VanillaHudLayers.HOTBAR, AtomicDawn.id("limb_hud"), new LimbHud());
+        event.registerAbove(VanillaHudLayers.HOTBAR, AtomicDawn.id("ghoul_hud"), new GhoulHud());
         event.registerAbove(
-            VanillaGuiLayers.HOTBAR,
+            VanillaHudLayers.HOTBAR,
             AtomicDawn.id("pipboy_notifications"),
             new PipBoyNotificationHud()
         );
-        event.registerAbove(VanillaGuiLayers.HOTBAR, AtomicDawn.id("power_armor_hud"), new PowerArmorHud());
-        event.registerAbove(VanillaGuiLayers.HOTBAR, AtomicDawn.id("power_armor_gauges"), new PowerArmorGauges());
-        event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, AtomicDawn.id("waypoint_hud"), new WaypointHud());
-        event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, AtomicDawn.id("party_hud"), new PartyHud());
-        event.registerAbove(VanillaGuiLayers.HOTBAR, AtomicDawn.id("camp_workshop_hud"), new CampWorkshopHud());
+        event.registerAbove(VanillaHudLayers.HOTBAR, AtomicDawn.id("power_armor_hud"), new PowerArmorHud());
+        event.registerAbove(VanillaHudLayers.HOTBAR, AtomicDawn.id("power_armor_gauges"), new PowerArmorGauges());
+        event.registerAbove(VanillaHudLayers.BOSS_OVERLAY, AtomicDawn.id("waypoint_hud"), new WaypointHud());
+        event.registerAbove(VanillaHudLayers.BOSS_OVERLAY, AtomicDawn.id("party_hud"), new PartyHud());
+        event.registerAbove(VanillaHudLayers.HOTBAR, AtomicDawn.id("camp_workshop_hud"), new CampWorkshopHud());
         event.registerBelowAll(AtomicDawn.id("rad_storm_tint"), new RadStormVisuals.Overlay());
         event.registerBelowAll(AtomicDawn.id("weapon_scope"), new ScopeClient.Overlay());
         event.registerAboveAll(AtomicDawn.id("nuke_flash"), new NukeEffects.FlashLayer());

@@ -168,7 +168,7 @@ public final class MapTab implements PipBoyTab {
     }
 
     private static void zoom(int direction, PipBoyScreen screen) {
-        RENDERER.zoomIndex = Mth.clamp(RENDERER.zoomIndex + direction, 0, PipBoyMapRenderer.ZOOMS.length - 1);
+        RENDERER.zoomIndex = Math.clamp(RENDERER.zoomIndex + direction, 0, PipBoyMapRenderer.ZOOMS.length - 1);
         screen.refresh();
     }
 
@@ -216,7 +216,7 @@ public final class MapTab implements PipBoyTab {
         if (WAYPOINTS.equals(subtab)) {
             return WaypointsPage.scroll(direction, screen.contentArea());
         }
-        var next = Mth.clamp(RENDERER.zoomIndex + direction, 0, PipBoyMapRenderer.ZOOMS.length - 1);
+        var next = Math.clamp(RENDERER.zoomIndex + direction, 0, PipBoyMapRenderer.ZOOMS.length - 1);
         if (next == RENDERER.zoomIndex) {
             return false;
         }
@@ -317,8 +317,8 @@ public final class MapTab implements PipBoyTab {
             var wx = toScreenX(map, waypoint.pos().getX() + 0.5, scale);
             var wz = toScreenY(map, waypoint.pos().getZ() + 0.5, scale);
             var inside = map.contains(wx, wz);
-            wx = Mth.clamp(wx, map.x() + 2, map.right() - 3);
-            wz = Mth.clamp(wz, map.y() + 2, map.bottom() - 3);
+            wx = Math.clamp(wx, map.x() + 2, map.right() - 3);
+            wz = Math.clamp(wz, map.y() + 2, map.bottom() - 3);
             graphics.fill(wx - 3, wz - 3, wx + 4, wz + 4, 0xFF000000);
             graphics.fill(
                 wx - 2,

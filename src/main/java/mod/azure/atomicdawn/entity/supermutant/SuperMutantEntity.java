@@ -13,7 +13,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -359,7 +358,7 @@ public class SuperMutantEntity extends Monster implements AzHitboxHolder {
             if (distance > radius) {
                 continue;
             }
-            var falloff = (float) Mth.clamp(1.0 - distance / (radius * 1.5), 0.4, 1.0);
+            var falloff = (float) Math.clamp(1.0 - distance / (radius * 1.5), 0.4, 1.0);
             if (ADEntityUtil.hurt(victim, level, damageSources().mobAttack(this), damage * falloff)) {
                 knock(victim, 1.1 * falloff, 0.45 * falloff);
             }

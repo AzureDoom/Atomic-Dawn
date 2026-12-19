@@ -6,11 +6,13 @@ import mod.azure.azurelib.animation.cache.AzIdentityRegistry;
 import mod.azure.azurelib.config.ConfigHolder;
 import mod.azure.azurelib.config.format.ConfigFormats;
 import net.minecraft.resources.Identifier;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
 import org.slf4j.Logger;
 
@@ -22,6 +24,7 @@ import mod.azure.atomicdawn.camp.CampAttachments;
 import mod.azure.atomicdawn.camp.CampBlueprint;
 import mod.azure.atomicdawn.camp.CampBuildable;
 import mod.azure.atomicdawn.camp.CampPlanLootModifier;
+import mod.azure.atomicdawn.client.AtomicDawnClient;
 import mod.azure.atomicdawn.config.ADConfig;
 import mod.azure.atomicdawn.crafting.TinkerRecipe;
 import mod.azure.atomicdawn.helper.ADRegistryUtil;
@@ -74,6 +77,9 @@ public final class AtomicDawn {
     public static ConfigHolder<ADConfig> CONFIG_HOLDER;
 
     public AtomicDawn(IEventBus modBus, ModContainer container) {
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            AtomicDawnClient.registerClientRegistries(modBus);
+        }
         ADDataComponents.REGISTER.register(modBus);
         ADBlocks.REGISTER.register(modBus);
         ADEntities.REGISTER.register(modBus);

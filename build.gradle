@@ -71,20 +71,23 @@ sourceSets.main.resources {
 }
 
 dependencies {
-    implementation "mod.azure.azurelib:azurelib-neo-${minecraft_version}:${azurelib_version}" // 4.1.14 is 26.4.1 Neoforge
+    implementation "mod.azure.azurelib:azurelib-neo-${minecraft_version}:${azurelib_version}"
     compileOnly 'org.jetbrains:annotations:24.1.0'
-    implementation "curse.maven:lithostitched-936015:9154967" // Waiting on 26.4.1 Neoforge release
-    jarJar(implementation("com.azure.azurecortex:azurecortex-neoforge-${minecraft_version}:${azurecortex_version}")) { // 0.1.8 is 26.4.1 Neoforge
+    implementation "curse.maven:lithostitched-936015:10429765"
+    jarJar(implementation("com.azure.azurecortex:azurecortex-neoforge-${minecraft_version}:${azurecortex_version}")) {
         version {
             strictly "[${azurecortex_version}]"
             prefer azurecortex_version
         }
     }
     // Compat Testing
-    implementation "curse.maven:waystones-245755:10031503" // 10145860 is 26.4.1 Neoforge
-    implementation "curse.maven:shogi-1475746:8978491" // 10147067 is 26.4.1 Neoforge
-    implementation "curse.maven:balm-531761:10032253" // 10227845 is 26.4.1 Neoforge
-    compileOnly "curse.maven:terralith-513688:8994277" // Waiting on 26.4 Neoforge release
+    implementation "curse.maven:waystones-245755:10145860"
+    implementation "curse.maven:shogi-1475746:10147067"
+    implementation "curse.maven:balm-531761:10227845"
+    compileOnly "curse.maven:irisshaders-455508:10391968"
+    compileOnly "curse.maven:sodium-394468:10150780"
+    compileOnly "curse.maven:colored-light-1767795:10324479"
+    //compileOnly "curse.maven:terralith-513688:8994277" // Waiting on 26.4 Neoforge release
 }
 
 def expandProps = [
@@ -161,6 +164,13 @@ idea {
         downloadSources = true
         downloadJavadoc = true
     }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += [
+            '-Xmaxerrs', '1000',
+            '-Xmaxwarns', '1000'
+    ]
 }
 
 spotless {

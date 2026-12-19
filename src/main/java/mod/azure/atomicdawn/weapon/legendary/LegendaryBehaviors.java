@@ -27,10 +27,8 @@ public final class LegendaryBehaviors {
     public static final Codec<LegendaryBehavior> CODEC = TYPES.byNameCodec()
         .dispatch(LegendaryBehavior::codec, Function.identity());
 
-    public static final DeferredRegister<MapCodec<? extends LegendaryBehavior>> REGISTER = DeferredRegister.create(
-        TYPES,
-        AtomicDawn.MOD_ID
-    );
+    public static final DeferredRegister<MapCodec<? extends LegendaryBehavior>> REGISTER =
+        DeferredRegister.create(TYPES_KEY, AtomicDawn.MOD_ID);
 
     public static final DeferredHolder<MapCodec<? extends LegendaryBehavior>, MapCodec<BloodiedBehavior>> BLOODIED =
         REGISTER.register("bloodied", () -> BloodiedBehavior.CODEC);

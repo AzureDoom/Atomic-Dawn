@@ -4,9 +4,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.item.ItemStack;
 
+import mod.azure.atomicdawn.helper.ADExtendedMenuProvider;
 import mod.azure.atomicdawn.util.PlayerItems;
 
 public final class NpcGear {
@@ -15,11 +15,11 @@ public final class NpcGear {
 
     public static void openEditor(ServerPlayer player, NpcEntity npc) {
         player.openMenu(
-            new SimpleMenuProvider(
+            new ADExtendedMenuProvider(
                 (id, inventory, ignored) -> new NpcGearMenu(id, inventory, npc),
-                Component.translatable("npc.atomicdawn.gear.title")
-            ),
-            buffer -> buffer.writeVarInt(npc.getId())
+                Component.translatable("npc.atomicdawn.gear.title"),
+                buffer -> buffer.writeVarInt(npc.getId())
+            )
         );
     }
 

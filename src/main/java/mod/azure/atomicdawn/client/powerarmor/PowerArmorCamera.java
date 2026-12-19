@@ -90,7 +90,7 @@ public final class PowerArmorCamera {
         var partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         var ticks = armor.transitionSeconds(partialTick) * 20F;
         var remaining = armor.transition().duration() - ticks;
-        var progress = Mth.clamp(Math.min(ticks, remaining) / ZOOM_TICKS, 0F, 1F);
+        var progress = Math.clamp(Math.min(ticks, remaining) / ZOOM_TICKS, 0F, 1F);
         var eased = progress * progress * (3F - 2F * progress);
         event.setDistance(Mth.lerp(eased, ZOOM_START, event.getDistance()));
     }

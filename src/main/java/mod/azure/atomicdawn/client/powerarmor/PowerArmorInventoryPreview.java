@@ -1,7 +1,8 @@
 package mod.azure.atomicdawn.client.powerarmor;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.world.entity.LivingEntity;
 
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
@@ -44,7 +45,7 @@ public final class PowerArmorInventoryPreview {
             armor.yBodyRotO = previewYaw;
             armor.setYRot(previewYaw);
             armor.yRotO = previewYaw;
-            InventoryScreen.renderEntityInInventoryFollowsAngle(
+            EntityPortraitWidget.renderEntityInInventoryFollowsAngle(
                 graphics,
                 x0,
                 y0,
@@ -54,7 +55,7 @@ public final class PowerArmorInventoryPreview {
                 yOffset,
                 angleX,
                 angleY,
-                armor
+                Minecraft.getInstance().getEntityRenderDispatcher().extractEntity(armor, graphics.partialTicks())
             );
             return true;
         } finally {

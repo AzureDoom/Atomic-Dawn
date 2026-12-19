@@ -1,10 +1,12 @@
 package mod.azure.atomicdawn.client.pipboy.map;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -60,7 +62,7 @@ public final class PipBoyMapRenderer {
     private static final Identifier TEXTURE_ID = AtomicDawn.id("pipboy_map");
 
     @Nullable
-    private DynamicTexture texture;
+    private TextureResources texture;
 
     private int textureWidth;
 
@@ -77,7 +79,7 @@ public final class PipBoyMapRenderer {
     public int panZ;
 
     public int zoom() {
-        return ZOOMS[Mth.clamp(zoomIndex, 0, ZOOMS.length - 1)];
+        return ZOOMS[Math.clamp(zoomIndex, 0, ZOOMS.length - 1)];
     }
 
     public int originX() {
@@ -245,7 +247,7 @@ public final class PipBoyMapRenderer {
     }
 
     private static int channel(float value) {
-        return Mth.clamp(Math.round(value), 0, 255);
+        return Math.clamp(Math.round(value), 0, 255);
     }
 
     private int surface(ClientLevel level, int x, int z, boolean hasCeiling, int playerY) {
@@ -286,28 +288,31 @@ public final class PipBoyMapRenderer {
 
     private void uploadIfNeeded() {
         var unknown = PipBoyTheme.panel();
-        if (texture == null || textureWidth != cols || textureHeight != rows) {
-            close();
-            texture = new DynamicTexture(() -> "Atomic Dawn Pip-Boy map", cols, rows, true);
-            textureWidth = cols;
-            textureHeight = rows;
-            Minecraft.getInstance().getTextureManager().register(TEXTURE_ID, texture);
-            textureDirty = true;
-        }
-        if (!textureDirty && unknown == textureUnknown) {
+        if (
+            texture != null && textureWidth == cols && textureHeight == rows
+                && !textureDirty && unknown == textureUnknown
+        ) {
             return;
         }
-        NativeImage pixels = texture.getPixels();
-        if (pixels == null) {
-            return;
-        }
-        for (var row = 0; row < rows; row++) {
-            for (var col = 0; col < cols; col++) {
-                var color = colors[row * cols + col];
-                pixels.setPixel(col, row, color == UNKNOWN ? unknown : color);
+        try (var pixels = new NativeImage(cols, rows, true)) {
+            for (var row = 0; row < rows; row++) {
+                for (var col = 0; col < cols; col++) {
+                    var color = colors[row * cols + col];
+                    pixels.setPixel(col, row, color == UNKNOWN ? unknown : color);
+                }
+            }
+            if (texture == null || textureWidth != cols || textureHeight != rows) {
+                close();
+                texture = TextureResources.from2dImage(() -> "Atomic Dawn Pip-Boy map", pixels);
+                textureWidth = cols;
+                textureHeight = rows;
+                Minecraft.getInstance()
+                    .getTextureManager()
+                    .registerProvider(TEXTURE_ID, new ExternalTextureProvider(texture));
+            } else {
+                pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), texture.texture());
             }
         }
-        texture.upload();
         textureUnknown = unknown;
         textureDirty = false;
     }

@@ -14,7 +14,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 
 import mod.azure.atomicdawn.AtomicDawn;
-import mod.azure.atomicdawn.helper.ADRegistryUtil;
 import mod.azure.atomicdawn.registry.ADStructureTypes;
 import mod.azure.atomicdawn.worldgen.settlement.data.CityDefinition;
 import mod.azure.atomicdawn.worldgen.settlement.data.SettlementDefinitions;
@@ -150,9 +149,9 @@ public class CityDistrictStructure extends Structure {
         if (definition.avoidStructureSets().isEmpty()) {
             return false;
         }
-        var sets = ADRegistryUtil.registry(context.registryAccess(), Registries.STRUCTURE_SET);
-        for (var holder : sets.listElements().toList()) {
-            if (!definition.avoidStructureSets().contains(holder.key().identifier())) {
+        var sets = context.registryAccess().getCompleteHolderSetOrThrow(Registries.STRUCTURE_SET);
+        for (var holder : sets.stream().toList()) {
+            if (!definition.avoidStructureSets().contains(holder.unwrapKey().orElseThrow().identifier())) {
                 continue;
             }
             var set = holder.value();

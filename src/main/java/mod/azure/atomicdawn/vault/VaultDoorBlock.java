@@ -5,7 +5,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -305,17 +304,17 @@ public class VaultDoorBlock extends BaseEntityBlock {
     }
 
     private static int timeline(boolean opening, int tick) {
-        return Mth.clamp(opening ? tick : ANIMATION_TICKS - tick, 0, ANIMATION_TICKS);
+        return Math.clamp(opening ? tick : ANIMATION_TICKS - tick, 0, ANIMATION_TICKS);
     }
 
     public static float pullOffset(boolean opening, int tick) {
         var progress = (timeline(opening, tick) - UNLOCK_TICKS) / (float) PULL_TICKS;
-        return PULL_DEPTH * Mth.clamp(progress, 0.0F, 1.0F);
+        return PULL_DEPTH * Math.clamp(progress, 0.0F, 1.0F);
     }
 
     public static int lateral(boolean opening, int tick) {
         var progress = (timeline(opening, tick) - UNLOCK_TICKS - PULL_TICKS) / (float) ROLL_TICKS;
-        return Mth.clamp(Math.round(progress * SIZE), 0, SIZE);
+        return Math.clamp(Math.round(progress * SIZE), 0, SIZE);
     }
 
     public static boolean passable(float offset) {

@@ -1,13 +1,13 @@
 package mod.azure.atomicdawn.party;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -65,12 +65,16 @@ public final class PartyEvents {
                     .then(
                         Commands.literal("kick")
                             .then(
-                                Commands.argument("member", StringArgumentType.word())
-                                    .suggests(PartyEvents::suggestMembers)
+                                Commands.argument("member", StringArgument.word())
+                                    .suggests(
+                                        SuggestionProviders.serverOnly(
+                                            (server, context, builder) -> suggestMembers(context, builder)
+                                        )
+                                    )
                                     .executes(context -> {
                                         PartyService.kick(
                                             context.getSource().getPlayerOrException(),
-                                            StringArgumentType.getString(context, "member")
+                                            StringArgument.getString(context, "member")
                                         );
                                         return 1;
                                     })
@@ -79,12 +83,16 @@ public final class PartyEvents {
                     .then(
                         Commands.literal("promote")
                             .then(
-                                Commands.argument("member", StringArgumentType.word())
-                                    .suggests(PartyEvents::suggestMembers)
+                                Commands.argument("member", StringArgument.word())
+                                    .suggests(
+                                        SuggestionProviders.serverOnly(
+                                            (server, context, builder) -> suggestMembers(context, builder)
+                                        )
+                                    )
                                     .executes(context -> {
                                         PartyService.promote(
                                             context.getSource().getPlayerOrException(),
-                                            StringArgumentType.getString(context, "member")
+                                            StringArgument.getString(context, "member")
                                         );
                                         return 1;
                                     })
@@ -94,12 +102,12 @@ public final class PartyEvents {
     }
 
     private static CompletableFuture<Suggestions> suggestMembers(
-        CommandContext<CommandSourceStack> context,
+        CommandContext<? extends SuggestionContext> context,
         SuggestionsBuilder builder
     ) {
-        var player = context.getSource().getPlayer();
-        return SharedSuggestionProvider.suggest(
-            player == null ? List.of() : PartyService.memberNames(player.getUUID()),
+        var player = context.getSource().entity();
+        return SuggestionContext.suggest(
+            player instanceof ServerPlayer serverPlayer ? PartyService.memberNames(serverPlayer.getUUID()) : List.of(),
             builder
         );
     }

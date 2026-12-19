@@ -119,14 +119,14 @@ public final class PipBoyStyle {
     ) {
         var rowScale = new HashMap<Integer, Float>();
         for (var child : children) {
-            if (child instanceof AbstractButton button && button.visible && ROLES.get(button) == Role.TAB) {
+            if (child instanceof AbstractButton button && button.isVisible() && ROLES.get(button) == Role.TAB) {
                 var w = font.width(button.getMessage());
                 var scale = w <= 0 ? 1F : Math.min(1F, (button.getWidth() - 4F) / w);
                 rowScale.merge(button.getY(), scale, Math::min);
             }
         }
         for (var child : children) {
-            if (!(child instanceof AbstractButton button) || !button.visible) {
+            if (!(child instanceof AbstractButton button) || !button.isVisible()) {
                 continue;
             }
             var rect = new Rect(

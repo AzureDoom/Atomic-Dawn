@@ -19,7 +19,7 @@ public record DecayProcessor(SettlementProcessorSettings settings) implements St
     );
 
     @Override
-    public StructureTemplate.@NonNull StructureBlockInfo process(
+    public StructureTemplate.@NonNull StructureBlockInfo processBlock(
         @NotNull LevelReader level,
         @NotNull BlockPos offset,
         @NotNull BlockPos pos,

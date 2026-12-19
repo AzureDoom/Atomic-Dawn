@@ -1,17 +1,20 @@
 package mod.azure.atomicdawn.legendary;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,7 +32,7 @@ public final class LegendaryCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("atomicdawn")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(
                     Commands.literal("legendary")
                         .then(
@@ -39,7 +42,7 @@ public final class LegendaryCommands {
                                         .then(
                                             Commands.argument(
                                                 "rank",
-                                                IntegerArgumentType.integer(0, LegendaryRank.MAX_STARS)
+                                                IntegerArgument.integer(0, LegendaryRank.MAX_STARS)
                                             )
                                                 .executes(LegendaryCommands::set)
                                         )
@@ -64,15 +67,17 @@ public final class LegendaryCommands {
                                 .then(
                                     Commands.argument("entity_type", IdentifierArgument.id())
                                         .suggests(
-                                            (context, builder) -> SharedSuggestionProvider.suggestResource(
-                                                BuiltInRegistries.ENTITY_TYPE.keySet(),
-                                                builder
+                                            SuggestionProviders.serverOnly(
+                                                (server, context, builder) -> SuggestionContext.suggestResource(
+                                                    BuiltInRegistries.ENTITY_TYPE.keySet(),
+                                                    builder
+                                                )
                                             )
                                         )
                                         .then(
                                             Commands.argument(
                                                 "rank",
-                                                IntegerArgumentType.integer(0, LegendaryRank.MAX_STARS)
+                                                IntegerArgument.integer(0, LegendaryRank.MAX_STARS)
                                             )
                                                 .executes(LegendaryCommands::spawn)
                                         )
@@ -96,7 +101,7 @@ public final class LegendaryCommands {
         if (entity == null) {
             return 0;
         }
-        var rank = LegendaryRank.of(IntegerArgumentType.getInteger(context, "rank"));
+        var rank = LegendaryRank.of(IntegerArgument.getInteger(context, "rank"));
         LegendaryService.forceRank(entity, rank);
         context.getSource()
             .sendSuccess(
@@ -190,7 +195,7 @@ public final class LegendaryCommands {
             null
         );
 
-        var rank = LegendaryRank.of(IntegerArgumentType.getInteger(context, "rank"));
+        var rank = LegendaryRank.of(IntegerArgument.getInteger(context, "rank"));
         LegendaryService.assign(mob, rank, true);
 
         if (!level.addFreshEntity(mob)) {

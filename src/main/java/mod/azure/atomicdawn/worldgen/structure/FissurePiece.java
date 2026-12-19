@@ -252,7 +252,7 @@ public class FissurePiece extends StructurePiece {
         float t,
         float edge
     ) {
-        var clamped = Mth.clamp(t, -0.98F, 0.98F);
+        var clamped = Math.clamp(t, -0.98F, 0.98F);
         var bottom = Math.min(top, centerY) - Math.round(depth * 0.9F * (float) Math.pow(1F - clamped * clamped, 0.3))
             - 2;
         if (edge > 1.6F) {
@@ -403,7 +403,7 @@ public class FissurePiece extends StructurePiece {
     }
 
     private static float sample(float[] values, float t) {
-        var position = (Mth.clamp(t, -1F, 1F) + 1F) * 0.5F * KNOTS;
+        var position = (Math.clamp(t, -1F, 1F) + 1F) * 0.5F * KNOTS;
         var index = Math.min(KNOTS - 1, (int) position);
         var fraction = position - index;
         var smooth = fraction * fraction * (3F - 2F * fraction);

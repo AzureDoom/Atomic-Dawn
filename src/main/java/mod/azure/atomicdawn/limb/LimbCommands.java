@@ -1,14 +1,17 @@
 package mod.azure.atomicdawn.limb;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.Arrays;
@@ -24,7 +27,7 @@ public final class LimbCommands {
         var parts = Arrays.stream(BodyPart.values()).map(part -> part.name().toLowerCase(Locale.ROOT)).toList();
         dispatcher.register(
             Commands.literal("atomicdawn")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(
                     Commands.literal("limbs")
                         .then(
@@ -39,11 +42,13 @@ public final class LimbCommands {
                                 .then(
                                     Commands.argument("targets", EntityArgument.entities())
                                         .then(
-                                            Commands.argument("part", StringArgumentType.word())
+                                            Commands.argument("part", StringArgument.word())
                                                 .suggests(
-                                                    (ignored, builder) -> SharedSuggestionProvider.suggest(
-                                                        parts,
-                                                        builder
+                                                    SuggestionProviders.serverOnly(
+                                                        (server, ignored, builder) -> SuggestionContext.suggest(
+                                                            parts,
+                                                            builder
+                                                        )
                                                     )
                                                 )
                                                 .executes(LimbCommands::cripple)
@@ -75,7 +80,7 @@ public final class LimbCommands {
     }
 
     private static int cripple(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        var name = StringArgumentType.getString(context, "part");
+        var name = StringArgument.getString(context, "part");
         var part = Arrays.stream(BodyPart.values())
             .filter(value -> value.name().equalsIgnoreCase(name))
             .findFirst()

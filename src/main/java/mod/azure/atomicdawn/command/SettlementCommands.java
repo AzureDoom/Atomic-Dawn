@@ -4,15 +4,18 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.storage.LevelResource;
 
 import java.io.IOException;
@@ -43,7 +46,7 @@ public final class SettlementCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("atomicdawn")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(
                     Commands.literal("settlement")
                         .then(Commands.literal("inspect").executes(SettlementCommands::inspect))
@@ -60,9 +63,9 @@ public final class SettlementCommands {
                         .then(
                             Commands.literal("city")
                                 .then(
-                                    Commands.argument("x", IntegerArgumentType.integer())
+                                    Commands.argument("x", IntegerArgument.integer())
                                         .then(
-                                            Commands.argument("z", IntegerArgumentType.integer())
+                                            Commands.argument("z", IntegerArgument.integer())
                                                 .executes(SettlementCommands::city)
                                         )
                                 )
@@ -70,24 +73,26 @@ public final class SettlementCommands {
                         .then(
                             Commands.literal("plan")
                                 .then(
-                                    Commands.argument("x", IntegerArgumentType.integer())
+                                    Commands.argument("x", IntegerArgument.integer())
                                         .then(
-                                            Commands.argument("z", IntegerArgumentType.integer())
+                                            Commands.argument("z", IntegerArgument.integer())
                                                 .executes(context -> plan(context, DEFAULT_TYPE))
                                                 .then(
-                                                    Commands.argument("type", StringArgumentType.greedyString())
+                                                    Commands.argument("type", StringArgument.greedyString())
                                                         .suggests(
-                                                            (context, builder) -> SharedSuggestionProvider.suggest(
-                                                                SettlementDefinitions.get(
-                                                                    context.getSource().registryAccess()
-                                                                ).types().keySet(),
-                                                                builder
+                                                            SuggestionProviders.serverOnly(
+                                                                (server, context, builder) -> SuggestionContext.suggest(
+                                                                    SettlementDefinitions.get(
+                                                                        server.registryAccess()
+                                                                    ).types().keySet(),
+                                                                    builder
+                                                                )
                                                             )
                                                         )
                                                         .executes(
                                                             context -> plan(
                                                                 context,
-                                                                StringArgumentType.getString(context, "type")
+                                                                StringArgument.getString(context, "type")
                                                             )
                                                         )
                                                 )
@@ -172,7 +177,7 @@ public final class SettlementCommands {
 
     private static int validate(CommandContext<CommandSourceStack> context) {
         var source = context.getSource();
-        var snapshot = SettlementDefinitions.get(source.registryAccess());
+        var snapshot = SettlementDefinitions.get(source.getServer().registryAccess());
         var templates = source.getServer().getStructureTemplateManager();
         snapshot.types().values().forEach(type -> snapshot.buildingsFor(type, templates));
         var errors = snapshot.errors();
@@ -224,8 +229,8 @@ public final class SettlementCommands {
             source.sendFailure(Component.translatable("commands.atomicdawn.settlement.city.disabled"));
             return 0;
         }
-        var x = IntegerArgumentType.getInteger(context, "x");
-        var z = IntegerArgumentType.getInteger(context, "z");
+        var x = IntegerArgument.getInteger(context, "x");
+        var z = IntegerArgument.getInteger(context, "z");
         var view = SettlementGeneration.view(level);
         var found = 0;
         for (var entry : snapshot.cities().entrySet()) {
@@ -283,8 +288,8 @@ public final class SettlementCommands {
             source.sendFailure(Component.translatable("commands.atomicdawn.settlement.unknown_type", type));
             return 0;
         }
-        var x = IntegerArgumentType.getInteger(context, "x");
-        var z = IntegerArgumentType.getInteger(context, "z");
+        var x = IntegerArgument.getInteger(context, "x");
+        var z = IntegerArgument.getInteger(context, "z");
         var centerX = (x & ~15) + 8;
         var centerZ = (z & ~15) + 8;
         var started = System.nanoTime();

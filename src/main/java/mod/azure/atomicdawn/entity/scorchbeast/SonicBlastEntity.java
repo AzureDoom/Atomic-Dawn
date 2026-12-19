@@ -4,7 +4,6 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -113,7 +112,7 @@ public class SonicBlastEntity extends ThrowableProjectile {
             if (distance > radius) {
                 continue;
             }
-            var falloff = (float) Mth.clamp(1.0 - distance / radius, 0.25, 1.0);
+            var falloff = (float) Math.clamp(1.0 - distance / radius, 0.25, 1.0);
             if (ADEntityUtil.hurt(victim, level, source, damage * falloff)) {
                 var push = victim.position().subtract(center).normalize().scale(0.9 * falloff);
                 victim.setDeltaMovement(victim.getDeltaMovement().add(push.x, 0.3 * falloff, push.z));

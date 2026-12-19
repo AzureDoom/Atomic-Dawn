@@ -445,7 +445,7 @@ public final class CampBoundaryRenderer {
     }
 
     private static int alpha(float value) {
-        return Math.round(255 * Mth.clamp(value, 0F, 1F));
+        return Math.round(255 * Math.clamp(value, 0F, 1F));
     }
 
     private static void quad(

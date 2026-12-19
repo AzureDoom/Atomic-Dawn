@@ -205,22 +205,22 @@ public class BrahminEntity extends Animal {
 
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return this.getSoundSet().ambientSound().value();
+        return this.getSoundSet().ambientSound().map(holder -> holder.value()).orElse(null);
     }
 
     @Override
     protected @NotNull SoundEvent getHurtSound(@NotNull DamageSource source) {
-        return this.getSoundSet().hurtSound().value();
+        return this.getSoundSet().hurtSound().map(holder -> holder.value()).orElseGet(() -> super.getHurtSound(source));
     }
 
     @Override
     protected @NotNull SoundEvent getDeathSound() {
-        return this.getSoundSet().deathSound().value();
+        return this.getSoundSet().deathSound().map(holder -> holder.value()).orElseGet(super::getDeathSound);
     }
 
     @Override
     protected void playStepSound(@NotNull BlockPos pos, @NotNull BlockState state) {
-        this.playSound(this.getSoundSet().stepSound().value(), 0.15F, 1.0F);
+        this.getSoundSet().stepSound().ifPresent(sound -> this.playSound(sound.value(), 0.15F, 1.0F));
     }
 
     protected CowSoundVariant getSoundSet() {

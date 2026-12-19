@@ -68,7 +68,7 @@ final class DeathclawLungeTask extends DeathclawTask {
             horizontal = Vec3.directionFromRotation(0F, agent.getYRot());
             distance = 1.0;
         }
-        var speed = Mth.clamp(distance / AIR_TRAVEL_FACTOR, MIN_HORIZONTAL_SPEED, config.LUNGE_HORIZONTAL_SPEED);
+        var speed = Math.clamp(distance / AIR_TRAVEL_FACTOR, MIN_HORIZONTAL_SPEED, config.LUNGE_HORIZONTAL_SPEED);
         var push = horizontal.normalize().scale(speed);
         agent.setDeltaMovement(push.x, config.LUNGE_VERTICAL_SPEED, push.z);
         var yaw = (float) (Mth.atan2(push.z, push.x) * Mth.RAD_TO_DEG) - 90F;

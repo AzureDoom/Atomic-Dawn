@@ -1,8 +1,8 @@
 package mod.azure.atomicdawn.worldgen.settlement.data;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -24,11 +24,13 @@ import mod.azure.atomicdawn.worldgen.settlement.structure.SettlementStructure;
 
 public final class SettlementDefinitions {
 
-    private static final Map<RegistryAccess, Snapshot> SNAPSHOTS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<HolderGetter.Provider, Snapshot> SNAPSHOTS = Collections.synchronizedMap(
+        new WeakHashMap<>()
+    );
 
     private SettlementDefinitions() {}
 
-    public static Snapshot get(RegistryAccess access) {
+    public static Snapshot get(HolderGetter.Provider access) {
         synchronized (SNAPSHOTS) {
             return SNAPSHOTS.computeIfAbsent(access, Snapshot::build);
         }
@@ -73,13 +75,13 @@ public final class SettlementDefinitions {
             TagKey<Biome> cityBiomes
         ) {}
 
-        public List<PlacementFamily> placementFamilies(RegistryAccess access) {
+        public List<PlacementFamily> placementFamilies(HolderGetter.Provider access) {
             var cached = placementFamilies;
             if (cached != null) {
                 return cached;
             }
             var families = new ArrayList<PlacementFamily>();
-            ADRegistryUtil.registry(access, Registries.STRUCTURE_SET).listElements().forEach(holder -> {
+            access.getCompleteHolderSetOrThrow(Registries.STRUCTURE_SET).stream().forEach(holder -> {
                 var set = holder.value();
                 if (!(set.placement() instanceof RandomSpreadStructurePlacement spread)) {
                     return;
@@ -124,7 +126,7 @@ public final class SettlementDefinitions {
             return placementFamilies;
         }
 
-        private static Snapshot build(RegistryAccess access) {
+        private static Snapshot build(HolderGetter.Provider access) {
             var snapshot = new Snapshot();
             snapshot.load(access);
             for (var error : snapshot.errors) {
@@ -143,7 +145,7 @@ public final class SettlementDefinitions {
             return snapshot;
         }
 
-        private void load(RegistryAccess access) {
+        private void load(HolderGetter.Provider access) {
             var decayRegistry = entries(access, ADRegistries.SETTLEMENT_DECAY);
             decays.putAll(decayRegistry);
             var occupationRegistry = entries(access, ADRegistries.SETTLEMENT_OCCUPATION);
@@ -246,13 +248,18 @@ public final class SettlementDefinitions {
             return valid;
         }
 
-        private static <T> Map<String, T> entries(RegistryAccess access, ResourceKey<Registry<T>> key) {
+        private static <T> Map<String, T> entries(HolderGetter.Provider access, ResourceKey<Registry<T>> key) {
             var result = new LinkedHashMap<String, T>();
-            ADRegistryUtil.optionalRegistry(access, key)
+            access.getCompleteHolderSet(key)
                 .ifPresent(
-                    registry -> registry.listElements()
-                        .sorted(Comparator.comparing(a -> a.key().identifier().toString()))
-                        .forEach(holder -> result.put(holder.key().identifier().toString(), holder.value()))
+                    registry -> registry.stream()
+                        .sorted(Comparator.comparing(a -> a.unwrapKey().orElseThrow().identifier().toString()))
+                        .forEach(
+                            holder -> result.put(
+                                holder.unwrapKey().orElseThrow().identifier().toString(),
+                                holder.value()
+                            )
+                        )
                 );
             return result;
         }

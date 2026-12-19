@@ -89,7 +89,7 @@ public class PipBoyLightBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected @NotNull FluidState getFluidState(@NotNull BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
     }
 
     @Override

@@ -3,6 +3,7 @@ package mod.azure.atomicdawn.client.terminal;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.Nullable;
@@ -37,7 +38,7 @@ public final class TerminalSounds {
         }
         if (typing == null || !minecraft.getSoundManager().isActive(typing)) {
             typing = SimpleSoundInstance.forUI(
-                ADSounds.TERMINAL_CHAR_MULTIPLE.get(),
+                ADSounds.TERMINAL_CHAR_MULTIPLE,
                 0.95F + random.nextFloat() * 0.1F,
                 volume()
             );
@@ -56,6 +57,6 @@ public final class TerminalSounds {
         if (volume <= 0F) {
             return;
         }
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(sound), pitch, volume));
     }
 }

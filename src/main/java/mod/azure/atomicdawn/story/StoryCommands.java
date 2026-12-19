@@ -1,16 +1,19 @@
 package mod.azure.atomicdawn.story;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 
 import mod.azure.atomicdawn.registry.ADAttachments;
 
@@ -21,7 +24,7 @@ public final class StoryCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("atomicdawn")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(
                     Commands.literal("story")
                         .then(
@@ -31,25 +34,27 @@ public final class StoryCommands {
                                         .then(
                                             Commands.argument("faction", IdentifierArgument.id())
                                                 .suggests(
-                                                    (context, builder) -> SharedSuggestionProvider.suggestResource(
-                                                        StoryService.factions(
-                                                            context.getSource().registryAccess()
-                                                        ).stream().map(holder -> holder.key().identifier()),
-                                                        builder
+                                                    SuggestionProviders.serverOnly(
+                                                        (server, context, builder) -> SuggestionContext.suggestResource(
+                                                            StoryService.factions(
+                                                                server.registryAccess()
+                                                            ).stream().map(holder -> holder.key().identifier()),
+                                                            builder
+                                                        )
                                                     )
                                                 )
                                                 .executes(StoryCommands::getReputation)
                                                 .then(
                                                     Commands.literal("add")
                                                         .then(
-                                                            Commands.argument("amount", IntegerArgumentType.integer())
+                                                            Commands.argument("amount", IntegerArgument.integer())
                                                                 .executes(context -> changeReputation(context, true))
                                                         )
                                                 )
                                                 .then(
                                                     Commands.literal("set")
                                                         .then(
-                                                            Commands.argument("amount", IntegerArgumentType.integer())
+                                                            Commands.argument("amount", IntegerArgument.integer())
                                                                 .executes(context -> changeReputation(context, false))
                                                         )
                                                 )
@@ -63,7 +68,7 @@ public final class StoryCommands {
                                         .then(
                                             Commands.argument("npc", IdentifierArgument.id())
                                                 .then(
-                                                    Commands.argument("amount", IntegerArgumentType.integer())
+                                                    Commands.argument("amount", IntegerArgument.integer())
                                                         .executes(StoryCommands::setAffinity)
                                                 )
                                         )
@@ -74,10 +79,10 @@ public final class StoryCommands {
                                 .then(
                                     Commands.argument("player", EntityArgument.player())
                                         .then(
-                                            Commands.argument("key", StringArgumentType.word())
+                                            Commands.argument("key", StringArgument.word())
                                                 .executes(context -> setFlag(context, false))
                                                 .then(
-                                                    Commands.argument("value", StringArgumentType.greedyString())
+                                                    Commands.argument("value", StringArgument.greedyString())
                                                         .executes(context -> setFlag(context, true))
                                                 )
                                         )
@@ -90,7 +95,7 @@ public final class StoryCommands {
                                         .then(
                                             Commands.argument("quest", IdentifierArgument.id())
                                                 .then(
-                                                    Commands.argument("outcome", StringArgumentType.word())
+                                                    Commands.argument("outcome", StringArgument.word())
                                                         .executes(StoryCommands::setOutcome)
                                                 )
                                         )
@@ -132,7 +137,7 @@ public final class StoryCommands {
     ) throws CommandSyntaxException {
         var player = EntityArgument.getPlayer(context, "player");
         var faction = IdentifierArgument.getId(context, "faction");
-        var amount = IntegerArgumentType.getInteger(context, "amount");
+        var amount = IntegerArgument.getInteger(context, "amount");
         if (StoryService.faction(player.level().registryAccess(), faction).isEmpty()) {
             context.getSource()
                 .sendFailure(Component.translatable("commands.atomicdawn.story.unknown_faction", faction.toString()));
@@ -149,7 +154,7 @@ public final class StoryCommands {
     private static int setAffinity(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var player = EntityArgument.getPlayer(context, "player");
         var npc = IdentifierArgument.getId(context, "npc");
-        var amount = IntegerArgumentType.getInteger(context, "amount");
+        var amount = IntegerArgument.getInteger(context, "amount");
         StoryService.setAffinity(player, npc, amount);
         context.getSource()
             .sendSuccess(
@@ -169,8 +174,8 @@ public final class StoryCommands {
         boolean hasValue
     ) throws CommandSyntaxException {
         var player = EntityArgument.getPlayer(context, "player");
-        var key = StringArgumentType.getString(context, "key");
-        var value = hasValue ? StringArgumentType.getString(context, "value") : null;
+        var key = StringArgument.getString(context, "key");
+        var value = hasValue ? StringArgument.getString(context, "value") : null;
         StoryService.setFlag(player, key, value);
         context.getSource()
             .sendSuccess(
@@ -188,7 +193,7 @@ public final class StoryCommands {
     private static int setOutcome(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var player = EntityArgument.getPlayer(context, "player");
         var quest = IdentifierArgument.getId(context, "quest");
-        var outcome = StringArgumentType.getString(context, "outcome");
+        var outcome = StringArgument.getString(context, "outcome");
         StoryService.setOutcome(player, quest, outcome);
         context.getSource()
             .sendSuccess(

@@ -14,7 +14,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -1262,7 +1261,7 @@ public class PowerArmorEntity extends LivingEntity {
             return;
         }
         landingTicks = AtomicDawn.CONFIG.common.equipment.powerArmor.movement.POWER_ARMOR_LANDING_TICKS;
-        var intensity = (float) Mth.clamp(
+        var intensity = (float) Math.clamp(
             (fallDistance - AtomicDawn.CONFIG.common.equipment.powerArmor.movement.POWER_ARMOR_LANDING_HEIGHT) / 20.0
                 + 0.5,
             0.5,

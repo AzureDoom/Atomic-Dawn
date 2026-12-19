@@ -40,7 +40,7 @@ public final class MedicalClientExtensions implements IClientItemExtensions {
     }
 
     @Override
-    public boolean applyForgeHandTransform(
+    public boolean applyCustomHandTransform(
         @NonNull PoseStack poseStack,
         @NonNull PlayerRenderState playerRenderState,
         @NonNull HumanoidArm arm,
@@ -63,7 +63,7 @@ public final class MedicalClientExtensions implements IClientItemExtensions {
 
         int total = Math.max(1, itemInHand.getUseDuration(player));
         float used = total - (player.getUseItemRemainingTicks() - partialTick + 1F);
-        float progress = Mth.clamp(used / total, 0F, 1F);
+        float progress = Math.clamp(used / total, 0F, 1F);
 
         poseStack.translate(side * 0.56F, -0.52F, -0.72F);
 
@@ -102,7 +102,7 @@ public final class MedicalClientExtensions implements IClientItemExtensions {
     }
 
     private static float smooth(float value) {
-        var clamped = Mth.clamp(value, 0F, 1F);
+        var clamped = Math.clamp(value, 0F, 1F);
         return clamped * clamped * (3F - 2F * clamped);
     }
 }

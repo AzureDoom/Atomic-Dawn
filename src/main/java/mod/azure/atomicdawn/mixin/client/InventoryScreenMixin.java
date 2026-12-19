@@ -2,7 +2,8 @@ package mod.azure.atomicdawn.mixin.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,11 +14,11 @@ import mod.azure.atomicdawn.client.powerarmor.PowerArmorInventoryPreview;
 import mod.azure.atomicdawn.powerarmor.PowerArmorEntity;
 
 @SuppressWarnings("unused")
-@Mixin(InventoryScreen.class)
+@Mixin(EntityPortraitWidget.class)
 public abstract class InventoryScreenMixin {
 
     @Inject(
-        method = "extractEntityInInventoryFollowsMouse",
+        method = "extractEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIFFLnet/minecraft/world/entity/Entity;)V",
         at = @At("HEAD"),
         cancellable = true
     )
@@ -27,16 +28,15 @@ public abstract class InventoryScreenMixin {
         int y0,
         int x1,
         int y1,
-        int size,
+        float size,
         float offsetY,
-        float mouseX,
-        float mouseY,
-        LivingEntity entity,
+        Entity entity,
         CallbackInfo ci
     ) {
         if (
-            entity != Minecraft.getInstance().player
-                || !(entity.getVehicle() instanceof PowerArmorEntity armor)
+            !(entity instanceof LivingEntity pilot)
+                || pilot != Minecraft.getInstance().player
+                || !(pilot.getVehicle() instanceof PowerArmorEntity armor)
         ) {
             return;
         }
@@ -47,11 +47,11 @@ public abstract class InventoryScreenMixin {
             y0,
             x1,
             y1,
-            size,
+            Math.round(size),
             offsetY,
-            mouseX,
-            mouseY,
-            entity,
+            graphics.mouseX(),
+            graphics.mouseY(),
+            pilot,
             armor
         );
 

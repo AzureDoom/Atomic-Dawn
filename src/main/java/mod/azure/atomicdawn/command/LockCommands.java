@@ -2,15 +2,18 @@ package mod.azure.atomicdawn.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 
 import java.util.Arrays;
 
@@ -26,7 +29,7 @@ public final class LockCommands {
         var names = Arrays.stream(LockLevel.values()).map(LockLevel::getSerializedName).toList();
         dispatcher.register(
             Commands.literal("atomicdawn")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(
                     Commands.literal("lock")
                         .then(
@@ -34,11 +37,13 @@ public final class LockCommands {
                                 .then(
                                     Commands.argument("pos", BlockPosArgument.blockPos())
                                         .then(
-                                            Commands.argument("level", StringArgumentType.word())
+                                            Commands.argument("level", StringArgument.word())
                                                 .suggests(
-                                                    (ignored, builder) -> SharedSuggestionProvider.suggest(
-                                                        names,
-                                                        builder
+                                                    SuggestionProviders.serverOnly(
+                                                        (server, ignored, builder) -> SuggestionContext.suggest(
+                                                            names,
+                                                            builder
+                                                        )
                                                     )
                                                 )
                                                 .executes(LockCommands::set)
@@ -64,7 +69,7 @@ public final class LockCommands {
         var source = context.getSource();
         var level = source.getLevel();
         var pos = BlockPosArgument.getLoadedBlockPos(context, "pos");
-        var lockLevel = LockLevel.byName(StringArgumentType.getString(context, "level"));
+        var lockLevel = LockLevel.byName(StringArgument.getString(context, "level"));
         if (lockLevel == null) {
             source.sendFailure(Component.translatable("commands.atomicdawn.lock.unknown_level"));
             return 0;

@@ -3,6 +3,7 @@ package mod.azure.atomicdawn.client.lock;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -129,7 +130,7 @@ public final class LockpickScreen extends ADScreen {
     }
 
     private void playUi(SoundEvent sound, float pitch, float volume) {
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(sound), pitch, volume));
     }
 
     @Override

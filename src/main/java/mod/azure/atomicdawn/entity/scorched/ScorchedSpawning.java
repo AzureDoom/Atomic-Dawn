@@ -90,7 +90,7 @@ public final class ScorchedSpawning {
             return Optional.empty();
         }
         var start = ADWorldgenUtil.structureWithPieceAt(level, pos, FISSURE_SITE);
-        if (!start.isValid()) {
+        if (start == null || start.getPieces().isEmpty()) {
             return Optional.empty();
         }
         for (var piece : start.getPieces()) {

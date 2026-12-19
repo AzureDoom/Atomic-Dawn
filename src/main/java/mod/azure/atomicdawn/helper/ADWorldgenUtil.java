@@ -12,6 +12,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,11 +45,11 @@ public final class ADWorldgenUtil {
 
     public static int baseHeight(Structure.GenerationContext context, int x, int z, Heightmap.Types type) {
         return context.chunkGenerator()
-            .getBaseHeight(x, z, type, context.heightAccessor(), context.randomState());
+            .getFirstFreeHeight(x, z, type, context.heightAccessor(), context.randomState());
     }
 
     public static Holder<Biome> noiseBiome(Structure.GenerationContext context, int x, int y, int z) {
-        return context.biomeResolver()
+        return context.noiseBiomeResolver()
             .getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
     }
 
@@ -58,7 +59,11 @@ public final class ADWorldgenUtil {
     }
 
     public static Holder<Biome> uncachedNoiseBiome(ServerLevel level, int x, int y, int z) {
-        return level.getUncachedNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
+        var source = level.getChunkSource();
+        return source.getGenerator()
+            .getBiomeSource()
+            .createUncachedResolver(source.randomState())
+            .getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
     }
 
     public static List<StructureHit> structuresAt(ServerLevel level, BlockPos pos, TagKey<Structure> tag) {
@@ -71,7 +76,7 @@ public final class ADWorldgenUtil {
                 continue;
             }
             var start = manager.getStructureAt(pos, structure);
-            if (start.isValid()) {
+            if (start != null && !start.getPieces().isEmpty()) {
                 hits.add(new StructureHit(holder, start));
             }
         }
@@ -82,11 +87,19 @@ public final class ADWorldgenUtil {
         return !structuresAt(level, pos, tag).isEmpty();
     }
 
-    public static StructureStart structureWithPieceAt(ServerLevel level, BlockPos pos, TagKey<Structure> tag) {
+    public static @Nullable StructureStart structureWithPieceAt(
+        ServerLevel level,
+        BlockPos pos,
+        TagKey<Structure> tag
+    ) {
         return level.structureManager().getStructureWithPieceAt(pos, holder -> holder.is(tag));
     }
 
-    public static StructureStart structureWithPieceAt(ServerLevel level, BlockPos pos, ResourceKey<Structure> key) {
+    public static @Nullable StructureStart structureWithPieceAt(
+        ServerLevel level,
+        BlockPos pos,
+        ResourceKey<Structure> key
+    ) {
         return level.structureManager().getStructureWithPieceAt(pos, holder -> holder.is(key));
     }
 }

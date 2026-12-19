@@ -66,7 +66,7 @@ public class AmmoContainerMenu extends AbstractContainerMenu {
         }
         loading = false;
         for (int i = 0; i < BOX_SLOTS; i++) {
-            addSlot(new Slot(storage, i, 53 + (i % 4) * 18, 18 + (i / 4) * 18) {
+            addSlot(new Slot(storage, i, 53 + (i % 4) * 18, 18 + (i / 4) * 18, Slot.Section.CONTAINER) {
 
                 @Override
                 public boolean mayPlace(@NotNull ItemStack stack) {

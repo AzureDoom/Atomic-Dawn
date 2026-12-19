@@ -4,7 +4,6 @@ import com.azure.azurecortex.api.action.ActionOutcome;
 import com.azure.azurecortex.api.action.ActionStatus;
 import com.azure.azurecortex.api.blackboard.Blackboard;
 import com.azure.azurecortex.runtime.CooldownTracker;
-import net.minecraft.util.Mth;
 
 import mod.azure.atomicdawn.entity.supermutant.SuperMutantAction;
 import mod.azure.atomicdawn.entity.supermutant.SuperMutantCombatState;
@@ -38,7 +37,7 @@ final class SuperMutantReloadTask extends SuperMutantTask {
             duration = 0;
             return;
         }
-        duration = Mth.clamp(MobGunfire.reloadTicks(agent.getMainHandItem(), definition), 20, 100);
+        duration = Math.clamp(MobGunfire.reloadTicks(agent.getMainHandItem(), definition), 20, 100);
         agent.getNavigation().stop();
         agent.playAction(SuperMutantWeapons.reloadAction(definition));
         MobGunfire.startReload(agent, agent.getMainHandItem(), definition);

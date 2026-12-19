@@ -14,6 +14,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.DyedItemColor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -189,7 +190,7 @@ public final class PowerArmorService {
         if (color == null) {
             return;
         }
-        var rgb = color.getTextureDiffuseColor() & 0xFFFFFF;
+        var rgb = DyedItemColor.applyDyes((DyedItemColor) null, List.of(color)).rgb() & 0xFFFFFF;
         if (PowerArmorPaint.color(armor, zone) == rgb) {
             return;
         }

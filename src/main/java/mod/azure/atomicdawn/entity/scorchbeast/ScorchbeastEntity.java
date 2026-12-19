@@ -486,7 +486,7 @@ public class ScorchbeastEntity extends Monster implements AzHitboxHolder {
             if (distance > reach) {
                 continue;
             }
-            var angle = Math.toDegrees(Math.acos(Mth.clamp(offset.normalize().dot(forward), -1.0, 1.0)));
+            var angle = Math.toDegrees(Math.acos(Math.clamp(offset.normalize().dot(forward), -1.0, 1.0)));
             if (distance > getBbWidth() * 0.6 && angle > config.WING_SWEEP_ARC * 0.5) {
                 continue;
             }
@@ -520,7 +520,7 @@ public class ScorchbeastEntity extends Monster implements AzHitboxHolder {
             if (distance > radius) {
                 continue;
             }
-            var falloff = (float) Mth.clamp(1.0 - distance / (radius * 1.25), 0.3, 1.0);
+            var falloff = (float) Math.clamp(1.0 - distance / (radius * 1.25), 0.3, 1.0);
             if (
                 ADEntityUtil.hurt(
                     victim,

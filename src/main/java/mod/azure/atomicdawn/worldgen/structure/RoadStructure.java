@@ -11,7 +11,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -33,7 +33,6 @@ import java.util.List;
 import java.util.Optional;
 
 import mod.azure.atomicdawn.AtomicDawn;
-import mod.azure.atomicdawn.helper.ADRegistryUtil;
 import mod.azure.atomicdawn.helper.ADWorldgenUtil;
 import mod.azure.atomicdawn.registry.ADStructureTypes;
 
@@ -93,7 +92,7 @@ public class RoadStructure extends Structure {
         var chunk = context.chunkPos();
         var y = startHeight.sample(
             context.random(),
-            new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor())
+            VerticalAnchor.Context.from(context.chunkGenerator(), context.heightAccessor())
         );
         var stub = JigsawPlacement.addPieces(
             context,
@@ -167,8 +166,8 @@ public class RoadStructure extends Structure {
         var maxChunkX = SectionPos.blockToSectionCoord(area.maxX() + reach);
         var minChunkZ = SectionPos.blockToSectionCoord(area.minZ() - reach);
         var maxChunkZ = SectionPos.blockToSectionCoord(area.maxZ() + reach);
-        var sets = ADRegistryUtil.registry(context.registryAccess(), Registries.STRUCTURE_SET);
-        sets.listElements().forEach(holder -> {
+        var sets = context.registryAccess().getCompleteHolderSetOrThrow(Registries.STRUCTURE_SET);
+        sets.stream().forEach(holder -> {
             var set = holder.value();
             if (!(set.placement() instanceof RandomSpreadStructurePlacement spread)) {
                 return;

@@ -586,7 +586,7 @@ public class PipBoyScreen extends ADScreen {
             if (minecraft != null && AtomicDawn.CONFIG.client.pipboy.behavior.PIPBOY_SOUNDS) {
                 stopTypingSound();
                 var pitch = 0.95F + (float) Math.random() * 0.1F;
-                typingSound = SimpleSoundInstance.forUI(ADSounds.PIPBOY_BOOT_TYPING.get(), pitch, 0.55F);
+                typingSound = SimpleSoundInstance.forUI(ADSounds.PIPBOY_BOOT_TYPING, pitch, 0.55F);
                 minecraft.getSoundManager().play(typingSound);
             }
         }
@@ -1352,7 +1352,7 @@ public class PipBoyScreen extends ADScreen {
 
     private void renderTooltip(ADGuiGraphics graphics, int mouseX, int mouseY) {
         for (var widget : hiddenUnderTooltip) {
-            widget.visible = true;
+            widget.setVisible(true);
         }
         hiddenUnderTooltip.clear();
         PipBoyButton hovered = null;
@@ -1378,10 +1378,10 @@ public class PipBoyScreen extends ADScreen {
 
         for (var widget : vanillaWidgets) {
             if (
-                widget.visible && widget.getX() < box.right() && widget.getX() + widget.getWidth() > box.x()
+                widget.isVisible() && widget.getX() < box.right() && widget.getX() + widget.getWidth() > box.x()
                     && widget.getY() < box.bottom() && widget.getY() + widget.getHeight() > box.y()
             ) {
-                widget.visible = false;
+                widget.setVisible(false);
                 hiddenUnderTooltip.add(widget);
             }
         }

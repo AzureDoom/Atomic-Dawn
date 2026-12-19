@@ -162,7 +162,7 @@ public final class CampCatalogScreen extends ADScreen {
         scroll = 0;
         armedDelete = null;
         if (nameBox != null) {
-            nameBox.visible = value == View.BLUEPRINTS;
+            nameBox.setVisible(value == View.BLUEPRINTS);
             nameBox.setFocused(false);
         }
     }
@@ -222,7 +222,7 @@ public final class CampCatalogScreen extends ADScreen {
         name.setHint(Component.translatable("camp.atomicdawn.catalog.blueprint_name"));
         name.setValue(lastName);
         name.setResponder(value -> lastName = value);
-        name.visible = view == View.BLUEPRINTS;
+        name.setVisible(view == View.BLUEPRINTS);
         nameBox = addRenderableWidget(name);
     }
 

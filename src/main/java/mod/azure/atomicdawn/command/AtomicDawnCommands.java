@@ -1,15 +1,17 @@
 package mod.azure.atomicdawn.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 
 import mod.azure.atomicdawn.helper.ADRegistryUtil;
 import mod.azure.atomicdawn.special.SpecialService;
@@ -21,7 +23,7 @@ public final class AtomicDawnCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("atomicdawn")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(
                     Commands.literal("special")
                         .then(
@@ -29,12 +31,12 @@ public final class AtomicDawnCommands {
                                 .then(
                                     Commands.literal("xp")
                                         .then(
-                                            Commands.argument("amount", IntegerArgumentType.integer(1))
+                                            Commands.argument("amount", IntegerArgument.integer(1))
                                                 .executes(context -> {
                                                     var player = player(context);
                                                     SpecialService.addXp(
                                                         player,
-                                                        IntegerArgumentType.getInteger(context, "amount")
+                                                        IntegerArgument.getInteger(context, "amount")
                                                     );
                                                     return feedback(context, "xp", player);
                                                 })
@@ -43,12 +45,12 @@ public final class AtomicDawnCommands {
                                 .then(
                                     Commands.literal("perkpicks")
                                         .then(
-                                            Commands.argument("amount", IntegerArgumentType.integer(1, 1000))
+                                            Commands.argument("amount", IntegerArgument.integer(1, 1000))
                                                 .executes(context -> {
                                                     var player = player(context);
                                                     SpecialService.grantPerkPicks(
                                                         player,
-                                                        IntegerArgumentType.getInteger(context, "amount")
+                                                        IntegerArgument.getInteger(context, "amount")
                                                     );
                                                     return feedback(context, "perkpicks", player);
                                                 })
@@ -57,19 +59,19 @@ public final class AtomicDawnCommands {
                                 .then(
                                     Commands.literal("grant")
                                         .then(
-                                            Commands.argument("perk", StringArgumentType.string())
+                                            Commands.argument("perk", StringArgument.string())
                                                 .then(
-                                                    Commands.argument("rank", IntegerArgumentType.integer(1, 10))
+                                                    Commands.argument("rank", IntegerArgument.integer(1, 10))
                                                         .executes(context -> {
                                                             var player = player(context);
                                                             var id = ADRegistryUtil.tryParse(
-                                                                StringArgumentType.getString(context, "perk")
+                                                                StringArgument.getString(context, "perk")
                                                             );
                                                             if (
                                                                 id == null || !SpecialService.grantPerk(
                                                                     player,
                                                                     id,
-                                                                    IntegerArgumentType.getInteger(context, "rank")
+                                                                    IntegerArgument.getInteger(context, "rank")
                                                                 )
                                                             ) {
                                                                 context.getSource()
@@ -88,12 +90,12 @@ public final class AtomicDawnCommands {
                                 .then(
                                     Commands.literal("coins")
                                         .then(
-                                            Commands.argument("amount", IntegerArgumentType.integer(1, 1_000_000))
+                                            Commands.argument("amount", IntegerArgument.integer(1, 1_000_000))
                                                 .executes(context -> {
                                                     var player = player(context);
                                                     SpecialService.grantLegendaryCoins(
                                                         player,
-                                                        IntegerArgumentType.getInteger(context, "amount")
+                                                        IntegerArgument.getInteger(context, "amount")
                                                     );
                                                     return feedback(context, "coins", player);
                                                 })
@@ -102,19 +104,19 @@ public final class AtomicDawnCommands {
                                 .then(
                                     Commands.literal("legendary")
                                         .then(
-                                            Commands.argument("perk", StringArgumentType.string())
+                                            Commands.argument("perk", StringArgument.string())
                                                 .then(
-                                                    Commands.argument("rank", IntegerArgumentType.integer(1, 8))
+                                                    Commands.argument("rank", IntegerArgument.integer(1, 8))
                                                         .executes(context -> {
                                                             var player = player(context);
                                                             var id = ADRegistryUtil.tryParse(
-                                                                StringArgumentType.getString(context, "perk")
+                                                                StringArgument.getString(context, "perk")
                                                             );
                                                             if (
                                                                 id == null || !SpecialService.grantLegendary(
                                                                     player,
                                                                     id,
-                                                                    IntegerArgumentType.getInteger(context, "rank")
+                                                                    IntegerArgument.getInteger(context, "rank")
                                                                 )
                                                             ) {
                                                                 context.getSource()

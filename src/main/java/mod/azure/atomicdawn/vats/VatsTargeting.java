@@ -115,7 +115,7 @@ public final class VatsTargeting {
     public static double angleTo(Player shooter, Vec3 point) {
         var look = shooter.getViewVector(1F);
         var to = point.subtract(shooter.getEyePosition()).normalize();
-        return Math.toDegrees(Math.acos(Mth.clamp(look.dot(to), -1.0, 1.0)));
+        return Math.toDegrees(Math.acos(Math.clamp(look.dot(to), -1.0, 1.0)));
     }
 
     public static boolean isValidTarget(
@@ -181,12 +181,12 @@ public final class VatsTargeting {
             distanceFactor = 1F - 0.65F * t;
         }
         var accuracyFactor = 1F / (1F + definition.accuracy().baseSpread() * 0.08F);
-        var sizeFactor = Mth.clamp(target.getBbHeight() / 1.8F, 0.6F, 1.2F);
+        var sizeFactor = Math.clamp(target.getBbHeight() / 1.8F, 0.6F, 1.2F);
         var speed = target.getKnownMovement().horizontalDistance();
         var movementFactor = 1F - (float) Math.min(0.3, speed * 1.5);
         var chance = 0.95F * distanceFactor * accuracyFactor * sizeFactor * movementFactor
             * part.hitChanceMultiplier() * definition.vats().hitChanceMultiplier();
-        var result = withPerception(shooter, Mth.clamp(chance, 0F, cap), cap);
+        var result = withPerception(shooter, Math.clamp(chance, 0F, cap), cap);
         if (distance >= 16) {
             var bonus = FourthStarEquipment.shared(
                 shooter,

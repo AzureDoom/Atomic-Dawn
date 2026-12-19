@@ -3,7 +3,6 @@ package mod.azure.atomicdawn.client.effect;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -74,11 +73,11 @@ public final class NukeEffects {
             var blast = iterator.next();
             var distance = player.position().distanceTo(blast.center);
             if (blast.age < 40F) {
-                var strength = (float) Mth.clamp(1.0 - distance / 384.0D, 0.0, 1.0);
+                var strength = (float) Math.clamp(1.0 - distance / 384.0D, 0.0, 1.0);
                 flash = Math.max(flash, strength * (1F - blast.age / (float) 40));
             }
             if (blast.age < 60F) {
-                var strength = (float) Mth.clamp(1.0 - distance / 192.0D, 0.0, 1.0);
+                var strength = (float) Math.clamp(1.0 - distance / 192.0D, 0.0, 1.0);
                 shake = Math.max(shake, strength * (1F - blast.age / 60F));
             }
             if (++blast.age >= 116) {
@@ -129,7 +128,7 @@ public final class NukeEffects {
                 return;
             }
             var window = Minecraft.getInstance().getWindow();
-            var alpha = Math.round(Mth.clamp(flash, 0F, 1F) * 255F);
+            var alpha = Math.round(Math.clamp(flash, 0F, 1F) * 255F);
             graphics.fill(0, 0, window.getGuiScaledWidth(), window.getGuiScaledHeight(), (alpha << 24) | 0xFFF6E0);
         }
     }

@@ -2,17 +2,20 @@ package mod.azure.atomicdawn.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import org.jetbrains.annotations.Nullable;
 
 import mod.azure.atomicdawn.helper.ADRegistryUtil;
@@ -28,7 +31,7 @@ public final class TerminalCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("atomicdawn")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(
                     Commands.literal("terminal")
                         .then(Commands.literal("list").executes(TerminalCommands::list))
@@ -37,13 +40,15 @@ public final class TerminalCommands {
                                 .then(
                                     Commands.argument("pos", BlockPosArgument.blockPos())
                                         .then(
-                                            Commands.argument("definition", StringArgumentType.greedyString())
+                                            Commands.argument("definition", StringArgument.greedyString())
                                                 .suggests(
-                                                    (ignored, builder) -> SharedSuggestionProvider.suggest(
-                                                        TerminalDefinitionManager.ids()
-                                                            .stream()
-                                                            .map(Object::toString),
-                                                        builder
+                                                    SuggestionProviders.serverOnly(
+                                                        (server, ignored, builder) -> SuggestionContext.suggest(
+                                                            TerminalDefinitionManager.ids()
+                                                                .stream()
+                                                                .map(Object::toString),
+                                                            builder
+                                                        )
                                                     )
                                                 )
                                                 .executes(TerminalCommands::set)
@@ -55,7 +60,7 @@ public final class TerminalCommands {
                                 .then(
                                     Commands.argument("pos", BlockPosArgument.blockPos())
                                         .then(
-                                            Commands.argument("name", StringArgumentType.word())
+                                            Commands.argument("name", StringArgument.word())
                                                 .then(
                                                     Commands.argument("target", BlockPosArgument.blockPos())
                                                         .executes(TerminalCommands::bind)
@@ -68,7 +73,7 @@ public final class TerminalCommands {
                                 .then(
                                     Commands.argument("pos", BlockPosArgument.blockPos())
                                         .then(
-                                            Commands.argument("name", StringArgumentType.word())
+                                            Commands.argument("name", StringArgument.word())
                                                 .executes(TerminalCommands::unbind)
                                         )
                                 )
@@ -78,7 +83,7 @@ public final class TerminalCommands {
                                 .then(
                                     Commands.argument("pos", BlockPosArgument.blockPos())
                                         .then(
-                                            Commands.argument("powered", BoolArgumentType.bool())
+                                            Commands.argument("powered", BooleanArgument.bool())
                                                 .executes(TerminalCommands::power)
                                         )
                                 )
@@ -89,11 +94,11 @@ public final class TerminalCommands {
                                     Commands.argument("pos", BlockPosArgument.blockPos())
                                         .executes(context -> rename(context, ""))
                                         .then(
-                                            Commands.argument("name", StringArgumentType.greedyString())
+                                            Commands.argument("name", StringArgument.greedyString())
                                                 .executes(
                                                     context -> rename(
                                                         context,
-                                                        StringArgumentType.getString(context, "name")
+                                                        StringArgument.getString(context, "name")
                                                     )
                                                 )
                                         )
@@ -146,7 +151,7 @@ public final class TerminalCommands {
             return 0;
         }
         var source = context.getSource();
-        var id = ADRegistryUtil.tryParse(StringArgumentType.getString(context, "definition").strip());
+        var id = ADRegistryUtil.tryParse(StringArgument.getString(context, "definition").strip());
         if (id == null || TerminalDefinitionManager.get(id).isEmpty()) {
             source.sendFailure(Component.translatable("commands.atomicdawn.terminal.unknown_definition"));
             return 0;
@@ -174,7 +179,7 @@ public final class TerminalCommands {
             return 0;
         }
         var source = context.getSource();
-        var name = StringArgumentType.getString(context, "name");
+        var name = StringArgument.getString(context, "name");
         var target = BlockPosArgument.getLoadedBlockPos(context, "target");
         if (name.length() > 32 || !terminal.bind(name, GlobalPos.of(source.getLevel().dimension(), target))) {
             source.sendFailure(Component.translatable("commands.atomicdawn.terminal.bind_failed"));
@@ -199,7 +204,7 @@ public final class TerminalCommands {
             return 0;
         }
         var source = context.getSource();
-        var name = StringArgumentType.getString(context, "name");
+        var name = StringArgument.getString(context, "name");
         if (!terminal.unbind(name)) {
             source.sendFailure(Component.translatable("commands.atomicdawn.terminal.not_bound", name));
             return 0;
@@ -214,7 +219,7 @@ public final class TerminalCommands {
             return 0;
         }
         var source = context.getSource();
-        var powered = BoolArgumentType.getBool(context, "powered");
+        var powered = BooleanArgument.getBool(context, "powered");
         TerminalService.setPowered(source.getLevel(), terminal.getBlockPos(), powered);
         source.sendSuccess(
             () -> Component.translatable(
