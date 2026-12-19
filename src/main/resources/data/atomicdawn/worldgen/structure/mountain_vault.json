@@ -4,10 +4,438 @@
   "step": "underground_structures",
   "terrain_adaptation": "none",
   "spawn_overrides": {},
-  "start_pool": "atomicdawn:vault/entrance",
-  "size": 12,
-  "max_distance_from_center": 96,
   "floor_offset": 3,
   "min_rise": 8,
-  "attempts": 12
+  "attempts": 12,
+  "layout": {
+    "entrance": {
+      "template": "atomicdawn:vault/entrance",
+      "size": [
+        17,
+        11,
+        12
+      ],
+      "doors": [
+        {
+          "pos": [
+            8,
+            4,
+            11
+          ],
+          "facing": "south"
+        }
+      ]
+    },
+    "stairwell": {
+      "template": "atomicdawn:vault/stairwell",
+      "size": [
+        7,
+        23,
+        22
+      ],
+      "doors": [
+        {
+          "pos": [
+            3,
+            18,
+            0
+          ],
+          "facing": "north"
+        },
+        {
+          "pos": [
+            3,
+            2,
+            21
+          ],
+          "facing": "south"
+        }
+      ]
+    },
+    "hub": {
+      "template": "atomicdawn:vault/atrium",
+      "size": [
+        23,
+        11,
+        23
+      ],
+      "doors": [
+        {
+          "pos": [
+            11,
+            2,
+            0
+          ],
+          "facing": "north"
+        },
+        {
+          "pos": [
+            0,
+            2,
+            11
+          ],
+          "facing": "west"
+        },
+        {
+          "pos": [
+            22,
+            2,
+            11
+          ],
+          "facing": "east"
+        },
+        {
+          "pos": [
+            11,
+            2,
+            22
+          ],
+          "facing": "south"
+        }
+      ]
+    },
+    "rooms": [
+      {
+        "piece": {
+          "template": "atomicdawn:vault/corridor",
+          "size": [
+            7,
+            9,
+            13
+          ],
+          "doors": [
+            {
+              "pos": [
+                3,
+                2,
+                0
+              ],
+              "facing": "north"
+            },
+            {
+              "pos": [
+                3,
+                2,
+                12
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        "weight": 4
+      },
+      {
+        "piece": {
+          "template": "atomicdawn:vault/corridor_garden",
+          "size": [
+            7,
+            9,
+            13
+          ],
+          "doors": [
+            {
+              "pos": [
+                3,
+                2,
+                0
+              ],
+              "facing": "north"
+            },
+            {
+              "pos": [
+                3,
+                2,
+                12
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        "weight": 2
+      },
+      {
+        "piece": {
+          "template": "atomicdawn:vault/junction",
+          "size": [
+            15,
+            9,
+            15
+          ],
+          "doors": [
+            {
+              "pos": [
+                7,
+                2,
+                0
+              ],
+              "facing": "north"
+            },
+            {
+              "pos": [
+                0,
+                2,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "pos": [
+                14,
+                2,
+                7
+              ],
+              "facing": "east"
+            },
+            {
+              "pos": [
+                7,
+                2,
+                14
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        "weight": 3
+      },
+      {
+        "piece": {
+          "template": "atomicdawn:vault/living_quarters",
+          "size": [
+            15,
+            9,
+            15
+          ],
+          "doors": [
+            {
+              "pos": [
+                7,
+                2,
+                0
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        "weight": 3
+      },
+      {
+        "piece": {
+          "template": "atomicdawn:vault/living_quarters_b",
+          "size": [
+            15,
+            9,
+            15
+          ],
+          "doors": [
+            {
+              "pos": [
+                7,
+                2,
+                0
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        "weight": 2
+      },
+      {
+        "piece": {
+          "template": "atomicdawn:vault/dormitory",
+          "size": [
+            15,
+            9,
+            15
+          ],
+          "doors": [
+            {
+              "pos": [
+                7,
+                2,
+                0
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        "weight": 2
+      },
+      {
+        "piece": {
+          "template": "atomicdawn:vault/cafeteria",
+          "size": [
+            15,
+            9,
+            15
+          ],
+          "doors": [
+            {
+              "pos": [
+                7,
+                2,
+                0
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        "weight": 2
+      },
+      {
+        "piece": {
+          "template": "atomicdawn:vault/armory",
+          "size": [
+            15,
+            9,
+            15
+          ],
+          "doors": [
+            {
+              "pos": [
+                7,
+                2,
+                0
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        "weight": 2
+      },
+      {
+        "piece": {
+          "template": "atomicdawn:vault/clinic",
+          "size": [
+            15,
+            9,
+            15
+          ],
+          "doors": [
+            {
+              "pos": [
+                7,
+                2,
+                0
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        "weight": 2
+      },
+      {
+        "piece": {
+          "template": "atomicdawn:vault/hydroponics",
+          "size": [
+            15,
+            9,
+            15
+          ],
+          "doors": [
+            {
+              "pos": [
+                7,
+                2,
+                0
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        "weight": 2
+      },
+      {
+        "piece": {
+          "template": "atomicdawn:vault/reactor",
+          "size": [
+            15,
+            9,
+            15
+          ],
+          "doors": [
+            {
+              "pos": [
+                7,
+                2,
+                0
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        "weight": 1,
+        "max": 1
+      },
+      {
+        "piece": {
+          "template": "atomicdawn:vault/overseer_office",
+          "size": [
+            15,
+            9,
+            15
+          ],
+          "doors": [
+            {
+              "pos": [
+                7,
+                2,
+                0
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        "weight": 0,
+        "min": 1,
+        "max": 1
+      }
+    ],
+    "caps": [
+      {
+        "piece": {
+          "template": "atomicdawn:vault/sealed",
+          "size": [
+            5,
+            7,
+            2
+          ],
+          "doors": [
+            {
+              "pos": [
+                2,
+                2,
+                0
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        "weight": 2
+      },
+      {
+        "piece": {
+          "template": "atomicdawn:vault/bulkhead",
+          "size": [
+            5,
+            7,
+            2
+          ],
+          "doors": [
+            {
+              "pos": [
+                2,
+                2,
+                0
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        "weight": 1
+      }
+    ],
+    "min_rooms": 5,
+    "max_rooms": 12
+  }
 }
