@@ -316,7 +316,7 @@ public final class FourthStarEquipment {
         var radioactive = powered(player, PowerArmorEffectType.FOURTH_RADIOACTIVE);
         if (radioactive > 0F && VatsActions.actionPoints(player).points() < VatsActions.maxActionPoints(player)) {
             recoverAp(player, radioactive);
-            RadiationService.expose(player, radioactive * 0.5F);
+            RadiationService.ingest(player, radioactive * 0.5F);
         }
         var miasma = shared(player, ArmorEffectType.FOURTH_MIASMA, PowerArmorEffectType.FOURTH_MIASMA);
         if (miasma > 0F && now < state.miasmaUntil) {

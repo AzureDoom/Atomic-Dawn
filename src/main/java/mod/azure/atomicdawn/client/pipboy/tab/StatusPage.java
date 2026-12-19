@@ -179,7 +179,8 @@ final class StatusPage {
             bottom,
             PipBoyTheme.dim()
         );
-        var radResist = 1F - RadiationService.resistanceMultiplier(player) * stats.radiationMultiplier();
+        var radResist = 1F - RadiationService.resistanceMultiplier(player) * stats.radiationMultiplier()
+            * RadiationService.shieldingMultiplier(player);
         y = line(
             graphics,
             screen,

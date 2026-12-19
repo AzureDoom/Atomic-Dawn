@@ -85,7 +85,7 @@ public final class SourceDrinking {
             ? consumables.SOURCE_DRINK_IRRADIATED_RADS
             : DirtyWater.isDirty(level, pos, fluid) ? consumables.SOURCE_DRINK_RADS : 0.0;
         if (rads > 0.0) {
-            RadiationService.expose(player, (float) rads);
+            RadiationService.ingest(player, (float) rads);
         }
         level.playSound(
             null,

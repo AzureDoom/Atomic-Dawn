@@ -472,9 +472,13 @@ public class ADConfig {
                 DISABLED
             }
 
+            @Comment(
+                "Dynamic lighting backend: AUTO picks the best available, NATIVE_RGB uses the built-in RGB lighting, VANILLA uses vanilla light levels, DISABLED turns dynamic lighting off."
+            )
             @Configurable(side = Configurable.Side.CLIENT)
             public DynamicLightingBackend DYNAMIC_LIGHTING_BACKEND = DynamicLightingBackend.AUTO;
 
+            @Comment("Enable RGB dynamic lighting through Iris shaders when Iris is installed.")
             @Configurable(side = Configurable.Side.CLIENT)
             public boolean IRIS_RGB_LIGHTING = false;
 
@@ -2120,6 +2124,12 @@ public class ADConfig {
                     @DecimalRange(min = 0.0, max = 0.95)
                     public double POWER_ARMOR_LEGENDARY_MAX_REDUCTION = 0.6;
 
+                    @Comment("Radiation blocked for the pilot with a full, intact set of armor pieces.")
+                    @Configurable
+                    @Configurable.Synchronized
+                    @DecimalRange(min = 0.0, max = 1.0)
+                    public double POWER_ARMOR_RADIATION_REDUCTION = 0.9;
+
                 }
 
                 public static class Movement {
@@ -2238,6 +2248,7 @@ public class ADConfig {
                 @Range(min = 0, max = 64)
                 public int LEGENDARY_MODULES_PER_STAR = 2;
 
+                @Comment("Legendary modules needed to apply a 4★ effect at the workbench.")
                 @Configurable
                 @Configurable.Synchronized
                 @Range(min = 0, max = 4096)
@@ -3613,6 +3624,7 @@ public class ADConfig {
                         @DecimalRange(min = 0.0, max = 1.0)
                         public double RANGED_CHANCE = 0.45;
 
+                        @Comment("Chance a Super Mutant spawns as a Suicider carrying a mini nuke.")
                         @Configurable
                         @DecimalRange(min = 0.0, max = 1.0)
                         public double SUICIDER_CHANCE = 0.10;

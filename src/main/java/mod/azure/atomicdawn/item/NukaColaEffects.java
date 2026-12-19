@@ -106,7 +106,7 @@ public final class NukaColaEffects {
             );
         }
         if (rads > 0.0) {
-            RadiationService.expose(player, (float) rads);
+            RadiationService.ingest(player, (float) rads);
         }
     }
 

@@ -58,11 +58,23 @@ public final class RadiationService {
         return effect == null ? 1F : (float) Math.pow(0.5, effect.getAmplifier() + 1);
     }
 
+    public static float shieldingMultiplier(LivingEntity entity) {
+        return entity.getVehicle() instanceof PowerArmorEntity armor ? 1F - armor.radiationShielding() : 1F;
+    }
+
     public static void expose(LivingEntity entity, float amount, Entity source) {
         expose(entity, amount * LegendaryAbility.radiationMultiplier(source));
     }
 
     public static void expose(LivingEntity entity, float amount) {
+        apply(entity, amount * shieldingMultiplier(entity));
+    }
+
+    public static void ingest(LivingEntity entity, float amount) {
+        apply(entity, amount);
+    }
+
+    private static void apply(LivingEntity entity, float amount) {
         if (amount <= 0F || !(entity.level() instanceof ServerLevel level) || !entity.isAlive()) {
             return;
         }

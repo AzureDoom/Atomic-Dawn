@@ -1160,6 +1160,22 @@ public class PowerArmorEntity extends LivingEntity {
         setSlotItem(slot.ordinal(), copy);
     }
 
+    public float radiationShielding() {
+        var coverage = 0F;
+        for (var slot : PowerArmorSlot.all()) {
+            var piece = getPiece(slot);
+            if (!piece.isEmpty() && !PowerArmorPieceItem.isBroken(piece)) {
+                coverage += slot.coverage();
+            }
+        }
+        return Math.clamp(
+            coverage
+                * (float) AtomicDawn.CONFIG.common.equipment.powerArmor.protection.POWER_ARMOR_RADIATION_REDUCTION,
+            0F,
+            1F
+        );
+    }
+
     public float absorb(DamageSource source, float amount) {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(DamageTypeTags.BYPASSES_ARMOR)) {
             return amount;

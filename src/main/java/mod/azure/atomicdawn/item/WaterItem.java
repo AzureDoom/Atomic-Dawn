@@ -42,7 +42,7 @@ public class WaterItem extends Item {
         if (!level.isClientSide()) {
             var amount = (float) rads.getAsDouble();
             if (amount > 0F) {
-                RadiationService.expose(entity, amount);
+                RadiationService.ingest(entity, amount);
             }
             if (entity instanceof Player player) {
                 ThirstService.drink(player, thirst.getAsDouble());
