@@ -67,7 +67,11 @@ public final class PowerArmorService {
             case REPAIR_KIT -> repairWithKit(player, armor, payload.slot());
             case PAINT -> paint(player, armor, menu, payload.slot());
             case CLEAR_PAINT -> clearPaint(armor, payload.slot());
-            case FABRICATE -> fabricate(player, ResourceKey.create(ADRegistries.POWER_ARMOR_RECIPE, payload.recipe()));
+            case FABRICATE -> fabricate(
+                player,
+                armor,
+                ResourceKey.create(ADRegistries.POWER_ARMOR_RECIPE, payload.recipe())
+            );
             case SCRAP -> scrap(player, payload.slot());
             case INSTALL_MOD -> installMod(player, armor, payload.slot(), payload.recipe());
             case APPLY_LEGENDARY -> applyLegendary(player, armor, payload.slot(), payload.recipe());
@@ -339,7 +343,7 @@ public final class PowerArmorService {
         inventory.setChanged();
     }
 
-    private static void fabricate(ServerPlayer player, ResourceKey<PowerArmorRecipe> key) {
+    private static void fabricate(ServerPlayer player, PowerArmorEntity armor, ResourceKey<PowerArmorRecipe> key) {
         var recipe = ADRegistryUtil.registry(player.level().registryAccess(), ADRegistries.POWER_ARMOR_RECIPE).get(key);
         if (recipe.isEmpty()) {
             return;
@@ -352,7 +356,16 @@ public final class PowerArmorService {
             }
             WeaponModding.consumeMaterials(player, value.cost());
         }
-        PlayerItems.give(player, value.resultStack());
+        var result = value.resultStack();
+        if (
+            result.getItem() instanceof PowerArmorPieceItem piece && armor.getPiece(piece.slot()).isEmpty()
+                && PowerArmorEntity.accepts(piece.slot().ordinal(), result)
+        ) {
+            armor.setSlotItem(piece.slot().ordinal(), result.split(1));
+        }
+        if (!result.isEmpty()) {
+            PlayerItems.give(player, result);
+        }
         player.level()
             .playSound(null, player.blockPosition(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.8F, 1F);
     }
