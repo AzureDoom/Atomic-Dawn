@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "atomicdawn:armor_piercing",
-    "atomicdawn:radiation"
+    "atomicdawn:radiation",
+    "atomicdawn:claw"
   ]
 }

@@ -45,6 +45,7 @@ public final class ADCreativeTabs {
                 filtered.accept(ADItems.SCORCHED_SPAWN_EGG.get());
                 filtered.accept(ADItems.SUPER_MUTANT_SPAWN_EGG.get());
                 filtered.accept(ADItems.SCORCHBEAST_SPAWN_EGG.get());
+                filtered.accept(ADItems.DEATHCLAW_SPAWN_EGG.get());
                 filtered.accept(ADItems.MISTER_HANDY_SPAWN_EGG.get());
                 filtered.accept(ADItems.BRAHMIN_SPAWN_EGG.get());
                 filtered.accept(ADItems.SETTLER_SPAWN_EGG.get());

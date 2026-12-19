@@ -255,6 +255,18 @@ public final class ADSounds {
         "terminal.char_multiple"
     );
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEATHCLAW_AMBIENT = register("deathclaw.ambient");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEATHCLAW_SCRAPE = register("deathclaw.scrape");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEATHCLAW_ATTACK = register("deathclaw.attack");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEATHCLAW_HURT = register("deathclaw.hurt");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEATHCLAW_DEATH = register("deathclaw.death");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEATHCLAW_STEP = register("deathclaw.step");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return REGISTER.register(name, SoundEvent::createVariableRangeEvent);
     }

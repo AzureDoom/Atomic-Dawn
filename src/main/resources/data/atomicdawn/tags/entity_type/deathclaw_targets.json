@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#atomicdawn:humans",
+    "#atomicdawn:ghouls",
+    "#atomicdawn:super_mutants",
+    "#atomicdawn:scorched",
+    "atomicdawn:brahmin"
+  ]
+}

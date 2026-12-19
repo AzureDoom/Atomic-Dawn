@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#atomicdawn:humans"
+    "#atomicdawn:humans",
+    "atomicdawn:deathclaw"
   ]
 }

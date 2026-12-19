@@ -3212,6 +3212,9 @@ public class ADConfig {
             @Configurable
             public Humans humans = new Humans();
 
+            @Configurable
+            public Creatures creatures = new Creatures();
+
             public static class Mutants {
 
                 @Configurable
@@ -3633,6 +3636,207 @@ public class ADConfig {
                         @Configurable
                         @DecimalRange(min = 0.0, max = 1.0)
                         public double MELEE_WEAPON_CHANCE = 0.65;
+
+                    }
+
+                }
+
+            }
+
+            public static class Creatures {
+
+                @Configurable
+                public Deathclaws deathclaws = new Deathclaws();
+
+                public static class Deathclaws {
+
+                    @Configurable
+                    public Attributes attributes = new Attributes();
+
+                    @Configurable
+                    public Combat combat = new Combat();
+
+                    @Configurable
+                    public Lunge lunge = new Lunge();
+
+                    @Configurable
+                    public Senses senses = new Senses();
+
+                    @Configurable
+                    public Behavior behavior = new Behavior();
+
+                    @Configurable
+                    public Spawning spawning = new Spawning();
+
+                    public static class Attributes {
+
+                        @Comment("Max health of a deathclaw.")
+                        @Configurable
+                        @DecimalRange(min = 1.0, max = 2048.0)
+                        public double MAX_HEALTH = 120.0;
+
+                        @Comment("Armor points of a deathclaw.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 30.0)
+                        public double ARMOR = 8.0;
+
+                        @Comment("Damage of each claw hit, before the armor-piercing split.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 256.0)
+                        public double ATTACK_DAMAGE = 12.0;
+
+                        @Comment("Knockback resistance of a deathclaw (1.0 = immune).")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double KNOCKBACK_RESISTANCE = 0.7;
+
+                    }
+
+                    public static class Combat {
+
+                        @Comment("Gap in blocks between a deathclaw's body and its target at which it swipes.")
+                        @Configurable
+                        @DecimalRange(min = 0.25, max = 6.0)
+                        public double SWIPE_REACH = 1.2;
+
+                        @Comment("Ticks between swipes while both legs are intact.")
+                        @Configurable
+                        @Range(min = 4, max = 200)
+                        public int SWIPE_COOLDOWN_TICKS = 12;
+
+                        @Comment("Ticks between swipes once a leg is crippled.")
+                        @Configurable
+                        @Range(min = 4, max = 200)
+                        public int CRIPPLED_SWIPE_COOLDOWN_TICKS = 20;
+
+                        @Comment("Share of each claw hit that ignores armor (0.6 = 60%).")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double ARMOR_PIERCE_FRACTION = 0.6;
+
+                        @Comment("Chance a swipe is replaced by the two-hit combo.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double COMBO_CHANCE = 0.2;
+
+                        @Comment("Chance a swipe is replaced by a bite.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double BITE_CHANCE = 0.15;
+
+                    }
+
+                    public static class Lunge {
+
+                        @Comment(
+                            "Allow deathclaws to lunge at targets. Crippling a leg disables it for that deathclaw."
+                        )
+                        @Configurable
+                        public boolean LUNGE_ENABLED = true;
+
+                        @Comment("Closest target distance in blocks a deathclaw will lunge from.")
+                        @Configurable
+                        @DecimalRange(min = 1.0, max = 32.0)
+                        public double LUNGE_MIN_RANGE = 4.5;
+
+                        @Comment("Farthest target distance in blocks a deathclaw will lunge from.")
+                        @Configurable
+                        @DecimalRange(min = 1.0, max = 32.0)
+                        public double LUNGE_MAX_RANGE = 10.0;
+
+                        @Comment("Ticks between lunges.")
+                        @Configurable
+                        @Range(min = 0, max = 2400)
+                        public int LUNGE_COOLDOWN_TICKS = 80;
+
+                        @Comment("Horizontal launch speed of a lunge.")
+                        @Configurable
+                        @DecimalRange(min = 0.1, max = 4.0)
+                        public double LUNGE_HORIZONTAL_SPEED = 1.25;
+
+                        @Comment("Vertical launch speed of a lunge.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 2.0)
+                        public double LUNGE_VERTICAL_SPEED = 0.28;
+
+                    }
+
+                    public static class Senses {
+
+                        @Comment("How far a deathclaw can see a target inside its vision cone.")
+                        @Configurable
+                        @DecimalRange(min = 4.0, max = 128.0)
+                        public double DETECTION_RANGE = 36.0;
+
+                        @Comment("Width in degrees of a deathclaw's forward vision cone.")
+                        @Configurable
+                        @DecimalRange(min = 10.0, max = 360.0)
+                        public double VISION_CONE_DEGREES = 180.0;
+
+                        @Comment(
+                            "Range in blocks at which a deathclaw senses targets in any direction, without needing sight."
+                        )
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 64.0)
+                        public double PROXIMITY_RANGE = 12.0;
+
+                        @Comment("Range in blocks a deathclaw shares its target with the rest of its pack.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 128.0)
+                        public double ALERT_RANGE = 28.0;
+
+                        @Comment("Whether deathclaws hunt villagers and wandering traders.")
+                        @Configurable
+                        public boolean ATTACK_VILLAGERS = true;
+
+                    }
+
+                    public static class Behavior {
+
+                        @Comment("Patrol radius around a deathclaw's nest.")
+                        @Configurable
+                        @Range(min = 2, max = 64)
+                        public int PATROL_RADIUS = 16;
+
+                        @Comment("Movement speed while patrolling.")
+                        @Configurable
+                        @DecimalRange(min = 0.01, max = 2.0)
+                        public double PATROL_SPEED = 0.18;
+
+                        @Comment("Movement speed while chasing a target.")
+                        @Configurable
+                        @DecimalRange(min = 0.01, max = 2.0)
+                        public double CHASE_SPEED = 0.40;
+
+                        @Comment("Movement speed while chasing on a crippled leg.")
+                        @Configurable
+                        @DecimalRange(min = 0.01, max = 2.0)
+                        public double CRIPPLED_CHASE_SPEED = 0.16;
+
+                        @Comment("Extra path cost for each water node, so chases route around water when they can.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 64.0)
+                        public double WATER_PATH_PENALTY = 8.0;
+
+                        @Comment(
+                            "Let deathclaws smash fragile blocks and locked wooden doors in their way (also needs mobGriefing)."
+                        )
+                        @Configurable
+                        public boolean BREAK_OBSTACLES = true;
+
+                    }
+
+                    public static class Spawning {
+
+                        @Comment("Chance a natural spawn attempt produces a deathclaw.")
+                        @Configurable
+                        @DecimalRange(min = 0.0, max = 1.0)
+                        public double SPAWN_CHANCE = 0.35;
+
+                        @Comment("Most deathclaws allowed within 64 blocks before natural spawning stops.")
+                        @Configurable
+                        @Range(min = 0, max = 32)
+                        public int MAX_NEARBY = 3;
 
                     }
 

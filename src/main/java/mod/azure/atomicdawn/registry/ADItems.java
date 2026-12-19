@@ -95,6 +95,12 @@ public final class ADItems {
         properties -> properties.spawnEgg(ADEntities.MISTER_HANDY.get())
     );
 
+    public static final DeferredItem<SpawnEggItem> DEATHCLAW_SPAWN_EGG = REGISTER.registerItem(
+        "deathclaw_spawn_egg",
+        SpawnEggItem::new,
+        properties -> properties.spawnEgg(ADEntities.DEATHCLAW.get())
+    );
+
     public static final DeferredItem<SpawnEggItem> SCORCHBEAST_SPAWN_EGG = REGISTER.registerItem(
         "scorchbeast_spawn_egg",
         SpawnEggItem::new,

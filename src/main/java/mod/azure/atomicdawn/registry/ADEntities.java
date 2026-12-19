@@ -12,6 +12,7 @@ import java.util.List;
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.entity.ExplosiveProjectileEntity;
 import mod.azure.atomicdawn.entity.brahmin.BrahminEntity;
+import mod.azure.atomicdawn.entity.deathclaw.DeathclawEntity;
 import mod.azure.atomicdawn.entity.ghoul.FeralGhoulEntity;
 import mod.azure.atomicdawn.entity.misterhandy.MisterHandyEntity;
 import mod.azure.atomicdawn.entity.scorchbeast.ScorchbeastCloudEntity;
@@ -124,6 +125,15 @@ public final class ADEntities {
         id -> EntityType.Builder.of(SuperMutantEntity::new, MobCategory.MONSTER)
             .sized(1.2F, 3.0F)
             .eyeHeight(2.7F)
+            .clientTrackingRange(10)
+            .build(ResourceKey.create(Registries.ENTITY_TYPE, id))
+    );
+
+    public static final DeferredHolder<EntityType<?>, EntityType<DeathclawEntity>> DEATHCLAW = REGISTER.register(
+        "deathclaw",
+        id -> EntityType.Builder.of(DeathclawEntity::new, MobCategory.MONSTER)
+            .sized(1.5F, 3.2F)
+            .eyeHeight(2.8F)
             .clientTrackingRange(10)
             .build(ResourceKey.create(Registries.ENTITY_TYPE, id))
     );

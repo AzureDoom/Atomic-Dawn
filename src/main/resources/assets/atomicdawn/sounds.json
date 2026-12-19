@@ -1144,5 +1144,62 @@
         "name": "atomicdawn:terminal/ui_hacking_charmultiple_02"
       }
     ]
+  },
+  "deathclaw.ambient": {
+    "subtitle": "subtitles.atomicdawn.deathclaw.ambient",
+    "sounds": [
+      {
+        "name": "atomicdawn:deathclaw/npc_deathclaw_idle_01",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "atomicdawn:deathclaw/npc_deathclaw_idle_02",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "atomicdawn:deathclaw/npc_deathclaw_idle_03",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "deathclaw.scrape": {
+    "subtitle": "subtitles.atomicdawn.deathclaw.scrape",
+    "sounds": [
+      "atomicdawn:deathclaw/npc_deathclaw_idle_clawscrape"
+    ]
+  },
+  "deathclaw.attack": {
+    "subtitle": "subtitles.atomicdawn.deathclaw.attack",
+    "sounds": [
+      "atomicdawn:deathclaw/npc_deathclawgt_claw_atk_01",
+      "atomicdawn:deathclaw/npc_deathclawgt_claw_atk_02"
+    ]
+  },
+  "deathclaw.hurt": {
+    "subtitle": "subtitles.atomicdawn.deathclaw.hurt",
+    "sounds": [
+      "atomicdawn:deathclaw/npc_deathclawgt_pain_vox_01",
+      "atomicdawn:deathclaw/npc_deathclawgt_pain_vox_02"
+    ]
+  },
+  "deathclaw.death": {
+    "subtitle": "subtitles.atomicdawn.deathclaw.death",
+    "sounds": [
+      {
+        "name": "atomicdawn:deathclaw/npc_deathclawsm_death_01",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "atomicdawn:deathclaw/npc_deathclawsm_death_02",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "deathclaw.step": {
+    "subtitle": "subtitles.atomicdawn.deathclaw.step",
+    "sounds": [
+      "atomicdawn:deathclaw/npc_deathclaw_foot_l_01",
+      "atomicdawn:deathclaw/npc_deathclaw_foot_l_02"
+    ]
   }
 }

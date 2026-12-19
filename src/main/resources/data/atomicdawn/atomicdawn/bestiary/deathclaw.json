@@ -1,0 +1,16 @@
+{
+  "entity": "atomicdawn:deathclaw",
+  "category": "creature",
+  "threat": 5,
+  "weaknesses": [
+    "crippled_legs",
+    "headshots",
+    "explosions"
+  ],
+  "resistances": [
+    "knockback",
+    "melee"
+  ],
+  "study_kills": 3,
+  "sort": 4
+}

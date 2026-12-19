@@ -33,6 +33,8 @@ public final class ADDamageTypes {
 
     public static final ResourceKey<DamageType> ARMOR_PIERCING = key("armor_piercing");
 
+    public static final ResourceKey<DamageType> CLAW = key("claw");
+
     public static final ResourceKey<DamageType> LEGENDARY_EXPLOSION = key("legendary_explosion");
 
     public static final ResourceKey<DamageType> NUCLEAR = key("nuclear");

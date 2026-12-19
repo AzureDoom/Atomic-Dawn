@@ -45,6 +45,7 @@ import mod.azure.atomicdawn.client.render.WeaponItemRenderer;
 import mod.azure.atomicdawn.client.render.ammo.AmmoRenderer;
 import mod.azure.atomicdawn.client.render.armor.NcrRangerRenderer;
 import mod.azure.atomicdawn.client.render.brahmin.BrahminRenderer;
+import mod.azure.atomicdawn.client.render.deathclaw.DeathclawRenderer;
 import mod.azure.atomicdawn.client.render.entity.MiniNukeRenderer;
 import mod.azure.atomicdawn.client.render.ghoul.FeralGhoulRenderer;
 import mod.azure.atomicdawn.client.render.misterhandy.MisterHandyRenderer;
@@ -168,6 +169,7 @@ public final class AtomicDawnClient {
         event.registerEntityRenderer(ADEntities.SUPER_MUTANT.get(), SuperMutantRenderer::new);
         event.registerEntityRenderer(ADEntities.SCORCHBEAST.get(), ScorchbeastRenderer::new);
         event.registerEntityRenderer(ADEntities.MISTER_HANDY.get(), MisterHandyRenderer::new);
+        event.registerEntityRenderer(ADEntities.DEATHCLAW.get(), DeathclawRenderer::new);
         event.registerEntityRenderer(ADEntities.SONIC_BLAST.get(), NoopRenderer::new);
         event.registerEntityRenderer(ADEntities.SCORCHBEAST_CLOUD.get(), NoopRenderer::new);
         event.registerEntityRenderer(ADEntities.BRAHMIN.get(), BrahminRenderer::new);
