@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -14,9 +15,12 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 
+import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.caps.CapsService;
 import mod.azure.atomicdawn.ghoul.GhoulService;
 import mod.azure.atomicdawn.radiation.RadiationService;
 import mod.azure.atomicdawn.registry.ADAttachments;
+import mod.azure.atomicdawn.registry.ADItems;
 import mod.azure.atomicdawn.util.PlayerItems;
 import mod.azure.atomicdawn.weapon.action.VatsActions;
 import mod.azure.atomicdawn.weapon.legendary.LegendaryBehavior;
@@ -59,6 +63,11 @@ public record KillEffectBehavior(
                 );
             }
             case CURRENCY -> {
+                var count = 1 + player.getRandom().nextInt(Math.max(1, Math.round(amount)));
+                if (LegendaryHooks.capsAreCurrency()) {
+                    giveCaps(player, count);
+                    return;
+                }
                 var options = new ArrayList<ItemStack>();
                 BuiltInRegistries.ITEM.getTagOrEmpty(LegendaryHooks.CURRENCY)
                     .forEach(holder -> options.add(new ItemStack(holder)));
@@ -66,7 +75,7 @@ public record KillEffectBehavior(
                     return;
                 }
                 var stack = options.get(player.getRandom().nextInt(options.size()));
-                stack.setCount(1 + player.getRandom().nextInt(Math.max(1, Math.round(amount))));
+                stack.setCount(count);
                 PlayerItems.give(player, stack);
             }
             case GLOWING -> {
@@ -86,6 +95,16 @@ public record KillEffectBehavior(
                 var spread = radius / 3;
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.x, pos.y + 1, pos.z, 12, spread, 0.5, spread, 0);
             }
+        }
+    }
+
+    private static void giveCaps(ServerPlayer player, int count) {
+        var deposited = AtomicDawn.CONFIG.common.economy.bottleCaps.CAPS_AUTO_DEPOSIT_PICKUPS
+            ? CapsService.add(player, count)
+            : 0;
+        var left = count - deposited;
+        if (left > 0) {
+            PlayerItems.give(player, new ItemStack(ADItems.BOTTLE_CAP.get(), left));
         }
     }
 

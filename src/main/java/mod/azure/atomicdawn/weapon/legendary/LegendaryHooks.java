@@ -16,10 +16,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import mod.azure.atomicdawn.AtomicDawn;
+import mod.azure.atomicdawn.caps.CapsService;
 import mod.azure.atomicdawn.ghoul.GhoulService;
 import mod.azure.atomicdawn.helper.ADEntityUtil;
 import mod.azure.atomicdawn.helper.ADRegistryUtil;
 import mod.azure.atomicdawn.party.PartyService;
+import mod.azure.atomicdawn.registry.ADItems;
 import mod.azure.atomicdawn.special.SpecialAttribute;
 import mod.azure.atomicdawn.weapon.instance.Weapons;
 import mod.azure.atomicdawn.weapon.modification.ModificationResolver;
@@ -107,16 +109,23 @@ public final class LegendaryHooks {
         return attacker.isAlliedTo(target);
     }
 
+    public static boolean capsAreCurrency() {
+        return new ItemStack(ADItems.BOTTLE_CAP.get()).is(CURRENCY);
+    }
+
     public static int currencyHeld(Player player) {
         var inventory = player.getInventory();
-        var total = 0;
+        long total = 0;
         for (var slot = 0; slot < inventory.getContainerSize(); slot++) {
             var stack = inventory.getItem(slot);
             if (stack.is(CURRENCY)) {
                 total += stack.getCount();
             }
         }
-        return total;
+        if (capsAreCurrency()) {
+            total += CapsService.balance(player);
+        }
+        return (int) Math.min(Integer.MAX_VALUE, total);
     }
 
     public static boolean isNight(Level level) {

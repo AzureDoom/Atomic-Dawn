@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "atomicdawn:bottle_cap",
     "minecraft:emerald"
   ]
 }
