@@ -53,6 +53,9 @@ public final class MisterHandyBrain {
 
     private long lastSeenTick;
 
+    @Nullable
+    private LivingEntity provoker;
+
     public MisterHandyBrain(MisterHandyEntity robot) {
         this.robot = robot;
         this.runtime = new CortexRuntime<>(robot, null, MisterHandyTree.create());
@@ -78,7 +81,26 @@ public final class MisterHandyBrain {
         return robot.opticsDamaged() ? range * 0.5 : range;
     }
 
+    public boolean provoke(LivingEntity attacker) {
+        if (!validTarget(attacker) && !retaliable(attacker)) {
+            return false;
+        }
+        provoker = attacker;
+        return true;
+    }
+
+    private boolean engageable(LivingEntity candidate) {
+        return validTarget(candidate) || candidate == provoker && retaliable(candidate);
+    }
+
+    private boolean retaliable(LivingEntity attacker) {
+        return ADEntityUtil.canRetaliate(robot, attacker) && !MisterHandyEntity.ally(attacker);
+    }
+
     private void sense(long now) {
+        if (provoker != null && provoker != target()) {
+            provoker = null;
+        }
         var blackboard = blackboard();
         var until = blackboard.get(MisterHandyBlackboardKeys.INVESTIGATE_UNTIL);
         if (until != null && now >= until) {
@@ -88,7 +110,7 @@ public final class MisterHandyBrain {
         var target = target();
         if (target == null && blackboard.has(CommonBlackboardKeys.TARGET)) {
             clearTarget();
-        } else if (target != null && (!validTarget(target) || !withinLeash(target.position()))) {
+        } else if (target != null && (!engageable(target) || !withinLeash(target.position()))) {
             clearTarget();
             target = null;
         }
@@ -151,7 +173,7 @@ public final class MisterHandyBrain {
     }
 
     public void onHurt(LivingEntity attacker, long now) {
-        if (!validTarget(attacker)) {
+        if (!provoke(attacker)) {
             return;
         }
         var current = target();

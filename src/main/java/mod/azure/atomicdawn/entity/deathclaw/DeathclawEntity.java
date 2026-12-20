@@ -705,7 +705,7 @@ public class DeathclawEntity extends Monster implements AzHitboxHolder, Movement
         }
         if (
             hurt && isAlive() && brain != null && source.getEntity() instanceof LivingEntity attacker
-                && DeathclawBrain.validTarget(this, attacker)
+                && brain.provoke(attacker)
         ) {
             var fresh = brain.target() == null;
             brain.setTarget(attacker);

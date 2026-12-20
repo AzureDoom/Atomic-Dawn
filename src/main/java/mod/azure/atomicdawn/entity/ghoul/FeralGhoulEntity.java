@@ -162,7 +162,7 @@ public class FeralGhoulEntity extends Monster implements AzHitboxHolder {
     }
 
     public void alert(LivingEntity target, boolean fromPack) {
-        if (brain == null || !FeralGhoulBrain.validTarget(target)) {
+        if (brain == null || !(fromPack ? FeralGhoulBrain.validTarget(target) : brain.provoke(target))) {
             return;
         }
         brain.setTarget(target);

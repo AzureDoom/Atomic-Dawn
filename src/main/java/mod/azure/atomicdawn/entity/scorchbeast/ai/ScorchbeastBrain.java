@@ -13,6 +13,7 @@ import java.util.Comparator;
 import mod.azure.atomicdawn.AtomicDawn;
 import mod.azure.atomicdawn.entity.scorchbeast.ScorchbeastEntity;
 import mod.azure.atomicdawn.entity.scorchbeast.ScorchbeastFlight;
+import mod.azure.atomicdawn.helper.ADEntityUtil;
 
 public final class ScorchbeastBrain {
 
@@ -41,6 +42,9 @@ public final class ScorchbeastBrain {
     private final CortexRuntime<ScorchbeastEntity, Void> runtime;
 
     private long lastSeenTick;
+
+    @Nullable
+    private LivingEntity provoker;
 
     public ScorchbeastBrain(ScorchbeastEntity beast) {
         this.beast = beast;
@@ -77,13 +81,32 @@ public final class ScorchbeastBrain {
         }
     }
 
+    public boolean provoke(LivingEntity attacker) {
+        if (!ScorchbeastEntity.validTarget(attacker) && !retaliable(attacker)) {
+            return false;
+        }
+        provoker = attacker;
+        return true;
+    }
+
+    private boolean engageable(LivingEntity candidate) {
+        return ScorchbeastEntity.validTarget(candidate) || candidate == provoker && retaliable(candidate);
+    }
+
+    private boolean retaliable(LivingEntity attacker) {
+        return ADEntityUtil.canRetaliate(beast, attacker) && !ScorchbeastEntity.ally(attacker);
+    }
+
     private void sense(long now) {
+        if (provoker != null && provoker != target()) {
+            provoker = null;
+        }
         var blackboard = blackboard();
         var config = AtomicDawn.CONFIG.server.entities.bosses.scorchbeast.behavior;
         var target = target();
         if (target == null && blackboard.has(CommonBlackboardKeys.TARGET)) {
             clearTarget();
-        } else if (target != null && (!ScorchbeastEntity.validTarget(target) || !withinLeash(target.position()))) {
+        } else if (target != null && (!engageable(target) || !withinLeash(target.position()))) {
             clearTarget();
             target = null;
         }
@@ -143,7 +166,7 @@ public final class ScorchbeastBrain {
     }
 
     public void onHurt(LivingEntity attacker, long now) {
-        if (!ScorchbeastEntity.validTarget(attacker)) {
+        if (!provoke(attacker)) {
             return;
         }
         var current = target();

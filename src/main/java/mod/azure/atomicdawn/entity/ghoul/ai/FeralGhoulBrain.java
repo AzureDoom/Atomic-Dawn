@@ -46,6 +46,9 @@ public final class FeralGhoulBrain {
 
     private long lastSeenTick;
 
+    @Nullable
+    private LivingEntity provoker;
+
     public FeralGhoulBrain(FeralGhoulEntity ghoul) {
         this.ghoul = ghoul;
         this.runtime = new CortexRuntime<>(ghoul, null, FeralGhoulTree.create());
@@ -56,12 +59,31 @@ public final class FeralGhoulBrain {
         runtime.tick();
     }
 
+    public boolean provoke(LivingEntity attacker) {
+        if (!validTarget(attacker) && !retaliable(attacker)) {
+            return false;
+        }
+        provoker = attacker;
+        return true;
+    }
+
+    private boolean engageable(LivingEntity candidate) {
+        return validTarget(candidate) || candidate == provoker && retaliable(candidate);
+    }
+
+    private boolean retaliable(LivingEntity attacker) {
+        return ADEntityUtil.canRetaliate(ghoul, attacker);
+    }
+
     private void sense(long now) {
+        if (provoker != null && provoker != target()) {
+            provoker = null;
+        }
         var blackboard = runtime.getBlackboard();
         var target = target();
         if (target == null && blackboard.has(CommonBlackboardKeys.TARGET)) {
             blackboard.remove(CommonBlackboardKeys.TARGET);
-        } else if (target != null && !validTarget(target)) {
+        } else if (target != null && !engageable(target)) {
             blackboard.remove(CommonBlackboardKeys.TARGET);
             target = null;
         }

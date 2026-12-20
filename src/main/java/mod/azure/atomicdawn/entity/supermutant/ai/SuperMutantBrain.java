@@ -67,6 +67,9 @@ public final class SuperMutantBrain {
 
     private long lastSeenTick;
 
+    @Nullable
+    private LivingEntity provoker;
+
     private long lastCallTick = Long.MIN_VALUE / 2;
 
     @Nullable
@@ -94,7 +97,26 @@ public final class SuperMutantBrain {
         return target != null && target.isAlive() ? target : null;
     }
 
+    public boolean provoke(LivingEntity attacker) {
+        if (!validTarget(attacker) && !retaliable(attacker)) {
+            return false;
+        }
+        provoker = attacker;
+        return true;
+    }
+
+    private boolean engageable(LivingEntity candidate) {
+        return validTarget(candidate) || candidate == provoker && retaliable(candidate);
+    }
+
+    private boolean retaliable(LivingEntity attacker) {
+        return ADEntityUtil.canRetaliate(mutant, attacker) && !ally(attacker);
+    }
+
     private void sense(long now) {
+        if (provoker != null && provoker != target()) {
+            provoker = null;
+        }
         var blackboard = blackboard();
         var config = AtomicDawn.CONFIG.server.entities.mutants.superMutants.behavior;
         var until = blackboard.get(SuperMutantBlackboardKeys.INVESTIGATE_UNTIL);
@@ -106,7 +128,7 @@ public final class SuperMutantBrain {
         var target = target();
         if (target == null && blackboard.has(CommonBlackboardKeys.TARGET)) {
             clearTarget();
-        } else if (target != null && (!validTarget(target) || !withinLeash(target))) {
+        } else if (target != null && (!engageable(target) || !withinLeash(target))) {
             if (withinLeash(target)) {
                 clearTarget();
             } else {
@@ -222,7 +244,7 @@ public final class SuperMutantBrain {
     }
 
     public void onHurt(LivingEntity attacker, long now) {
-        if (!validTarget(attacker)) {
+        if (!provoke(attacker)) {
             return;
         }
         var current = target();

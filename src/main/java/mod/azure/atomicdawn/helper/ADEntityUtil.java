@@ -9,6 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,5 +43,15 @@ public final class ADEntityUtil {
 
     public static boolean isIn(Entity entity, TagKey<EntityType<?>> tag) {
         return typeHolder(entity).is(tag);
+    }
+
+    public static boolean canRetaliate(LivingEntity self, LivingEntity attacker) {
+        if (attacker == self || !attacker.isAlive() || attacker.isSpectator() || attacker.isInvulnerable()) {
+            return false;
+        }
+        if (attacker instanceof Player player && player.isCreative()) {
+            return false;
+        }
+        return attacker.getType() != self.getType() && !self.isAlliedTo(attacker);
     }
 }

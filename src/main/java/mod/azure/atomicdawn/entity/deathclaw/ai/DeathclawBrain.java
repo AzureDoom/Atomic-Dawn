@@ -45,6 +45,9 @@ public final class DeathclawBrain {
 
     private long lastSeenTick;
 
+    @Nullable
+    private LivingEntity provoker;
+
     private long nextScanTick;
 
     public DeathclawBrain(DeathclawEntity claw) {
@@ -58,12 +61,31 @@ public final class DeathclawBrain {
         runtime.tick();
     }
 
+    public boolean provoke(LivingEntity attacker) {
+        if (!validTarget(claw, attacker) && !retaliable(attacker)) {
+            return false;
+        }
+        provoker = attacker;
+        return true;
+    }
+
+    private boolean engageable(LivingEntity candidate) {
+        return validTarget(claw, candidate) || candidate == provoker && retaliable(candidate);
+    }
+
+    private boolean retaliable(LivingEntity attacker) {
+        return ADEntityUtil.canRetaliate(claw, attacker);
+    }
+
     private void sense(long now) {
+        if (provoker != null && provoker != target()) {
+            provoker = null;
+        }
         var blackboard = runtime.getBlackboard();
         var target = target();
         if (target == null && blackboard.has(CommonBlackboardKeys.TARGET)) {
             blackboard.remove(CommonBlackboardKeys.TARGET);
-        } else if (target != null && !validTarget(claw, target)) {
+        } else if (target != null && !engageable(target)) {
             blackboard.remove(CommonBlackboardKeys.TARGET);
             target = null;
         }
