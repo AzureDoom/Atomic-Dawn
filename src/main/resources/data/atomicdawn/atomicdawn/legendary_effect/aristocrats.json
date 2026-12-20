@@ -4,6 +4,6 @@
     "type": "atomicdawn:scaling_bonus",
     "source": "currency",
     "max_bonus": 0.5,
-    "units": 128
+    "units": 30000
   }
 }
