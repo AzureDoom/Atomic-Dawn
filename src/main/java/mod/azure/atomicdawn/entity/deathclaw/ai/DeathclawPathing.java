@@ -112,7 +112,7 @@ final class DeathclawPathing {
         agent.clearObstacles(path, index);
         agent.checkHeadroom(path, index);
         if (agent.isCrouching()) {
-            steer(agent, Vec3.atBottomCenterOf(path.get(index)), speed);
+            steer(agent, agent.squeezePoint(path.get(index)), speed);
             issued = -1;
             return;
         }

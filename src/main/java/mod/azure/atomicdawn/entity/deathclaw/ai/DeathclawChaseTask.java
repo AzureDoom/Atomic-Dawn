@@ -45,7 +45,11 @@ final class DeathclawChaseTask extends DeathclawTask {
         }
         agent.breachTowards(target);
         var speed = agent.chaseSpeed();
-        if (agent.distanceTo(target) <= DIRECT_RANGE && agent.hasLineOfSight(target)) {
+        if (
+            agent.distanceTo(target) <= DIRECT_RANGE && agent.hasLineOfSight(target) && agent.hasClearRun(
+                target.position()
+            )
+        ) {
             if (agent.isCrouching()) {
                 DeathclawPathing.steer(agent, target.position(), speed);
             } else if (ticks % DIRECT_REPATH_TICKS == 0) {

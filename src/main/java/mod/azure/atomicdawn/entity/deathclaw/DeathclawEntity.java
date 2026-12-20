@@ -13,7 +13,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
@@ -36,10 +35,13 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -58,7 +60,6 @@ import mod.azure.atomicdawn.registry.ADDamageTypes;
 import mod.azure.atomicdawn.registry.ADSounds;
 import mod.azure.atomicdawn.vats.BodyPart;
 
-@SuppressWarnings({ "unused", "deprecation" })
 public class DeathclawEntity extends Monster implements AzHitboxHolder, MovementCapability {
 
     public static final TagKey<Block> BREAKABLE = TagKey.create(Registries.BLOCK, AtomicDawn.id("deathclaw_breakable"));
@@ -78,34 +79,8 @@ public class DeathclawEntity extends Monster implements AzHitboxHolder, Movement
         EntityDataSerializers.INT
     );
 
-    private static final double MOVE_THRESHOLD_SQR = 0.012 * 0.012;
-
-    private static final int STAGGER_TICKS = 10;
-
-    private static final int OBSTACLE_COOLDOWN = 10;
-
-    private static final double OBSTACLE_REACH = 2.0;
-
-    private static final double VERTICAL_SLACK = 0.5;
-
-    private static final int BREACH_SCAN_INTERVAL = 4;
-
-    private static final int FLINCH_COOLDOWN = 20;
-
     private static final EntityDimensions CROUCH_DIMENSIONS = EntityDimensions.scalable(0.75F, 1.9F)
         .withEyeHeight(1.5F);
-
-    private static final int CROUCH_LINGER = 15;
-
-    private static final int HEADROOM_LOOKAHEAD = 4;
-
-    private static final double HEADROOM_REACH_SQR = 3.0 * 3.0;
-
-    private static final double CROUCH_PROBE = 0.9;
-
-    private static final double CROUCH_SPEED_FACTOR = 0.55;
-
-    private static final double STANDING_SLIDE = 0.3;
 
     @Nullable
     private final DeathclawBrain brain;
@@ -224,7 +199,7 @@ public class DeathclawEntity extends Monster implements AzHitboxHolder, Movement
     public double chaseSpeed() {
         var config = AtomicDawn.CONFIG.server.entities.creatures.deathclaws.behavior;
         var speed = legCrippled ? config.CRIPPLED_CHASE_SPEED : config.CHASE_SPEED;
-        return speedModifier(isCrouching() ? speed * CROUCH_SPEED_FACTOR : speed);
+        return speedModifier(isCrouching() ? speed * 0.55 : speed);
     }
 
     public double patrolSpeed() {
@@ -250,7 +225,7 @@ public class DeathclawEntity extends Monster implements AzHitboxHolder, Movement
         }
         var reach = AtomicDawn.CONFIG.server.entities.creatures.deathclaws.combat.SWIPE_REACH + extra;
         var box = target.getBoundingBox();
-        var vertical = box.maxY > getY() - VERTICAL_SLACK && box.minY < getY() + getBbHeight() - VERTICAL_SLACK;
+        var vertical = box.maxY > getY() - 0.5 && box.minY < getY() + getBbHeight() - 0.5;
         return vertical && gapTo(target) <= reach && hasLineOfSight(target);
     }
 
@@ -354,7 +329,7 @@ public class DeathclawEntity extends Monster implements AzHitboxHolder, Movement
             var node = path.get(i);
             var dx = node.getX() + 0.5 - getX();
             var dz = node.getZ() + 0.5 - getZ();
-            if (dx * dx + dz * dz > OBSTACLE_REACH * OBSTACLE_REACH) {
+            if (dx * dx + dz * dz > 2.0 * 2.0) {
                 return;
             }
             for (var dy = 0; dy < height; dy++) {
@@ -367,36 +342,49 @@ public class DeathclawEntity extends Monster implements AzHitboxHolder, Movement
     }
 
     public void checkHeadroom(List<BlockPos> path, int from) {
-        for (var i = from; i < Math.min(path.size(), from + HEADROOM_LOOKAHEAD); i++) {
+        for (var i = from; i < Math.min(path.size(), from + 4); i++) {
             var node = path.get(i);
             var dx = node.getX() + 0.5 - getX();
             var dz = node.getZ() + 0.5 - getZ();
-            if (dx * dx + dz * dz > HEADROOM_REACH_SQR) {
+            if (dx * dx + dz * dz > 3.0 * 3.0) {
                 return;
             }
-            if (!standingFits(Vec3.atBottomCenterOf(node))) {
+            if (standingBlocked(Vec3.atBottomCenterOf(node))) {
                 lastLowClearance = tickCount;
                 return;
             }
         }
     }
 
-    private boolean standingFits(Vec3 center) {
+    private double stepBand() {
+        var step = getAttributeValue(Attributes.STEP_HEIGHT);
+        return Math.clamp(step, 0.0, CROUCH_DIMENSIONS.height() - 0.1);
+    }
+
+    private AABB clearanceBox(EntityDimensions dimensions, Vec3 center) {
+        var full = dimensions.makeBoundingBox(center);
+        return new AABB(full.minX, full.minY + stepBand(), full.minZ, full.maxX, full.maxY, full.maxZ);
+    }
+
+    private boolean standingBlocked(Vec3 center) {
         var standing = getDefaultDimensions(Pose.STANDING);
         for (var ox = -1; ox <= 1; ox++) {
             for (var oz = -1; oz <= 1; oz++) {
-                var box = standing.makeBoundingBox(center.add(ox * STANDING_SLIDE, 0, oz * STANDING_SLIDE));
+                var box = clearanceBox(standing, center.add(ox * 0.3, 0, oz * 0.3));
                 if (level().noCollision(this, box)) {
-                    return true;
+                    return false;
                 }
             }
         }
-        return false;
+        return true;
+    }
+
+    private boolean crouchFits(Vec3 center) {
+        return level().noCollision(this, clearanceBox(CROUCH_DIMENSIONS, center));
     }
 
     private boolean blockedOverhead() {
-        var standing = getDefaultDimensions(Pose.STANDING);
-        if (!level().noCollision(this, standing.makeBoundingBox(position()))) {
+        if (standingBlocked(position())) {
             return true;
         }
         var motion = getDeltaMovement();
@@ -404,11 +392,8 @@ public class DeathclawEntity extends Monster implements AzHitboxHolder, Movement
         if (direction.lengthSqr() < 1.0E-4) {
             return false;
         }
-        var ahead = position().add(direction.normalize().scale(CROUCH_PROBE));
-        return !level().noCollision(this, standing.makeBoundingBox(ahead)) && level().noCollision(
-            this,
-            CROUCH_DIMENSIONS.makeBoundingBox(ahead)
-        );
+        var ahead = position().add(direction.normalize().scale(0.9));
+        return standingBlocked(ahead) && crouchFits(ahead);
     }
 
     private void updateCrouch() {
@@ -418,17 +403,91 @@ public class DeathclawEntity extends Monster implements AzHitboxHolder, Movement
         if (blockedOverhead()) {
             lastLowClearance = tickCount;
         }
-        var recent = tickCount - lastLowClearance <= CROUCH_LINGER;
-        if (!isCrouching() && recent) {
+        var recent = tickCount - lastLowClearance <= 15;
+        if (!isCrouching() && (recent || wedged())) {
             setPose(Pose.CROUCHING);
-        } else if (
-            isCrouching() && !recent && level().noCollision(
-                this,
-                getDefaultDimensions(Pose.STANDING).makeBoundingBox(position())
-            )
-        ) {
-            setPose(Pose.STANDING);
+        } else if (isCrouching() && !recent) {
+            var spot = standingSpot(position());
+            if (spot != null) {
+                if (!spot.equals(position())) {
+                    setPos(spot);
+                }
+                setPose(Pose.STANDING);
+            }
         }
+    }
+
+    private boolean wedged() {
+        return !level().noCollision(this, getBoundingBox().deflate(1.0E-7));
+    }
+
+    @Nullable
+    private Vec3 standingSpot(Vec3 center) {
+        var standing = getDefaultDimensions(Pose.STANDING);
+        if (level().noCollision(this, standing.makeBoundingBox(center).deflate(1.0E-7))) {
+            return center;
+        }
+        for (var ox = -1; ox <= 1; ox++) {
+            for (var oz = -1; oz <= 1; oz++) {
+                if (ox == 0 && oz == 0) {
+                    continue;
+                }
+                var candidate = center.add(ox * 0.3, 0, oz * 0.3);
+                if (level().noCollision(this, standing.makeBoundingBox(candidate).deflate(1.0E-7))) {
+                    return candidate;
+                }
+            }
+        }
+        return null;
+    }
+
+    public Vec3 squeezePoint(BlockPos node) {
+        var minX = 0.0;
+        var maxX = 1.0;
+        var minZ = 0.0;
+        var maxZ = 1.0;
+        var context = CollisionContext.of(this);
+        for (var dy = 0; dy < Mth.ceil(CROUCH_DIMENSIONS.height()); dy++) {
+            var pos = node.above(dy);
+            var shape = level().getBlockState(pos).getCollisionShape(level(), pos, context);
+            for (var box : shape.toAabbs()) {
+                if (box.maxX - box.minX < 1.0) {
+                    if (box.minX <= 1.0E-4) {
+                        minX = Math.max(minX, box.maxX);
+                    } else if (box.maxX >= 1.0 - 1.0E-4) {
+                        maxX = Math.min(maxX, box.minX);
+                    }
+                }
+                if (box.maxZ - box.minZ < 1.0) {
+                    if (box.minZ <= 1.0E-4) {
+                        minZ = Math.max(minZ, box.maxZ);
+                    } else if (box.maxZ >= 1.0 - 1.0E-4) {
+                        maxZ = Math.min(maxZ, box.minZ);
+                    }
+                }
+            }
+        }
+        var x = minX < maxX ? (minX + maxX) * 0.5 : 0.5;
+        var z = minZ < maxZ ? (minZ + maxZ) * 0.5 : 0.5;
+        return new Vec3(node.getX() + x, node.getY(), node.getZ() + z);
+    }
+
+    public boolean hasClearRun(Vec3 to) {
+        var from = position();
+        if (Math.abs(to.y - from.y) > stepBand()) {
+            return false;
+        }
+        var dx = to.x - from.x;
+        var dz = to.z - from.z;
+        var steps = Math.max(1, Mth.ceil(Math.sqrt(dx * dx + dz * dz) / 0.5));
+        for (var i = 1; i <= steps; i++) {
+            var t = (double) i / steps;
+            var point = new Vec3(from.x + dx * t, from.y, from.z + dz * t);
+            if (isCrouching() ? !crouchFits(point) : standingBlocked(point)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override
@@ -437,12 +496,12 @@ public class DeathclawEntity extends Monster implements AzHitboxHolder, Movement
     }
 
     public void breachTowards(LivingEntity target) {
-        if (obstacleCooldown > 0 || tickCount % BREACH_SCAN_INTERVAL != 0 || !(level() instanceof ServerLevel level)) {
+        if (obstacleCooldown > 0 || tickCount % 4 != 0 || !(level() instanceof ServerLevel level)) {
             return;
         }
         var dx = target.getX() - getX();
         var dz = target.getZ() - getZ();
-        var box = getBoundingBox().inflate(OBSTACLE_REACH, 0.0, OBSTACLE_REACH);
+        var box = getBoundingBox().inflate(2.0, 0.0, 2.0);
         BlockPos best = null;
         var bestDistance = Double.MAX_VALUE;
         for (
@@ -472,7 +531,7 @@ public class DeathclawEntity extends Monster implements AzHitboxHolder, Movement
     }
 
     private void obstacleCleared() {
-        obstacleCooldown = OBSTACLE_COOLDOWN;
+        obstacleCooldown = 10;
         obstacleLeft = !obstacleLeft;
         playAction(obstacleLeft ? DeathclawAction.SWIPE_LEFT : DeathclawAction.SWIPE_RIGHT);
         attackSound();
@@ -533,7 +592,7 @@ public class DeathclawEntity extends Monster implements AzHitboxHolder, Movement
 
     @Override
     public boolean isHazardFluid(Level level, BlockPos pos, FluidState fluid) {
-        return fluid.is(FluidTags.LAVA);
+        return fluid.is(Fluids.LAVA);
     }
 
     @Override
@@ -571,7 +630,7 @@ public class DeathclawEntity extends Monster implements AzHitboxHolder, Movement
         rightLegCrippled = LimbService.crippled(this, BodyPart.RIGHT_LEG)
             && !LimbService.crippled(this, BodyPart.LEFT_LEG);
         swipeChained = false;
-        staggerTicks = STAGGER_TICKS;
+        staggerTicks = 10;
         getNavigation().stop();
         playAction(rightLegCrippled ? DeathclawAction.STAGGER_LEG_RIGHT : DeathclawAction.STAGGER_LEG);
         playSound(ADSounds.DEATHCLAW_HURT.get(), 1.4F, 0.8F);
@@ -581,7 +640,7 @@ public class DeathclawEntity extends Monster implements AzHitboxHolder, Movement
         if (staggerTicks > 0 || tickCount < actionUntil || tickCount < nextFlinch) {
             return;
         }
-        nextFlinch = tickCount + FLINCH_COOLDOWN;
+        nextFlinch = tickCount + 20;
         var from = source.getSourcePosition();
         if (from == null) {
             playAction(DeathclawAction.HURT);
@@ -606,7 +665,7 @@ public class DeathclawEntity extends Monster implements AzHitboxHolder, Movement
         } else {
             var dx = getX() - xo;
             var dz = getZ() - zo;
-            var moving = dx * dx + dz * dz > MOVE_THRESHOLD_SQR || !onGround();
+            var moving = dx * dx + dz * dz > 0.012 * 0.012 || !onGround();
             if (isCrouching()) {
                 state = moving ? DeathclawState.CROUCH_WALK : DeathclawState.CROUCH_IDLE;
             } else if (!moving) {
