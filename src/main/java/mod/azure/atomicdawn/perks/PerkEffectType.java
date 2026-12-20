@@ -116,33 +116,33 @@ public enum PerkEffectType implements StringRepresentable {
 
     ATTACK_SPEED("attack_speed", true),
 
-    DAMAGE_REDUCTION("damage_reduction", true),
+    DAMAGE_REDUCTION("damage_reduction", true, true),
 
-    REDUCE_MELEE("reduce_melee", true),
+    REDUCE_MELEE("reduce_melee", true, true),
 
-    REDUCE_PROJECTILE("reduce_projectile", true),
+    REDUCE_PROJECTILE("reduce_projectile", true, true),
 
-    REDUCE_EXPLOSION("reduce_explosion", true),
+    REDUCE_EXPLOSION("reduce_explosion", true, true),
 
-    REDUCE_FIRE("reduce_fire", true),
+    REDUCE_FIRE("reduce_fire", true, true),
 
-    REDUCE_ENERGY("reduce_energy", true),
+    REDUCE_ENERGY("reduce_energy", true, true),
 
-    REDUCE_POISON("reduce_poison", true),
+    REDUCE_POISON("reduce_poison", true, true),
 
-    REDUCE_FALL("reduce_fall", true),
+    REDUCE_FALL("reduce_fall", true, true),
 
     LIMB_DAMAGE_REDUCTION("limb_damage_reduction", true, true),
 
-    LOW_HEALTH_REDUCTION("low_health_reduction", true),
+    LOW_HEALTH_REDUCTION("low_health_reduction", true, true),
 
-    NIGHT_REDUCTION("night_reduction", true),
+    NIGHT_REDUCTION("night_reduction", true, true),
 
-    SPRINT_REDUCTION("sprint_reduction", true),
+    SPRINT_REDUCTION("sprint_reduction", true, true),
 
-    SOLO_REDUCTION("solo_reduction", true),
+    SOLO_REDUCTION("solo_reduction", true, true),
 
-    PARTY_REDUCTION("party_reduction", true),
+    PARTY_REDUCTION("party_reduction", true, true),
 
     DODGE_AP("dodge_ap", true),
 
@@ -186,7 +186,7 @@ public enum PerkEffectType implements StringRepresentable {
 
     SOLO_AP_REGEN("solo_ap_regen", true),
 
-    HUNGER_REDUCTION("hunger_reduction", true),
+    HUNGER_REDUCTION("hunger_reduction", true, true),
 
     FOOD_BONUS("food_bonus", true),
 
@@ -198,7 +198,7 @@ public enum PerkEffectType implements StringRepresentable {
 
     NIGHT_VISION("night_vision", false),
 
-    STEALTH("stealth", true),
+    STEALTH("stealth", true, true),
 
     ITEM_MAGNET("item_magnet", false),
 
@@ -244,7 +244,7 @@ public enum PerkEffectType implements StringRepresentable {
 
     SET_POISON_RESISTANCE("set_poison_resistance", true),
 
-    SET_FIRE_RESISTANCE("set_fire_resistance", true),
+    SET_FIRE_RESISTANCE("set_fire_resistance", true, true),
 
     RETRIBUTION("retribution", true),
 
