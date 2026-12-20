@@ -87,7 +87,7 @@ dependencies {
     compileOnly "curse.maven:irisshaders-455508:10391968"
     compileOnly "curse.maven:sodium-394468:10150780"
     compileOnly "curse.maven:colored-light-1767795:10324479"
-    //compileOnly "curse.maven:terralith-513688:8994277" // Waiting on 26.4 Neoforge release
+    //compileOnly "curse.maven:terralith-513688:8994277" // Waiting on 26.4.1 Neoforge release
 }
 
 def expandProps = [
