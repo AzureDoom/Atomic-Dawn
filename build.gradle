@@ -28,6 +28,10 @@ repositories {
         url = 'https://www.cursemaven.com/'
         content { includeGroup 'curse.maven' }
     }
+    maven {
+        name "CaffeineMC"
+        url "https://maven.caffeinemc.net/releases"
+    }
 }
 
 neoForge {
@@ -84,8 +88,8 @@ dependencies {
     implementation "curse.maven:waystones-245755:10145860"
     implementation "curse.maven:shogi-1475746:10147067"
     implementation "curse.maven:balm-531761:10227845"
-    compileOnly "curse.maven:irisshaders-455508:10391968"
-    compileOnly "curse.maven:sodium-394468:10150780"
+    implementation "curse.maven:irisshaders-455508:10391968"
+    implementation "net.caffeinemc:sodium-neoforge:0.9.4+mc26.4"
     compileOnly "curse.maven:colored-light-1767795:10324479"
     //compileOnly "curse.maven:terralith-513688:8994277" // Waiting on 26.4.1 Neoforge release
 }

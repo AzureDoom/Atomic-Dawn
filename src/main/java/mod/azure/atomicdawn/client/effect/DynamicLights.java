@@ -43,6 +43,8 @@ public final class DynamicLights {
 
     private static volatile Frame frame = new Frame(null, new Long2ByteOpenHashMap(), List.of());
 
+    private static volatile boolean meshLighting;
+
     private record Timed(
         DynamicLightPayload payload,
         long expires
@@ -110,6 +112,11 @@ public final class DynamicLights {
         var current = current();
         if (current == null) {
             return;
+        }
+        var mesh = !LightingBackend.sodiumRgb() || IrisCompat.shaderPackInUse();
+        if (mesh != meshLighting) {
+            meshLighting = mesh;
+            markDirty(frame.light());
         }
         long now = current.getGameTime();
         FOLLOWING.values().removeIf(entry -> entry.expires() <= now);
@@ -224,6 +231,28 @@ public final class DynamicLights {
         }
     }
 
+    public static int sampleMesh(ClientLevel level, BlockPos pos, int original) {
+        var current = frame;
+        if (
+            !meshLighting || current.light().isEmpty() || current.engine() != level.getLightEngine()
+                .getLayerListener(LightLayer.BLOCK)
+        ) {
+            return original;
+        }
+        return Math.max(original, current.light().get(pos.asLong()));
+    }
+
+    private static void markDirty(Long2ByteOpenHashMap light) {
+        var sections = new LongOpenHashSet();
+        for (long key : light.keySet()) {
+            sections.add(SectionPos.asLong(BlockPos.of(key)));
+        }
+        for (long section : sections) {
+            var pos = SectionPos.of(section);
+            Minecraft.getInstance().levelExtractor.setSectionDirtyWithNeighbors(pos.x(), pos.y(), pos.z());
+        }
+    }
+
     public static int sample(Object engine, BlockPos pos, int original) {
         var current = frame;
         return current.engine() == engine ? Math.max(original, current.light().get(pos.asLong())) : original;
@@ -232,6 +261,11 @@ public final class DynamicLights {
     public static boolean hasColoredEmitters() {
         return LightingBackend.coloredLight() && Minecraft.getInstance().level != null
             && Minecraft.getInstance().level == level && !frame.sources().isEmpty();
+    }
+
+    static List<Source> shaderSources() {
+        var currentLevel = Minecraft.getInstance().level;
+        return currentLevel == null || currentLevel != level ? List.of() : frame.sources();
     }
 
     public static int[] appendColored(int[] original) {

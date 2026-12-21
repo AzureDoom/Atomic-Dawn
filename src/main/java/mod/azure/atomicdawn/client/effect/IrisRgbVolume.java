@@ -128,6 +128,10 @@ public final class IrisRgbVolume {
     }
 
     private static void bindFog(int location) {
+        GL20.glUniform1f(location, coastalFog());
+    }
+
+    public static float coastalFog() {
         var minecraft = Minecraft.getInstance();
         var active = minecraft != null && minecraft.level != null && minecraft.gameRenderer != null
             && ADWorldgenUtil.biomeIs(
@@ -149,7 +153,7 @@ public final class IrisRgbVolume {
         if (Math.abs(target - fogBlend) < 0.001F) {
             fogBlend = target;
         }
-        GL20.glUniform1f(location, fogBlend);
+        return fogBlend;
     }
 
     private static void ensureTexture() {

@@ -36,6 +36,12 @@ public final class LightingBackend {
             && AtomicDawn.CONFIG.client.effects.DYNAMIC_LIGHTING_BACKEND != DynamicLightingBackend.VANILLA;
     }
 
+    public static boolean canInstallIrisPack() {
+        var mods = ModList.get();
+        return AtomicDawn.CONFIG != null && mods.isLoaded("iris") && !mods.isLoaded("firelight") && !disabled()
+            && AtomicDawn.CONFIG.client.effects.DYNAMIC_LIGHTING_BACKEND != DynamicLightingBackend.VANILLA;
+    }
+
     public static boolean irisRgb() {
         return canInstallIris() && IrisRgbShader.patched() && !IrisRgbVolume.failed();
     }

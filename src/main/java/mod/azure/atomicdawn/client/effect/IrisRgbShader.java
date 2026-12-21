@@ -2,6 +2,8 @@ package mod.azure.atomicdawn.client.effect;
 
 import java.util.regex.Pattern;
 
+import mod.azure.atomicdawn.AtomicDawn;
+
 public final class IrisRgbShader {
 
     private static final Pattern VERSION = Pattern.compile("(?m)^\\s*#version\\s+(\\d+)");
@@ -13,6 +15,16 @@ public final class IrisRgbShader {
     private static final Pattern DEPTH_MAIN = Pattern.compile("\\bvoid\\s+iris_depthMain\\s*\\(\\s*\\)\\s*\\{");
 
     private static final Pattern COLOR_READ = Pattern.compile("(=\\s*)_vert_color\\b");
+
+    private static final Pattern COMPLEMENTARY_LIGHTING = Pattern.compile(
+        "\\bvoid\\s+DoLighting\\s*\\([^)]*\\bvec3\\s+playerPos\\b[^)]*\\)\\s*\\{"
+    );
+
+    private static final Pattern COMPLEMENTARY_BLOCKLIGHT = Pattern.compile(
+        "\\bvec3\\s+blockLighting\\s*=\\s*lightmapXM\\s*\\*\\s*blocklightCol\\s*;"
+    );
+
+    private static final String COMPLEMENTARY_MARKER = "GetLightMapCoordinates";
 
     private static final Pattern FOG = Pattern.compile(
         "\\bvoid\\s+DoFog\\s*\\(\\s*inout\\s+vec4\\s+color\\s*,[^)]*\\bfloat\\s+lViewPos\\b[^)]*\\bbool\\s+isReflection\\b[^)]*\\)\\s*\\{"
@@ -56,6 +68,14 @@ public final class IrisRgbShader {
 
     private static volatile boolean patched;
 
+    private static volatile boolean packLogged;
+
+    private static volatile boolean packAdapted;
+
+    private static final String UNIFORM_MARKER = IrisLightUniforms.POSITION + "0";
+
+    private static final String UNIFORM_GLSL = IrisLightUniforms.glsl();
+
     private IrisRgbShader() {}
 
     public static boolean patched() {
@@ -71,12 +91,14 @@ public final class IrisRgbShader {
             return null;
         }
         source = patchFog(source);
-        if (LightingBackend.canInstallIris()) {
-            source = patchPhoton(source);
+        if (LightingBackend.canInstallIris() && !source.contains(UNIFORM_MARKER)) {
+            source = patchPhoton(source, GLSL);
+            source = patchComplementary(source, GLSL);
         }
         if (
-            !LightingBackend.canInstallIris() || source.contains("AD_IrisLightVolume")
-                || source.contains("COLOREDLIGHT_") || !source.contains("_vert_color")
+            !LightingBackend.canInstallIris() || packAdapted || source.contains("AD_IrisLightVolume")
+                || source.contains("COLOREDLIGHT_") || source.contains(COMPLEMENTARY_MARKER)
+                || !source.contains("_vert_color")
                 || !source.contains("_vert_tex_light_coord")
         ) {
             return source;
@@ -123,9 +145,72 @@ public final class IrisRgbShader {
         return output.toString();
     }
 
-    private static String patchPhoton(String source) {
+    public static String patchPack(String source) {
+        if (source == null) {
+            return null;
+        }
+        source = patchFog(source);
+        if (LightingBackend.canInstallIrisPack()) {
+            var patchedSource = patchComplementary(patchPhoton(source, UNIFORM_GLSL), UNIFORM_GLSL);
+            if (patchedSource.equals(source) && !source.contains(UNIFORM_MARKER)) {
+                patchedSource = IrisPackLightAdapter.patch(source, UNIFORM_GLSL);
+            }
+            if (!patchedSource.equals(source)) {
+                packAdapted = true;
+            }
+            if (!patchedSource.equals(source) && !packLogged) {
+                packLogged = true;
+                AtomicDawn.LOGGER.info("Atomic Dawn added dynamic light colour to the shader pack lighting");
+            }
+            source = patchedSource;
+        }
+        return source;
+    }
+
+    private static String patchComplementary(String source, String helper) {
+        if (source.contains("AD_IrisLightVolume") || source.contains(UNIFORM_MARKER)) {
+            return source;
+        }
+        var lighting = COMPLEMENTARY_LIGHTING.matcher(source);
+        if (!lighting.find()) {
+            return source;
+        }
+        int end = functionEnd(source, lighting.end());
+        var blockLight = COMPLEMENTARY_BLOCKLIGHT.matcher(source);
+        if (end < 0 || !blockLight.find(lighting.end()) || blockLight.start() >= end) {
+            return source;
+        }
+        var output = new StringBuilder(source);
+        output.insert(
+            blockLight.end(),
+            """
+
+                    vec3 adComplementaryRgb = ad_iris_rgb(playerPos);
+                    float adComplementaryPeak = max(adComplementaryRgb.r, max(adComplementaryRgb.g, adComplementaryRgb.b));
+                    if (adComplementaryPeak > 0.0001) {
+                        const vec3 adLuma = vec3(0.2126, 0.7152, 0.0722);
+                        vec3 adHue = adComplementaryRgb / adComplementaryPeak;
+                        vec3 adColor = adHue * dot(blocklightCol, adLuma) / max(dot(adHue, adLuma), 0.05);
+                        blockLighting = mix(blockLighting, lightmapXM * adColor, clamp(adComplementaryPeak * 2.0, 0.0, 1.0));
+                    }
+                """
+        );
+        return applied(output, lighting.start(), helper);
+    }
+
+    private static String applied(StringBuilder output, int at, String helper) {
+        output.insert(at, helper + "\n");
+        if (GLSL.equals(helper)) {
+            IrisRgbVolume.invalidatePrograms();
+            patched = true;
+        }
+        return output.toString();
+    }
+
+    private static String patchPhoton(String source, String helper) {
         if (
-            source.contains("AD_IrisLightVolume") || !source.contains("get_blocklight_falloff")
+            source.contains("AD_IrisLightVolume") || source.contains(UNIFORM_MARKER)
+                || !source.contains("get_blocklight_falloff")
                 || !source.contains("blocklight_scale") || !source.contains("material.emission * emission_scale")
         ) {
             return source;
@@ -158,10 +243,7 @@ public final class IrisRgbShader {
                 lighting += max(adPhotonLight, vec3(0.0)) * blocklight_scale * directional_lighting;
             }
             """);
-        output.insert(match.start(), GLSL + "\n");
-        IrisRgbVolume.invalidatePrograms();
-        patched = true;
-        return output.toString();
+        return applied(output, match.start(), helper);
     }
 
     private static String patchFog(String source) {
