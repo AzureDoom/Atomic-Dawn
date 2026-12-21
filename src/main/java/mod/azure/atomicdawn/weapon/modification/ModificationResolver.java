@@ -6,6 +6,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -30,7 +31,16 @@ public final class ModificationResolver {
 
     public static WeaponMods installed(ItemStack stack, WeaponDefinition base) {
         var mods = stack.get(ADDataComponents.WEAPON_MODS.get());
-        return mods != null ? mods : new WeaponMods(base.modifications().defaults());
+        if (mods == null) {
+            return new WeaponMods(base.modifications().defaults());
+        }
+        var result = mods;
+        for (var entry : base.modifications().defaults().entrySet()) {
+            if (result.get(entry.getKey()).isEmpty()) {
+                result = result.with(entry.getKey(), Optional.of(entry.getValue()));
+            }
+        }
+        return result;
     }
 
     public static List<WeaponModification> resolve(
@@ -111,6 +121,14 @@ public final class ModificationResolver {
             }
         }
         return scope;
+    }
+
+    public static Vec3 adsOffset(List<WeaponModification> mods) {
+        var offset = Vec3.ZERO;
+        for (var mod : mods) {
+            offset = offset.add(mod.adsOffset());
+        }
+        return offset;
     }
 
     public static Optional<Identifier> textureOverride(List<WeaponModification> mods) {
@@ -306,7 +324,8 @@ public final class ModificationResolver {
                 nonNegative(WeaponStat.VATS_HIT_CHANCE, base.vats().hitChanceMultiplier(), modifiers)
             ),
             base.projectile(),
-            base.bash()
+            base.bash(),
+            base.animations()
         );
     }
 

@@ -1,0 +1,36 @@
+{
+  "slot": "stock",
+  "weapons": [
+    "atomicdawn:combat_shotgun"
+  ],
+  "modifiers": [
+    {
+      "stat": "draw_ticks",
+      "operation": "add",
+      "amount": -3
+    },
+    {
+      "stat": "moving_spread_multiplier",
+      "operation": "add_percent",
+      "amount": -0.15
+    },
+    {
+      "stat": "recoil_vertical",
+      "operation": "add_percent",
+      "amount": 0.2
+    }
+  ],
+  "show_bones": [
+    "short_stock"
+  ],
+  "cost": [
+    {
+      "ingredient": "minecraft:leather",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 1
+    }
+  ]
+}

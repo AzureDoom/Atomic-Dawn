@@ -56,6 +56,12 @@ public final class PowerArmorService {
             }
             return;
         }
+        if (payload.action() == PowerArmorActionPayload.Action.PUNCH) {
+            if (player.getVehicle() instanceof PowerArmorEntity armor && armor.getId() == payload.entityId()) {
+                armor.punch(player);
+            }
+            return;
+        }
         if (!(player.containerMenu instanceof PowerArmorStationMenu menu)) {
             return;
         }

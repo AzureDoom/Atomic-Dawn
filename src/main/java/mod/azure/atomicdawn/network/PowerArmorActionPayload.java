@@ -37,7 +37,9 @@ public record PowerArmorActionPayload(
 
         SET_FLYING,
 
-        REPAIR_KIT;
+        REPAIR_KIT,
+
+        PUNCH;
 
         private static final Action[] VALUES = values();
 

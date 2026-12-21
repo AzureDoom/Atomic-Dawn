@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.codec.RegistryCodecs;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
 import java.util.List;
@@ -23,7 +24,8 @@ public record WeaponModification(
     Optional<Identifier> texture,
     List<SizedIngredient> cost,
     boolean requiresUnlock,
-    Optional<WeaponScope> scope
+    Optional<WeaponScope> scope,
+    Vec3 adsOffset
 ) {
 
     public static final Codec<WeaponModification> CODEC = RecordCodecBuilder.create(
@@ -42,7 +44,8 @@ public record WeaponModification(
                 .optionalFieldOf("cost", List.of())
                 .forGetter(WeaponModification::cost),
             Codec.BOOL.optionalFieldOf("requires_unlock", false).forGetter(WeaponModification::requiresUnlock),
-            WeaponScope.CODEC.optionalFieldOf("scope").forGetter(WeaponModification::scope)
+            WeaponScope.CODEC.optionalFieldOf("scope").forGetter(WeaponModification::scope),
+            Vec3.CODEC.optionalFieldOf("ads_offset", Vec3.ZERO).forGetter(WeaponModification::adsOffset)
         ).apply(instance, WeaponModification::new)
     );
 }

@@ -1,0 +1,42 @@
+{
+  "slot": "magazine",
+  "weapons": [
+    "atomicdawn:combat_shotgun"
+  ],
+  "modifiers": [
+    {
+      "stat": "magazine_size",
+      "operation": "add",
+      "amount": 12
+    },
+    {
+      "stat": "reload_ticks",
+      "operation": "add_percent",
+      "amount": 0.25
+    },
+    {
+      "stat": "draw_ticks",
+      "operation": "add",
+      "amount": 3
+    },
+    {
+      "stat": "moving_spread_multiplier",
+      "operation": "add_percent",
+      "amount": 0.1
+    }
+  ],
+  "show_bones": [
+    "drum_mag"
+  ],
+  "cost": [
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 5
+    },
+    {
+      "ingredient": "minecraft:copper_ingot",
+      "count": 2
+    }
+  ],
+  "requires_unlock": true
+}

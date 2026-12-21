@@ -35,6 +35,8 @@ public final class PowerArmorAnimations {
 
     private static final AzCommand CORE_INSERT = sequence("core_insert", "empty");
 
+    private static final AzCommand PUNCH = sequence("punch", "idle");
+
     private PowerArmorAnimations() {}
 
     private static AzCommand sequence(String action, String loopAfter) {
@@ -88,5 +90,9 @@ public final class PowerArmorAnimations {
 
     public static void landSoft(Entity entity) {
         LAND_SOFT.sendForEntity(entity);
+    }
+
+    public static void punch(Entity entity) {
+        PUNCH.sendForEntity(entity);
     }
 }

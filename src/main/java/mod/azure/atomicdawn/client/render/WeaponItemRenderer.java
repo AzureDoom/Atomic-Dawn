@@ -7,10 +7,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 
+import java.util.List;
+
+import mod.azure.atomicdawn.client.ClientWeaponState;
 import mod.azure.atomicdawn.client.animation.WeaponAnimator;
 import mod.azure.atomicdawn.weapon.instance.Weapons;
 
 public class WeaponItemRenderer extends AzItemRenderer {
+
+    private static final List<String> ANIMATED_ONLY = List.of("spent_hull", "muzzle_flash", "long_muzzle_flash");
 
     public WeaponItemRenderer(Identifier itemId) {
         this(
@@ -37,6 +42,31 @@ public class WeaponItemRenderer extends AzItemRenderer {
                         context.animatable(),
                         context.bakedModel()
                     );
+
+                    if (context instanceof AzItemRendererPipelineContext aimContext) {
+                        var transform = aimContext.getTransformType();
+                        var blend = transform == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
+                            || transform == ItemDisplayContext.FIRST_PERSON_LEFT_HAND
+                                ? ClientWeaponState.aimBlend()
+                                : 0F;
+                        if (blend > 0F) {
+                            var offset = WeaponModelParts.adsOffset(context.animatable()).scale(blend / 16F);
+                            context.poseStack().translate(offset.x, offset.y, offset.z);
+                        }
+                    }
+
+                    if (context instanceof AzItemRendererPipelineContext staticContext) {
+                        var transform = staticContext.getTransformType();
+                        var still = transform == ItemDisplayContext.GUI
+                            || transform == ItemDisplayContext.FIXED
+                            || transform == ItemDisplayContext.GROUND;
+                        for (var name : ANIMATED_ONLY) {
+                            var bone = context.bakedModel().getBoneOrNull(name);
+                            if (bone != null) {
+                                bone.setHidden(still);
+                            }
+                        }
+                    }
 
                     var loaded = context.bakedModel().getBoneOrNull("munition_loaded");
                     var action = context.bakedModel().getBoneOrNull("munition");

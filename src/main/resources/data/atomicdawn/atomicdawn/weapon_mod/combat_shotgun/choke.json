@@ -16,7 +16,8 @@
     }
   ],
   "show_bones": [
-    "muzzle_choke"
+    "choke",
+    "long_choke"
   ],
   "cost": [
     {

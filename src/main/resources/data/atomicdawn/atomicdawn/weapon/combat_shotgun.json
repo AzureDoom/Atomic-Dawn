@@ -33,8 +33,8 @@
   },
   "reload": {
     "type": "magazine",
-    "ticks": 28,
-    "empty_ticks": 34
+    "ticks": 37,
+    "empty_ticks": 47
   },
   "draw_ticks": 12,
   "sounds": {
@@ -87,13 +87,15 @@
       "barrel",
       "stock",
       "magazine",
-      "muzzle"
+      "muzzle",
+      "sight"
     ],
     "defaults": {
       "receiver": "atomicdawn:combat_shotgun/standard_receiver",
       "barrel": "atomicdawn:combat_shotgun/standard_barrel",
       "stock": "atomicdawn:combat_shotgun/standard_stock",
-      "magazine": "atomicdawn:combat_shotgun/standard_magazine"
+      "magazine": "atomicdawn:combat_shotgun/standard_magazine",
+      "sight": "atomicdawn:combat_shotgun/iron_sights"
     }
   },
   "bash": {
@@ -107,5 +109,10 @@
     "ap_cost": 30,
     "crit_multiplier": 1.75,
     "hit_chance_multiplier": 0.95
+  },
+  "animations": {
+    "aim_transitions": true,
+    "dry_fire": true,
+    "locomotion": true
   }
 }

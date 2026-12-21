@@ -1,0 +1,33 @@
+{
+  "slot": "muzzle",
+  "weapons": [
+    "atomicdawn:combat_shotgun"
+  ],
+  "modifiers": [
+    {
+      "stat": "recoil_vertical",
+      "operation": "add_percent",
+      "amount": -0.3
+    },
+    {
+      "stat": "base_spread",
+      "operation": "add_percent",
+      "amount": 0.1
+    }
+  ],
+  "show_bones": [
+    "brake",
+    "long_brake"
+  ],
+  "cost": [
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 2
+    },
+    {
+      "ingredient": "minecraft:copper_ingot",
+      "count": 1
+    }
+  ],
+  "requires_unlock": true
+}

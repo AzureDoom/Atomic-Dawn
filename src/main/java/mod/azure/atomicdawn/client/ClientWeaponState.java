@@ -35,6 +35,53 @@ public final class ClientWeaponState {
 
     private static double armReloadStart;
 
+    private static final double SHOT_ANIMATION_TICKS = 10;
+
+    private static final double BASH_ANIMATION_TICKS = 15;
+
+    private static final double INSPECT_ANIMATION_TICKS = 63;
+
+    private static double animationBusyUntil = Double.NEGATIVE_INFINITY;
+
+    private static final float AIM_BLEND_TICKS = 7.6F;
+
+    private static float aimBlend;
+
+    private static float aimBlendO;
+
+    public static void tickAim(boolean aiming) {
+        aimBlendO = aimBlend;
+        var step = 1F / AIM_BLEND_TICKS;
+        aimBlend = Math.clamp(aimBlend + (aiming ? step : -step), 0F, 1F);
+    }
+
+    public static float aimBlend() {
+        var partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        var t = aimBlendO + (aimBlend - aimBlendO) * partial;
+        return t * t * (3F - 2F * t);
+    }
+
+    private static double inspectUntil = Double.NEGATIVE_INFINITY;
+
+    public static boolean isAnimationBusy(double now) {
+        return now < animationBusyUntil;
+    }
+
+    public static boolean isInspecting(double now) {
+        return now < inspectUntil;
+    }
+
+    public static void onInspect(double now) {
+        if (!isReloading() && now >= drawReadyTime) {
+            inspectUntil = now + INSPECT_ANIMATION_TICKS;
+        }
+    }
+
+    private static void holdAnimation(double now, double ticks) {
+        animationBusyUntil = Math.max(animationBusyUntil, now + ticks);
+        inspectUntil = Double.NEGATIVE_INFINITY;
+    }
+
     public static void onReloadPhase(int totalTicks, int phase, int ticks) {
         if (totalTicks >= 0)
             onReloadStatus(totalTicks);
@@ -86,6 +133,7 @@ public final class ClientWeaponState {
 
     public static void onBash(double now, WeaponDefinition.Bash bash) {
         nextBashTime = now + bash.cooldownTicks();
+        holdAnimation(now, BASH_ANIMATION_TICKS);
         bashRecoveryTime = now + bash.recoveryTicks();
         nextShotTime = Math.max(nextShotTime, bashRecoveryTime);
         bufferedShotUntil = Double.NEGATIVE_INFINITY;
@@ -112,6 +160,7 @@ public final class ClientWeaponState {
             ? 0F
             : FourthStarCombat.speed(player, player.getMainHandItem());
         nextShotTime = Math.max(nextShotTime, now) + definition.firing().intervalTicks() / (1F + bonus);
+        holdAnimation(now, SHOT_ANIMATION_TICKS);
         if (isReloading()) {
             onReloadStatus(0);
         }
@@ -141,6 +190,10 @@ public final class ClientWeaponState {
 
     public static void onDraw(double now, WeaponDefinition definition) {
         drawReadyTime = now + definition.drawTicks();
+        animationBusyUntil = drawReadyTime;
+        aimBlend = 0F;
+        aimBlendO = 0F;
+        inspectUntil = Double.NEGATIVE_INFINITY;
         bufferedShotUntil = Double.NEGATIVE_INFINITY;
         reloadDurationTicks = 0;
         reloadStartTime = -1;
@@ -207,6 +260,10 @@ public final class ClientWeaponState {
         armReloadPhase = 0;
         bufferedShotUntil = Double.NEGATIVE_INFINITY;
         drawReadyTime = Double.NEGATIVE_INFINITY;
+        animationBusyUntil = Double.NEGATIVE_INFINITY;
+        inspectUntil = Double.NEGATIVE_INFINITY;
+        aimBlend = 0F;
+        aimBlendO = 0F;
         nextBashTime = Double.NEGATIVE_INFINITY;
         bashRecoveryTime = Double.NEGATIVE_INFINITY;
         bloom = 0F;

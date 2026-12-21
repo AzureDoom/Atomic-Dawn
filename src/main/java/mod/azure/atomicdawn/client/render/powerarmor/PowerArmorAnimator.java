@@ -10,7 +10,6 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 import mod.azure.atomicdawn.AtomicDawn;
@@ -38,7 +37,7 @@ public class PowerArmorAnimator extends AzEntityAnimator<PowerArmorEntity> {
         super.setCustomAnimations(armor, partialTicks);
 
         var pilot = PowerArmorRiderLayer.pilot(armor);
-        if (pilot == null || armor.isTransitioning()) {
+        if (pilot == null || armor.isTransitioning() || armor.isPunching()) {
             return;
         }
 
@@ -60,15 +59,8 @@ public class PowerArmorAnimator extends AzEntityAnimator<PowerArmorEntity> {
 
         avatar.isPassenger = false;
 
-        var walk = armor.riderWalk();
-        avatar.walkAnimationPos = walk.position;
-        avatar.walkAnimationSpeed = emptyHanded
-            ? 0F
-            : Mth.lerp(
-                partialTicks,
-                walk.speedOld,
-                walk.speed
-            );
+        avatar.walkAnimationPos = 0F;
+        avatar.walkAnimationSpeed = 0F;
 
         if (poseModel == null) {
             poseModel = ADPlayerRenderUtil.bakePlayerModel(

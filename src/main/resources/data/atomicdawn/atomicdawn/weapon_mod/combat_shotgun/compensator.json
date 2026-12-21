@@ -1,0 +1,28 @@
+{
+  "slot": "muzzle",
+  "weapons": [
+    "atomicdawn:combat_shotgun"
+  ],
+  "modifiers": [
+    {
+      "stat": "recoil_horizontal",
+      "operation": "add_percent",
+      "amount": -0.35
+    },
+    {
+      "stat": "recoil_vertical",
+      "operation": "add_percent",
+      "amount": -0.1
+    }
+  ],
+  "show_bones": [
+    "compensator",
+    "long_compensator"
+  ],
+  "cost": [
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 2
+    }
+  ]
+}

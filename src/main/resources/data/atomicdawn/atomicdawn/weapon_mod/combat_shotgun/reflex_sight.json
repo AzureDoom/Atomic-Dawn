@@ -1,0 +1,41 @@
+{
+  "slot": "sight",
+  "weapons": [
+    "atomicdawn:combat_shotgun"
+  ],
+  "modifiers": [
+    {
+      "stat": "ads_spread_multiplier",
+      "operation": "add_percent",
+      "amount": -0.15
+    },
+    {
+      "stat": "base_spread",
+      "operation": "add_percent",
+      "amount": -0.05
+    }
+  ],
+  "show_bones": [
+    "reflex_sight"
+  ],
+  "cost": [
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 2
+    },
+    {
+      "ingredient": "minecraft:glass_pane",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:redstone",
+      "count": 1
+    }
+  ],
+  "requires_unlock": true,
+  "ads_offset": [
+    0,
+    -1.34,
+    0
+  ]
+}

@@ -6,6 +6,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -70,6 +71,24 @@ public final class WeaponModelParts {
                 bone.setHidden(!visible.contains(boneName));
             }
         }
+    }
+
+    public static Vec3 adsOffset(ItemStack stack) {
+        var level = Minecraft.getInstance().level;
+        if (level == null || !(stack.getItem() instanceof WeaponItem weapon)) {
+            return Vec3.ZERO;
+        }
+        var base = Weapons.baseDefinition(level, stack);
+        if (base == null) {
+            return Vec3.ZERO;
+        }
+        var installed = ModificationResolver.resolve(
+            level.registryAccess(),
+            weapon.definitionKey(),
+            base,
+            ModificationResolver.installed(stack, base)
+        );
+        return ModificationResolver.adsOffset(installed);
     }
 
     public static Optional<Identifier> textureOverride(ItemStack stack) {

@@ -14,10 +14,12 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -30,13 +32,16 @@ import net.minecraft.world.entity.WalkAnimationState;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -115,6 +120,11 @@ public class PowerArmorEntity extends LivingEntity {
         EntityDataSerializers.INT
     );
 
+    private static final EntityDataAccessor<Integer> PUNCH = SynchedEntityData.defineId(
+        PowerArmorEntity.class,
+        EntityDataSerializers.INT
+    );
+
     private static final EntityDataAccessor<Boolean> JETPACK_ACTIVE =
         SynchedEntityData.defineId(
             PowerArmorEntity.class,
@@ -187,6 +197,26 @@ public class PowerArmorEntity extends LivingEntity {
 
     private static final int STATE_CROUCH_WALK = 6;
 
+    private static final int STATE_PUNCH = 7;
+
+    public static final int PUNCH_IMPACT_TICK = 14;
+
+    public static final int PUNCH_ANIMATION_TICKS = 33;
+
+    private static final int PUNCH_BRACE_TICKS = 20;
+
+    private static final float PUNCH_MOVE_MULTIPLIER = 0.35F;
+
+    private static final int PUNCH_STAGGER_TICKS = 15;
+
+    private static final float PUNCH_SHAKE = 0.35F;
+
+    private static final int PUNCH_SHAKE_TICKS = 8;
+
+    private int punchStartTick = -1;
+
+    private boolean punchQueued;
+
     private static final int AIR_DELAY = 3;
 
     private static final double JUMP_RISE = 0.12;
@@ -243,6 +273,160 @@ public class PowerArmorEntity extends LivingEntity {
         builder.define(TRANSITION, PowerArmorTransition.NONE.ordinal());
         builder.define(FRAME_PAINT, PowerArmorPaint.NONE);
         builder.define(JETPACK_ACTIVE, false);
+        builder.define(PUNCH, 0);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (PUNCH.equals(accessor) && level().isClientSide() && tickCount > 0) {
+            punchStartTick = tickCount;
+            punchQueued = true;
+        }
+    }
+
+    private int punchElapsed() {
+        return punchStartTick < 0 ? -1 : tickCount - punchStartTick;
+    }
+
+    public boolean isPunching() {
+        var elapsed = punchElapsed();
+        return elapsed >= 0 && elapsed < PUNCH_ANIMATION_TICKS;
+    }
+
+    public float punchSeconds(float partialTick) {
+        return isPunching() ? (punchElapsed() + partialTick) / 20F : -1F;
+    }
+
+    private boolean isPunchBraced() {
+        var elapsed = punchElapsed();
+        return elapsed >= 0 && elapsed < PUNCH_BRACE_TICKS;
+    }
+
+    public boolean canPunch() {
+        var elapsed = punchElapsed();
+        return canMove() && getPose() != Pose.CROUCHING && (elapsed < 0
+            || elapsed >= AtomicDawn.CONFIG.common.equipment.powerArmor.punch.POWER_ARMOR_PUNCH_COOLDOWN);
+    }
+
+    public boolean punch(ServerPlayer pilot) {
+        if (
+            getControllingPassenger() != pilot || pilot.isSpectator() || !pilot.getMainHandItem().isEmpty()
+                || !canPunch()
+        ) {
+            return false;
+        }
+        punchStartTick = tickCount;
+        entityData.set(PUNCH, entityData.get(PUNCH) + 1);
+        playSound(ADSounds.POWER_ARMOR_STEP.get(), 0.9F, 0.55F);
+        return true;
+    }
+
+    private void tickPunch() {
+        if (punchStartTick < 0) {
+            return;
+        }
+        if (getControllingPassenger() == null || isLocked() || isDocked()) {
+            punchStartTick = -1;
+            return;
+        }
+        if (punchElapsed() == PUNCH_IMPACT_TICK) {
+            strikePunch();
+        }
+    }
+
+    private void strikePunch() {
+        if (
+            !(level() instanceof ServerLevel level) || !(getControllingPassenger() instanceof ServerPlayer pilot)
+                || !pilot.getMainHandItem().isEmpty()
+        ) {
+            return;
+        }
+        var config = AtomicDawn.CONFIG.common.equipment.powerArmor.punch;
+        var eye = pilot.getEyePosition();
+        var maxEnd = eye.add(pilot.getViewVector(1F).scale(config.POWER_ARMOR_PUNCH_REACH));
+        var blockHit = level.clip(
+            new ClipContext(eye, maxEnd, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, pilot)
+        );
+        var end = blockHit.getType() == HitResult.Type.MISS ? maxEnd : blockHit.getLocation();
+        var hit = ProjectileUtil.getEntityHitResult(
+            pilot,
+            eye,
+            end,
+            pilot.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0),
+            target -> target != pilot && target != this && target instanceof LivingEntity && target.isPickable()
+                && !target.isSpectator(),
+            eye.distanceToSqr(end)
+        );
+        if (hit == null || !(hit.getEntity() instanceof LivingEntity target)) {
+            level.playSound(
+                null,
+                getX(),
+                getEyeY(),
+                getZ(),
+                SoundEvents.PLAYER_ATTACK_NODAMAGE,
+                SoundSource.PLAYERS,
+                1F,
+                0.6F
+            );
+            return;
+        }
+        var source = level.damageSources().playerAttack(pilot);
+        var damage = (float) (config.POWER_ARMOR_PUNCH_DAMAGE + Math.max(
+            0.0,
+            pilot.getAttributeValue(Attributes.ATTACK_DAMAGE) - 1.0
+        ));
+        if (!ADEntityUtil.hurt(target, level, source, damage)) {
+            level.playSound(
+                null,
+                target.getX(),
+                target.getY(),
+                target.getZ(),
+                SoundEvents.PLAYER_ATTACK_WEAK,
+                SoundSource.PLAYERS,
+                1F,
+                0.7F
+            );
+            return;
+        }
+        var yaw = pilot.getYRot() * Mth.DEG_TO_RAD;
+        ADEntityUtil.knockback(
+            target,
+            config.POWER_ARMOR_PUNCH_KNOCKBACK,
+            Mth.sin(yaw),
+            -Mth.cos(yaw),
+            source,
+            0F
+        );
+        if (target.isAlive()) {
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, PUNCH_STAGGER_TICKS, 1), pilot);
+        }
+        var impact = hit.getLocation();
+        level.playSound(
+            null,
+            impact.x,
+            impact.y,
+            impact.z,
+            SoundEvents.IRON_GOLEM_ATTACK,
+            SoundSource.PLAYERS,
+            1.2F,
+            0.7F + random.nextFloat() * 0.1F
+        );
+        level.playSound(
+            null,
+            impact.x,
+            impact.y,
+            impact.z,
+            SoundEvents.PLAYER_ATTACK_STRONG,
+            SoundSource.PLAYERS,
+            1F,
+            0.75F
+        );
+        if (AtomicDawn.CONFIG.common.combat.weapons.IMPACT_PARTICLES) {
+            level.sendParticles(ParticleTypes.CRIT, impact.x, impact.y, impact.z, 12, 0.25, 0.25, 0.25, 0.3);
+            level.sendParticles(ParticleTypes.POOF, impact.x, impact.y, impact.z, 4, 0.15, 0.15, 0.15, 0.02);
+        }
+        ADNetwork.sendTo(pilot, new PowerArmorLandingPayload(PUNCH_SHAKE, PUNCH_SHAKE_TICKS));
     }
 
     public PowerArmorTransition transition() {
@@ -574,6 +758,9 @@ public class PowerArmorEntity extends LivingEntity {
     protected float getRiddenSpeed(@NotNull Player player) {
         var speed = (float) (WALK_SPEED * AtomicDawn.CONFIG.common.equipment.powerArmor.movement.POWER_ARMOR_SPEED)
             * PowerArmorUpgradeEvents.speedMultiplier(player, this);
+        if (isPunchBraced()) {
+            speed *= PUNCH_MOVE_MULTIPLIER;
+        }
         if (isFlying()) {
             return speed * FLY_SPEED_MULTIPLIER;
         }
@@ -805,6 +992,7 @@ public class PowerArmorEntity extends LivingEntity {
             landingTicks--;
         }
         tickTransition();
+        tickPunch();
         if (noCoreCooldown > 0) {
             noCoreCooldown--;
         }
@@ -1018,7 +1206,23 @@ public class PowerArmorEntity extends LivingEntity {
         airTicks = onGround() || isFlying() || !occupied ? 0 : airTicks + 1;
         if (transition != PowerArmorTransition.NONE) {
             softLandTicks = 0;
+            punchQueued = false;
             return;
+        }
+        if (punchQueued) {
+            punchQueued = false;
+            if (occupied) {
+                softLandTicks = 0;
+                animationState = STATE_PUNCH;
+                PowerArmorAnimations.punch(this);
+                return;
+            }
+        }
+        if (animationState == STATE_PUNCH) {
+            if (occupied && isPunching()) {
+                return;
+            }
+            animationState = -1;
         }
         if (softLandTicks > 0) {
             softLandTicks--;

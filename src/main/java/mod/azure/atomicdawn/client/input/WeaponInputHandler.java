@@ -55,6 +55,7 @@ public final class WeaponInputHandler {
         var definition = Weapons.definition(minecraft.level, stack);
         var now = ClientWeaponState.now();
         trackDraw(player, stack, definition, now);
+        ClientWeaponState.tickAim(definition != null && WeaponActions.isAiming(player, stack));
 
         var inGame = minecraft.gui.screen() == null && minecraft.mouseHandler.isMouseGrabbed() && !player.isSpectator();
         handleActionKeys(definition != null && inGame);
@@ -184,6 +185,7 @@ public final class WeaponInputHandler {
         }
         while (ADKeyMappings.INSPECT.consumeClick()) {
             if (active) {
+                ClientWeaponState.onInspect(ClientWeaponState.now());
                 send(WeaponActionPayload.Action.INSPECT);
             }
         }

@@ -42,7 +42,8 @@ public record WeaponDefinition(
     Optional<Crafting> crafting,
     Vats vats,
     Optional<Projectile> projectile,
-    Optional<Bash> bash
+    Optional<Bash> bash,
+    Animations animations
 ) {
 
     private static final MapCodec<WeaponDefinition> CORE_CODEC = RecordCodecBuilder.mapCodec(
@@ -101,7 +102,8 @@ public record WeaponDefinition(
                     crafting,
                     vats,
                     projectile,
-                    Optional.empty()
+                    Optional.empty(),
+                    Animations.NONE
                 )
             )
     );
@@ -109,11 +111,12 @@ public record WeaponDefinition(
     public static final Codec<WeaponDefinition> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
             CORE_CODEC.forGetter((WeaponDefinition definition) -> definition),
-            Bash.CODEC.optionalFieldOf("bash").forGetter(WeaponDefinition::bash)
-        ).apply(instance, WeaponDefinition::withBash)
+            Bash.CODEC.optionalFieldOf("bash").forGetter(WeaponDefinition::bash),
+            Animations.CODEC.optionalFieldOf("animations", Animations.NONE).forGetter(WeaponDefinition::animations)
+        ).apply(instance, WeaponDefinition::withExtras)
     );
 
-    private WeaponDefinition withBash(Optional<Bash> bash) {
+    private WeaponDefinition withExtras(Optional<Bash> bash, Animations animations) {
         return new WeaponDefinition(
             category,
             damage,
@@ -131,7 +134,8 @@ public record WeaponDefinition(
             crafting,
             vats,
             projectile,
-            bash
+            bash,
+            animations
         );
     }
 
@@ -555,6 +559,23 @@ public record WeaponDefinition(
                 SoundEvent.CODEC.optionalFieldOf("reload_insert").forGetter(Sounds::reloadInsert),
                 SoundEvent.CODEC.optionalFieldOf("impact").forGetter(Sounds::impact)
             ).apply(instance, Sounds::new)
+        );
+    }
+
+    public record Animations(
+        boolean aimTransitions,
+        boolean dryFire,
+        boolean locomotion
+    ) {
+
+        public static final Animations NONE = new Animations(false, false, false);
+
+        public static final Codec<Animations> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                Codec.BOOL.optionalFieldOf("aim_transitions", false).forGetter(Animations::aimTransitions),
+                Codec.BOOL.optionalFieldOf("dry_fire", false).forGetter(Animations::dryFire),
+                Codec.BOOL.optionalFieldOf("locomotion", false).forGetter(Animations::locomotion)
+            ).apply(instance, Animations::new)
         );
     }
 

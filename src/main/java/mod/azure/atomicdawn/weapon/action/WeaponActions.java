@@ -190,6 +190,7 @@ public final class WeaponActions {
                 if (now >= shooter.nextDryFireTick) {
                     shooter.nextDryFireTick = now + 6;
                     playSound(player, definition.sounds().dryFire().orElse(ADSounds.DRY_FIRE), 0.8F);
+                    WeaponAnimations.dryFire(player, stack, isAiming(player, stack));
                 }
                 shooter.burstRemaining = 0;
                 if (AtomicDawn.CONFIG.common.combat.weapons.AUTO_RELOAD_ON_EMPTY) {
@@ -512,7 +513,7 @@ public final class WeaponActions {
         }
         shooter.aiming = aiming;
         if (!shooter.isReloading() && !shooter.triggerHeld) {
-            WeaponAnimations.aim(player, stack, aiming);
+            WeaponAnimations.aimTransition(player, stack, aiming);
         }
     }
 

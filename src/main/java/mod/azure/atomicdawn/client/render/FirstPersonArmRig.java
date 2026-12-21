@@ -43,7 +43,8 @@ public final class FirstPersonArmRig {
         DEFAULT,
         null,
         null,
-        Map.of()
+        Map.of(),
+        0F
     );
 
     private static volatile Map<Identifier, FirstPersonArmRig> profiles = Map.of();
@@ -62,6 +63,8 @@ public final class FirstPersonArmRig {
 
     private final Pose armorReload;
 
+    private final float frameYaw;
+
     private FirstPersonArmRig(
         Pose hip,
         Pose ads,
@@ -69,9 +72,11 @@ public final class FirstPersonArmRig {
         Pose armorAds,
         Pose reload,
         Pose armorReload,
-        Map<String, List<Frame>> tracks
+        Map<String, List<Frame>> tracks,
+        float frameYaw
     ) {
         this.tracks = tracks;
+        this.frameYaw = frameYaw;
         this.hip = hip;
         this.ads = ads;
         this.armorHip = armorHip;
@@ -102,7 +107,8 @@ public final class FirstPersonArmRig {
                                 armorAds,
                                 reload,
                                 json.has("power_armor_reload") ? pose(json, "power_armor_reload", armorHip) : reload,
-                                tracks(json)
+                                tracks(json),
+                                number(json, "frame_yaw", 0F)
                             )
                         );
                     } catch (Exception ex) {
@@ -115,6 +121,12 @@ public final class FirstPersonArmRig {
 
     public static FirstPersonArmRig get(ItemStack stack) {
         return profiles.getOrDefault(BuiltInRegistries.ITEM.getKey(stack.getItem()), FALLBACK);
+    }
+
+    public void applyFrame(PoseStack pose) {
+        if (frameYaw != 0F) {
+            pose.rotate(Axis.YP.rotationDegrees(frameYaw));
+        }
     }
 
     public Segment sample(HumanoidArm side, boolean aiming, boolean armor) {

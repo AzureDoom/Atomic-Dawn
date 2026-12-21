@@ -104,5 +104,8 @@
     "ap_cost": 60,
     "crit_multiplier": 1.5,
     "hit_chance_multiplier": 0.9
+  },
+  "animations": {
+    "locomotion": true
   }
 }

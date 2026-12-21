@@ -43,6 +43,39 @@ public final class PowerArmorFirstPersonArms {
         pose.translate(0F, -PowerArmorArmMesh.HAND_OFFSET / 16F, 0F);
     }
 
+    public static void applyPunchPose(PoseStack pose, HumanoidArm arm, float equip, float seconds) {
+        var side = arm == HumanoidArm.RIGHT ? 1F : -1F;
+        float windup;
+        float strike;
+        if (seconds < 0.5F) {
+            windup = smooth(seconds / 0.5F);
+            strike = 0F;
+        } else if (seconds < 0.7F) {
+            var t = (seconds - 0.5F) / 0.2F;
+            windup = 1F - t;
+            strike = 1F - (1F - t) * (1F - t) * (1F - t);
+        } else if (seconds < 0.8F) {
+            windup = 0F;
+            strike = 1F - 0.12F * Mth.sin((seconds - 0.7F) / 0.1F * Mth.PI);
+        } else {
+            windup = 0F;
+            strike = 1F - smooth(Math.min(1F, (seconds - 0.8F) / 0.85F));
+        }
+        pose.translate(
+            side * (0.56F + 0.1F * windup - 0.2F * strike),
+            -0.52F - equip * 0.6F - 0.14F * windup + 0.1F * strike,
+            -0.92F + 0.24F * windup - 0.55F * strike
+        );
+        pose.rotate(Axis.YP.rotationDegrees(side * (-25F - 10F * windup + 22F * strike)));
+        pose.rotate(Axis.XP.rotationDegrees(70F + 14F * windup - 12F * strike));
+        pose.rotate(Axis.ZP.rotationDegrees(side * (-10F - 18F * windup + 6F * strike)));
+        pose.translate(0F, -PowerArmorArmMesh.HAND_OFFSET / 16F, 0F);
+    }
+
+    private static float smooth(float t) {
+        return t * t * (3F - 2F * t);
+    }
+
     public static void applyWeaponGrip(PoseStack pose) {
         pose.scale(1.15F, 1F, 1.15F);
         pose.rotate(Axis.ZP.rotationDegrees(180F));

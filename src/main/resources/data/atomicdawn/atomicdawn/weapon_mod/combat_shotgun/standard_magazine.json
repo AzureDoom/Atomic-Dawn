@@ -4,6 +4,6 @@
     "atomicdawn:combat_shotgun"
   ],
   "show_bones": [
-    "magazine_standard"
+    "box_mag"
   ]
 }

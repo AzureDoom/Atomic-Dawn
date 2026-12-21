@@ -6,6 +6,9 @@ import mod.azure.azurelib.animation.play_behavior.AzPlayBehaviors;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 
+import mod.azure.atomicdawn.weapon.definition.WeaponDefinition;
+import mod.azure.atomicdawn.weapon.instance.Weapons;
+
 @SuppressWarnings("unused")
 public final class WeaponAnimations {
 
@@ -49,6 +52,32 @@ public final class WeaponAnimations {
 
     private static final AzCommand TP_RELOAD = sequence("tp_reload", "tp_idle");
 
+    private static final AzCommand AIM_IN = sequence("aim_in", "aim");
+
+    private static final AzCommand AIM_OUT = sequence("aim_out", "idle");
+
+    private static final AzCommand DRY_FIRE = sequence("dry_fire", "idle");
+
+    private static final AzCommand AIM_DRY_FIRE = sequence("dry_fire_aim", "aim");
+
+    private static final AzCommand WALK_IN = sequence("walk_in", "walk");
+
+    private static final AzCommand WALK_OUT = sequence("walk_out", "idle");
+
+    private static final AzCommand SPRINT_IN = sequence("sprint_in", "sprint");
+
+    private static final AzCommand SPRINT_OUT = sequence("sprint_out", "idle");
+
+    private static final AzCommand WALK_TO_SPRINT = sequence("walk_to_sprint", "sprint");
+
+    private static final AzCommand SPRINT_TO_WALK = sequence("sprint_to_walk", "walk");
+
+    public enum Locomotion {
+        IDLE,
+        WALK,
+        SPRINT
+    }
+
     private WeaponAnimations() {}
 
     public static void draw(Entity holder, ItemStack stack) {
@@ -58,6 +87,34 @@ public final class WeaponAnimations {
 
     public static void aim(Entity holder, ItemStack stack, boolean aiming) {
         (aiming ? AIM : IDLE).sendForItemFirstPerson(holder, stack);
+    }
+
+    public static void aimTransition(Entity holder, ItemStack stack, boolean aiming) {
+        if (!animations(holder, stack).aimTransitions()) {
+            aim(holder, stack, aiming);
+            return;
+        }
+        (aiming ? AIM_IN : AIM_OUT).sendForItemFirstPerson(holder, stack);
+    }
+
+    public static void dryFire(Entity holder, ItemStack stack, boolean aiming) {
+        if (animations(holder, stack).dryFire()) {
+            (aiming ? AIM_DRY_FIRE : DRY_FIRE).sendForItemFirstPerson(holder, stack);
+        }
+    }
+
+    public static void locomotion(Entity holder, ItemStack stack, Locomotion from, Locomotion to) {
+        var command = switch (to) {
+            case IDLE -> from == Locomotion.SPRINT ? SPRINT_OUT : WALK_OUT;
+            case WALK -> from == Locomotion.SPRINT ? SPRINT_TO_WALK : WALK_IN;
+            case SPRINT -> from == Locomotion.WALK ? WALK_TO_SPRINT : SPRINT_IN;
+        };
+        command.sendForItemFirstPerson(holder, stack);
+    }
+
+    public static WeaponDefinition.Animations animations(Entity holder, ItemStack stack) {
+        var definition = Weapons.definition(holder.level(), stack);
+        return definition == null ? WeaponDefinition.Animations.NONE : definition.animations();
     }
 
     public static void fire(Entity holder, ItemStack stack, boolean aiming) {

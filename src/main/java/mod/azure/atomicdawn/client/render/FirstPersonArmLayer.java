@@ -131,6 +131,7 @@ public final class FirstPersonArmLayer implements AzRenderLayer<UUID, ItemStack>
             try {
                 var profile = FirstPersonArmRig.get(context.animatable());
                 var aim = WeaponActions.isAiming(player, context.animatable());
+                profile.applyFrame(pose);
 
                 var armored = armor != null;
                 var plated = armored && PowerArmorFirstPersonArms.hasArmor(armor, physical);
@@ -155,6 +156,9 @@ public final class FirstPersonArmLayer implements AzRenderLayer<UUID, ItemStack>
         var root = model.getBoneOrNull("weapon");
         if (root == null) {
             root = model.getBoneOrNull("pistol");
+        }
+        if (root == null) {
+            root = model.getBoneOrNull("presentation");
         }
         return root != null ? root : model.getTopLevelBones().stream().findFirst().orElse(null);
     }

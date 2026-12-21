@@ -7,12 +7,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
@@ -220,6 +222,30 @@ public final class PowerArmorClient {
     }
 
     @SubscribeEvent
+    public static void onInteractionKey(InputEvent.InteractionKeyMappingTriggered event) {
+        if (!event.isAttack()) {
+            return;
+        }
+        var minecraft = Minecraft.getInstance();
+        var player = minecraft.player;
+        var armor = current();
+        if (player == null || armor == null || !player.getMainHandItem().isEmpty()) {
+            return;
+        }
+        var hit = minecraft.hitResult;
+        if (hit != null && hit.getType() == HitResult.Type.BLOCK) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setSwingHand(false);
+        if (armor.canPunch()) {
+            ClientPacketDistributor.sendToServer(
+                PowerArmorActionPayload.slot(PowerArmorActionPayload.Action.PUNCH, armor.getId(), -1)
+            );
+        }
+    }
+
+    @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         var player = event.getEntity();
         if (!player.level().isClientSide() || !(player.getVehicle() instanceof PowerArmorEntity armor)) {
@@ -280,7 +306,17 @@ public final class PowerArmorClient {
         var arm = player.getMainArm();
         pose.pushPose();
         try {
-            PowerArmorFirstPersonArms.applyEmptyHandPose(pose, arm, event.getEquipProgress(), event.getSwingProgress());
+            var punch = armor.punchSeconds(event.getPartialTick());
+            if (punch >= 0F) {
+                PowerArmorFirstPersonArms.applyPunchPose(pose, arm, event.getEquipProgress(), punch);
+            } else {
+                PowerArmorFirstPersonArms.applyEmptyHandPose(
+                    pose,
+                    arm,
+                    event.getEquipProgress(),
+                    event.getSwingProgress()
+                );
+            }
             PowerArmorFirstPersonArms.submit(pose, event.getSubmitNodeCollector(), armor, arm, event.getPackedLight());
         } finally {
             pose.popPose();

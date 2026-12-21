@@ -2082,6 +2082,9 @@ public class ADConfig {
                 @Configurable
                 public Maintenance maintenance = new Maintenance();
 
+                @Configurable
+                public Punch punch = new Punch();
+
                 public static class FusionCores {
 
                     @Comment("Energy stored in a full Power Core.")
@@ -2185,6 +2188,34 @@ public class ADConfig {
                     @Configurable.Synchronized
                     @Range(min = 1, max = 8)
                     public int POWER_ARMOR_MODS_PER_PIECE = 1;
+
+                }
+
+                public static class Punch {
+
+                    @Comment("Base damage of an unarmed Power Armor punch, before Strength, perks and bracer mods.")
+                    @Configurable
+                    @Configurable.Synchronized
+                    @DecimalRange(min = 0.0, max = 100.0)
+                    public double POWER_ARMOR_PUNCH_DAMAGE = 7.0;
+
+                    @Comment("Knockback strength of an unarmed Power Armor punch.")
+                    @Configurable
+                    @Configurable.Synchronized
+                    @DecimalRange(min = 0.0, max = 5.0)
+                    public double POWER_ARMOR_PUNCH_KNOCKBACK = 1.1;
+
+                    @Comment("Ticks between unarmed Power Armor punches. The fist lands 14 ticks into the swing.")
+                    @Configurable
+                    @Configurable.Synchronized
+                    @Range(min = 18, max = 100)
+                    public int POWER_ARMOR_PUNCH_COOLDOWN = 28;
+
+                    @Comment("Reach (blocks) of an unarmed Power Armor punch, measured from the pilot's eyes.")
+                    @Configurable
+                    @Configurable.Synchronized
+                    @DecimalRange(min = 1.0, max = 5.0)
+                    public double POWER_ARMOR_PUNCH_REACH = 3.5;
 
                 }
 

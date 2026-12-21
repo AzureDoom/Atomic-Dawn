@@ -1,0 +1,38 @@
+{
+  "slot": "muzzle",
+  "weapons": [
+    "atomicdawn:combat_shotgun"
+  ],
+  "modifiers": [
+    {
+      "stat": "damage",
+      "operation": "add_percent",
+      "amount": -0.05
+    },
+    {
+      "stat": "range",
+      "operation": "add_percent",
+      "amount": -0.1
+    },
+    {
+      "stat": "recoil_horizontal",
+      "operation": "add_percent",
+      "amount": -0.15
+    }
+  ],
+  "show_bones": [
+    "suppressor",
+    "long_suppressor"
+  ],
+  "cost": [
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 3
+    },
+    {
+      "ingredient": "#minecraft:wool",
+      "count": 1
+    }
+  ],
+  "requires_unlock": true
+}
