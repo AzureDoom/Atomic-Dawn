@@ -41,19 +41,8 @@ import mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorMod;
 import mod.azure.atomicdawn.powerarmor.upgrade.PowerArmorUpgrades;
 import mod.azure.atomicdawn.weapon.action.VatsActions;
 
-@SuppressWarnings("unused")
 @EventBusSubscriber(modid = AtomicDawn.MOD_ID, value = Dist.CLIENT)
 public final class PowerArmorClient {
-
-    private static final int JUMP_COOLDOWN = 12;
-
-    private static final double JET_PACK_MAX_RISE = 0.35;
-
-    private static final double JET_PACK_HORIZONTAL_SPEED = 0.32;
-
-    private static final double JET_PACK_ACCELERATION = 0.30;
-
-    private static final double JET_PACK_BRAKING = 0.35;
 
     private static int shakeTicks;
 
@@ -124,7 +113,7 @@ public final class PowerArmorClient {
         }
 
         if (
-            jumpDown && !armor.onGround() && jumpCooldown <= JUMP_COOLDOWN - PowerArmorEntity.JET_PACK_AP_DELAY
+            jumpDown && !armor.onGround() && jumpCooldown <= 12 - 6
                 && armor.canJetPack()
         ) {
             if (hasJetPackAp(minecraft)) {
@@ -142,9 +131,9 @@ public final class PowerArmorClient {
         ) {
             var motion = armor.getDeltaMovement();
             var boost = (float) Math.sqrt(1F + PowerArmorBonuses.of(armor).get(PowerArmorEffectType.JUMP));
-            armor.setDeltaMovement(motion.x, PowerArmorEntity.JUMP_VELOCITY * boost, motion.z);
+            armor.setDeltaMovement(motion.x, 0.42 * boost, motion.z);
             armor.setOnGround(false);
-            jumpCooldown = JUMP_COOLDOWN;
+            jumpCooldown = 12;
         }
     }
 
@@ -159,14 +148,14 @@ public final class PowerArmorClient {
         var direction = new Vec3(strafe, 0, forward);
         var moving = direction.lengthSqr() > 0;
         var target = moving
-            ? direction.normalize().yRot(-player.getYRot() * Mth.DEG_TO_RAD).scale(JET_PACK_HORIZONTAL_SPEED)
+            ? direction.normalize().yRot(-player.getYRot() * Mth.DEG_TO_RAD).scale(0.32)
             : Vec3.ZERO;
         var motion = armor.getDeltaMovement();
-        var response = moving ? JET_PACK_ACCELERATION : JET_PACK_BRAKING;
+        var response = moving ? 0.30 : 0.35;
         var thrust = PowerArmorBonuses.of(armor).get(PowerArmorEffectType.JET_PACK);
         armor.setDeltaMovement(
             Mth.lerp(response, motion.x, target.x),
-            Math.min(JET_PACK_MAX_RISE, motion.y + thrust),
+            Math.min(0.35, motion.y + thrust),
             Mth.lerp(response, motion.z, target.z)
         );
         armor.resetFallDistance();
@@ -195,7 +184,7 @@ public final class PowerArmorClient {
                     return false;
                 }
                 var motion = armor.getDeltaMovement();
-                armor.setDeltaMovement(motion.x, PowerArmorEntity.FLY_VERTICAL_SPEED, motion.z);
+                armor.setDeltaMovement(motion.x, 0.3, motion.z);
                 return true;
             }
             flightToggleWindow = 7;
@@ -210,7 +199,7 @@ public final class PowerArmorClient {
             return false;
         }
         var motion = armor.getDeltaMovement();
-        var speed = PowerArmorEntity.FLY_VERTICAL_SPEED;
+        var speed = 0.3;
         var vertical = up == down ? motion.y * 0.6 : up ? speed : -speed;
         armor.setDeltaMovement(motion.x, vertical, motion.z);
         return true;
@@ -307,8 +296,25 @@ public final class PowerArmorClient {
         pose.pushPose();
         try {
             var punch = armor.punchSeconds(event.getPartialTick());
-            if (punch >= 0F) {
+            var step = armor.punchStep();
+            if (punch >= 0F && step == 1) {
+                PowerArmorFirstPersonArms.applyEmptyHandPose(pose, arm, event.getEquipProgress(), 0F);
+                PowerArmorFirstPersonArms.submit(
+                    pose,
+                    event.getSubmitNodeCollector(),
+                    armor,
+                    arm,
+                    event.getPackedLight()
+                );
+                pose.popPose();
+                pose.pushPose();
+                arm = arm.getOpposite();
                 PowerArmorFirstPersonArms.applyPunchPose(pose, arm, event.getEquipProgress(), punch);
+            } else if (punch >= 0F) {
+                var seconds = step == 2
+                    ? punch / 1.2F
+                    : punch;
+                PowerArmorFirstPersonArms.applyPunchPose(pose, arm, event.getEquipProgress(), seconds);
             } else {
                 PowerArmorFirstPersonArms.applyEmptyHandPose(
                     pose,

@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -14,11 +15,13 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -65,7 +68,6 @@ import mod.azure.atomicdawn.util.PlayerItems;
 import mod.azure.atomicdawn.weapon.action.VatsActions;
 import mod.azure.atomicdawn.weapon.legendary.FourthStarEquipment;
 
-@SuppressWarnings("unused")
 public class PowerArmorEntity extends LivingEntity {
 
     public static final int CORE_SLOT = PowerArmorSlot.COUNT;
@@ -73,14 +75,6 @@ public class PowerArmorEntity extends LivingEntity {
     public static final int SLOT_COUNT = PowerArmorSlot.COUNT + 1;
 
     public static final float MODEL_SCALE = 1.10F;
-
-    public static final float RIDER_FOOT_OFFSET = 0.14F + 3F / 16F;
-
-    public static final float WALK_SPEED = 0.11F;
-
-    public static final double JUMP_VELOCITY = 0.42;
-
-    public static final int JET_PACK_AP_DELAY = 6;
 
     private static final List<EntityDataAccessor<ItemStack>> ITEMS = new ArrayList<>();
 
@@ -131,24 +125,8 @@ public class PowerArmorEntity extends LivingEntity {
             EntityDataSerializers.BOOLEAN
         );
 
-    public static final float FLY_SPEED_MULTIPLIER = 2.5F;
-
-    public static final int NO_CORE_INTERVAL = 40;
-
-    public static final int NO_CORE_STEP_IN_DELAY = 15;
-
-    public static final int LOW_CORE_INTERVAL = 100;
-
-    public static final float LOW_CORE_FRACTION = 0.24F;
-
-    public static final float SNEAK_SPEED_MULTIPLIER = 0.35F;
-
-    public static final float SPRINT_SPEED_MULTIPLIER = 1.5F;
-
     private static final EntityDimensions CROUCH_DIMENSIONS = EntityDimensions.scalable(0.78F, 1.9F)
         .withEyeHeight(1.7F);
-
-    public static final double FLY_VERTICAL_SPEED = 0.3;
 
     @Nullable
     private BlockPos stationPos;
@@ -183,47 +161,30 @@ public class PowerArmorEntity extends LivingEntity {
 
     private int jetPackTicks;
 
-    private static final int STATE_EMPTY = 0;
+    public static final TagKey<DamageType> BYPASSES_POWER_ARMOR = TagKey.create(
+        Registries.DAMAGE_TYPE,
+        AtomicDawn.id("bypasses_power_armor")
+    );
 
-    private static final int STATE_IDLE = 1;
+    private static final int[] PUNCH_IMPACT_TICKS = { 14, 14, 17 };
 
-    private static final int STATE_WALK = 2;
+    private static final int[] PUNCH_ANIMATION_TICKS = { 33, 33, 40 };
 
-    private static final int STATE_AIR = 3;
+    private static final float[] PUNCH_DAMAGE_SCALE = { 1F, 1F, 1.5F };
 
-    private static final int STATE_RUN = 4;
+    private static final float[] PUNCH_KNOCKBACK_SCALE = { 1F, 1F, 1.6F };
 
-    private static final int STATE_CROUCH_IDLE = 5;
+    private static final int[] PUNCH_STAGGER_TICKS = { 15, 15, 25 };
 
-    private static final int STATE_CROUCH_WALK = 6;
+    private static final float[] PUNCH_SHAKE = { 0.35F, 0.35F, 0.55F };
 
-    private static final int STATE_PUNCH = 7;
-
-    public static final int PUNCH_IMPACT_TICK = 14;
-
-    public static final int PUNCH_ANIMATION_TICKS = 33;
-
-    private static final int PUNCH_BRACE_TICKS = 20;
-
-    private static final float PUNCH_MOVE_MULTIPLIER = 0.35F;
-
-    private static final int PUNCH_STAGGER_TICKS = 15;
-
-    private static final float PUNCH_SHAKE = 0.35F;
-
-    private static final int PUNCH_SHAKE_TICKS = 8;
+    private static final int[] PUNCH_SHAKE_TICKS = { 8, 8, 11 };
 
     private int punchStartTick = -1;
 
+    private int punchStep = 0;
+
     private boolean punchQueued;
-
-    private static final int AIR_DELAY = 3;
-
-    private static final double JUMP_RISE = 0.12;
-
-    private static final double STEP_DOWN_PROBE = 1.1;
-
-    private static final int SOFT_LAND_TICKS = 11;
 
     private int animationState = -1;
 
@@ -281,6 +242,7 @@ public class PowerArmorEntity extends LivingEntity {
         super.onSyncedDataUpdated(accessor);
         if (PUNCH.equals(accessor) && level().isClientSide() && tickCount > 0) {
             punchStartTick = tickCount;
+            punchStep = Math.clamp(entityData.get(PUNCH) & 3, 0, 2);
             punchQueued = true;
         }
     }
@@ -289,9 +251,13 @@ public class PowerArmorEntity extends LivingEntity {
         return punchStartTick < 0 ? -1 : tickCount - punchStartTick;
     }
 
+    public int punchStep() {
+        return punchStep;
+    }
+
     public boolean isPunching() {
         var elapsed = punchElapsed();
-        return elapsed >= 0 && elapsed < PUNCH_ANIMATION_TICKS;
+        return elapsed >= 0 && elapsed < PUNCH_ANIMATION_TICKS[punchStep];
     }
 
     public float punchSeconds(float partialTick) {
@@ -300,13 +266,17 @@ public class PowerArmorEntity extends LivingEntity {
 
     private boolean isPunchBraced() {
         var elapsed = punchElapsed();
-        return elapsed >= 0 && elapsed < PUNCH_BRACE_TICKS;
+        return elapsed >= 0 && elapsed < PUNCH_IMPACT_TICKS[punchStep] + 6;
+    }
+
+    private int punchCooldown() {
+        var cooldown = AtomicDawn.CONFIG.common.equipment.powerArmor.punch.POWER_ARMOR_PUNCH_COOLDOWN;
+        return punchStep == 2 ? cooldown + 6 : cooldown;
     }
 
     public boolean canPunch() {
         var elapsed = punchElapsed();
-        return canMove() && getPose() != Pose.CROUCHING && (elapsed < 0
-            || elapsed >= AtomicDawn.CONFIG.common.equipment.powerArmor.punch.POWER_ARMOR_PUNCH_COOLDOWN);
+        return canMove() && getPose() != Pose.CROUCHING && (elapsed < 0 || elapsed >= punchCooldown());
     }
 
     public boolean punch(ServerPlayer pilot) {
@@ -316,9 +286,12 @@ public class PowerArmorEntity extends LivingEntity {
         ) {
             return false;
         }
+        var elapsed = punchElapsed();
+        var chained = elapsed >= 0 && elapsed < punchCooldown() + 16;
+        punchStep = chained && punchStep < 2 ? punchStep + 1 : 0;
         punchStartTick = tickCount;
-        entityData.set(PUNCH, entityData.get(PUNCH) + 1);
-        playSound(ADSounds.POWER_ARMOR_STEP.get(), 0.9F, 0.55F);
+        entityData.set(PUNCH, (((entityData.get(PUNCH) >> 2) + 1) << 2) | punchStep);
+        playSound(ADSounds.POWER_ARMOR_STEP.get(), 0.9F, punchStep == 2 ? 0.45F : 0.55F);
         return true;
     }
 
@@ -330,12 +303,12 @@ public class PowerArmorEntity extends LivingEntity {
             punchStartTick = -1;
             return;
         }
-        if (punchElapsed() == PUNCH_IMPACT_TICK) {
-            strikePunch();
+        if (punchElapsed() == PUNCH_IMPACT_TICKS[punchStep]) {
+            strikePunch(punchStep);
         }
     }
 
-    private void strikePunch() {
+    private void strikePunch(int step) {
         if (
             !(level() instanceof ServerLevel level) || !(getControllingPassenger() instanceof ServerPlayer pilot)
                 || !pilot.getMainHandItem().isEmpty()
@@ -375,7 +348,7 @@ public class PowerArmorEntity extends LivingEntity {
         var damage = (float) (config.POWER_ARMOR_PUNCH_DAMAGE + Math.max(
             0.0,
             pilot.getAttributeValue(Attributes.ATTACK_DAMAGE) - 1.0
-        ));
+        )) * PUNCH_DAMAGE_SCALE[step];
         if (!ADEntityUtil.hurt(target, level, source, damage)) {
             level.playSound(
                 null,
@@ -392,14 +365,14 @@ public class PowerArmorEntity extends LivingEntity {
         var yaw = pilot.getYRot() * Mth.DEG_TO_RAD;
         ADEntityUtil.knockback(
             target,
-            config.POWER_ARMOR_PUNCH_KNOCKBACK,
+            config.POWER_ARMOR_PUNCH_KNOCKBACK * PUNCH_KNOCKBACK_SCALE[step],
             Mth.sin(yaw),
             -Mth.cos(yaw),
             source,
             0F
         );
         if (target.isAlive()) {
-            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, PUNCH_STAGGER_TICKS, 1), pilot);
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, PUNCH_STAGGER_TICKS[step], 1), pilot);
         }
         var impact = hit.getLocation();
         level.playSound(
@@ -409,8 +382,8 @@ public class PowerArmorEntity extends LivingEntity {
             impact.z,
             SoundEvents.IRON_GOLEM_ATTACK,
             SoundSource.PLAYERS,
-            1.2F,
-            0.7F + random.nextFloat() * 0.1F
+            step == 2 ? 1.5F : 1.2F,
+            (step == 2 ? 0.55F : 0.7F) + random.nextFloat() * 0.1F
         );
         level.playSound(
             null,
@@ -426,7 +399,7 @@ public class PowerArmorEntity extends LivingEntity {
             level.sendParticles(ParticleTypes.CRIT, impact.x, impact.y, impact.z, 12, 0.25, 0.25, 0.25, 0.3);
             level.sendParticles(ParticleTypes.POOF, impact.x, impact.y, impact.z, 4, 0.15, 0.15, 0.15, 0.02);
         }
-        ADNetwork.sendTo(pilot, new PowerArmorLandingPayload(PUNCH_SHAKE, PUNCH_SHAKE_TICKS));
+        ADNetwork.sendTo(pilot, new PowerArmorLandingPayload(PUNCH_SHAKE[step], PUNCH_SHAKE_TICKS[step]));
     }
 
     public PowerArmorTransition transition() {
@@ -508,7 +481,7 @@ public class PowerArmorEntity extends LivingEntity {
         transitionTicks--;
         if (transitionTicks <= 0) {
             if (transition == PowerArmorTransition.ENTERING) {
-                noCoreCooldown = NO_CORE_STEP_IN_DELAY;
+                noCoreCooldown = 15;
             }
             endTransition();
         }
@@ -756,17 +729,17 @@ public class PowerArmorEntity extends LivingEntity {
 
     @Override
     protected float getRiddenSpeed(@NotNull Player player) {
-        var speed = (float) (WALK_SPEED * AtomicDawn.CONFIG.common.equipment.powerArmor.movement.POWER_ARMOR_SPEED)
+        var speed = (float) (0.11F * AtomicDawn.CONFIG.common.equipment.powerArmor.movement.POWER_ARMOR_SPEED)
             * PowerArmorUpgradeEvents.speedMultiplier(player, this);
         if (isPunchBraced()) {
-            speed *= PUNCH_MOVE_MULTIPLIER;
+            speed *= 0.35F;
         }
         if (isFlying()) {
-            return speed * FLY_SPEED_MULTIPLIER;
+            return speed * 2.5F;
         }
         return getPose() == Pose.CROUCHING
-            ? speed * SNEAK_SPEED_MULTIPLIER
-            : isSprinting() && riderForwardDown ? speed * SPRINT_SPEED_MULTIPLIER : speed;
+            ? speed * 0.35F
+            : isSprinting() && riderForwardDown ? speed * 1.5F : speed;
     }
 
     public boolean isPreview() {
@@ -796,7 +769,7 @@ public class PowerArmorEntity extends LivingEntity {
         @NotNull EntityDimensions dimensions,
         float scale
     ) {
-        return new Vec3(0, RIDER_FOOT_OFFSET + entity.getVehicleAttachmentPoint(this).y, 0);
+        return new Vec3(0, 0.14F + 3F / 16F + entity.getVehicleAttachmentPoint(this).y, 0);
     }
 
     @Override
@@ -1039,7 +1012,7 @@ public class PowerArmorEntity extends LivingEntity {
 
                 jetPackTicks++;
 
-                if (jetPackTicks >= JET_PACK_AP_DELAY && canJetPack()) {
+                if (jetPackTicks >= 6 && canJetPack()) {
                     var apCost =
                         (float) AtomicDawn.CONFIG.common.equipment.powerArmor.movement.POWER_ARMOR_JETPACK_AP_COST;
 
@@ -1172,10 +1145,10 @@ public class PowerArmorEntity extends LivingEntity {
         if (lastOnGround && !onGround() && !isFlying() && input.jump() && getY() - lastY > 0.05) {
             playSound(ADSounds.POWER_ARMOR_JUMP.get(), 1F, 1F);
         }
-        if (PowerCoreItem.fraction(getCore()) <= LOW_CORE_FRACTION) {
+        if (PowerCoreItem.fraction(getCore()) <= 0.24F) {
             if (lowCoreTicks <= 0) {
                 playSound(ADSounds.POWER_ARMOR_LOW_CORE.get(), 1F, 1F);
-                lowCoreTicks = LOW_CORE_INTERVAL;
+                lowCoreTicks = 100;
             }
             lowCoreTicks--;
         } else {
@@ -1188,7 +1161,7 @@ public class PowerArmorEntity extends LivingEntity {
             return;
         }
         playSound(ADSounds.POWER_ARMOR_NO_CORE.get(), 1F, 1F);
-        noCoreCooldown = NO_CORE_INTERVAL;
+        noCoreCooldown = 40;
     }
 
     private void tickAnimation() {
@@ -1213,12 +1186,12 @@ public class PowerArmorEntity extends LivingEntity {
             punchQueued = false;
             if (occupied) {
                 softLandTicks = 0;
-                animationState = STATE_PUNCH;
-                PowerArmorAnimations.punch(this);
+                animationState = 7;
+                PowerArmorAnimations.punch(this, punchStep);
                 return;
             }
         }
-        if (animationState == STATE_PUNCH) {
+        if (animationState == 7) {
             if (occupied && isPunching()) {
                 return;
             }
@@ -1232,24 +1205,24 @@ public class PowerArmorEntity extends LivingEntity {
                 return;
             }
         }
-        var rising = getY() - yo > JUMP_RISE;
-        var grounded = animationState == STATE_IDLE || animationState == STATE_WALK
-            || animationState == STATE_RUN || animationState == STATE_CROUCH_IDLE
-            || animationState == STATE_CROUCH_WALK;
-        var airborne = animationState == STATE_AIR
+        var rising = getY() - yo > 0.12;
+        var grounded = animationState == 1 || animationState == 2
+            || animationState == 4 || animationState == 5
+            || animationState == 6;
+        var airborne = animationState == 3
             || (rising && grounded)
-            || (airTicks >= AIR_DELAY && farFromGround());
+            || (airTicks >= 3 && farFromGround());
         int state;
         if (!occupied) {
-            state = STATE_EMPTY;
+            state = 0;
         } else if (airTicks > 0 && airborne) {
-            state = STATE_AIR;
+            state = 3;
         } else {
             var moving = dx * dx + dz * dz > 0.0001;
             if (getPose() == Pose.CROUCHING) {
-                state = moving ? STATE_CROUCH_WALK : STATE_CROUCH_IDLE;
+                state = moving ? 6 : 5;
             } else {
-                state = moving ? (isSprinting() ? STATE_RUN : STATE_WALK) : STATE_IDLE;
+                state = moving ? (isSprinting() ? 4 : 2) : 1;
             }
         }
         if (state == animationState) {
@@ -1258,8 +1231,8 @@ public class PowerArmorEntity extends LivingEntity {
         var previous = animationState;
         animationState = state;
         switch (state) {
-            case STATE_EMPTY -> PowerArmorAnimations.empty(this);
-            case STATE_AIR -> {
+            case 0 -> PowerArmorAnimations.empty(this);
+            case 3 -> {
                 if (rising && grounded) {
                     PowerArmorAnimations.jump(this);
                 } else {
@@ -1267,16 +1240,16 @@ public class PowerArmorEntity extends LivingEntity {
                 }
             }
             default -> {
-                if (previous == STATE_AIR) {
+                if (previous == 3) {
                     PowerArmorAnimations.landSoft(this);
-                    softLandTicks = SOFT_LAND_TICKS;
-                } else if (state == STATE_RUN) {
+                    softLandTicks = 11;
+                } else if (state == 4) {
                     PowerArmorAnimations.run(this);
-                } else if (state == STATE_CROUCH_IDLE) {
+                } else if (state == 5) {
                     PowerArmorAnimations.crouchIdle(this);
-                } else if (state == STATE_CROUCH_WALK) {
+                } else if (state == 6) {
                     PowerArmorAnimations.crouchWalk(this);
-                } else if (state == STATE_WALK) {
+                } else if (state == 2) {
                     PowerArmorAnimations.walk(this);
                 } else {
                     PowerArmorAnimations.idle(this);
@@ -1286,7 +1259,7 @@ public class PowerArmorEntity extends LivingEntity {
     }
 
     private boolean farFromGround() {
-        return level().noCollision(this, getBoundingBox().move(0, -STEP_DOWN_PROBE, 0));
+        return level().noCollision(this, getBoundingBox().move(0, -1.1, 0));
     }
 
     public void drain(float amount) {
@@ -1377,9 +1350,13 @@ public class PowerArmorEntity extends LivingEntity {
     }
 
     public float absorb(DamageSource source, float amount) {
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(DamageTypeTags.BYPASSES_ARMOR)) {
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(BYPASSES_POWER_ARMOR)) {
             return amount;
         }
+        var protection = AtomicDawn.CONFIG.common.equipment.powerArmor.protection;
+        var effectiveness = source.is(DamageTypeTags.BYPASSES_ARMOR)
+            ? protection.POWER_ARMOR_PIERCING_EFFECTIVENESS
+            : 1.0;
         var coverage = 0F;
         var intact = new ArrayList<PowerArmorSlot>();
         for (var slot : PowerArmorSlot.all()) {
@@ -1392,8 +1369,7 @@ public class PowerArmorEntity extends LivingEntity {
         if (intact.isEmpty()) {
             return amount;
         }
-        var absorbed = amount * coverage
-            * AtomicDawn.CONFIG.common.equipment.powerArmor.protection.POWER_ARMOR_MAX_REDUCTION;
+        var absorbed = amount * coverage * protection.POWER_ARMOR_MAX_REDUCTION * effectiveness;
         var pick = random.nextFloat() * coverage;
         for (var slot : intact) {
             pick -= slot.coverage();

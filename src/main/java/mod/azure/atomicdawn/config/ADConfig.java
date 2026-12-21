@@ -2115,6 +2115,14 @@ public class ADConfig {
                     @DecimalRange(min = 0.0, max = 1.0)
                     public double POWER_ARMOR_MAX_REDUCTION = 0.85;
 
+                    @Comment(
+                        "How much of the armor's reduction still applies to armor-piercing damage, such as Deathclaw claws."
+                    )
+                    @Configurable
+                    @Configurable.Synchronized
+                    @DecimalRange(min = 0.0, max = 1.0)
+                    public double POWER_ARMOR_PIERCING_EFFECTIVENESS = 0.5;
+
                     @Comment("Piece durability lost per point of damage absorbed.")
                     @Configurable
                     @Configurable.Synchronized
