@@ -78,14 +78,17 @@ public final class WeaponLocomotionDriver {
 
     private static Locomotion desired(LocalPlayer player) {
         var mover = player.getVehicle() != null ? player.getVehicle() : player;
-        if (!mover.onGround() && !mover.isInWater()) {
-            return current;
-        }
         var motion = mover.getDeltaMovement();
         if (motion.x * motion.x + motion.z * motion.z < MOVE_THRESHOLD_SQR) {
             return Locomotion.IDLE;
         }
-        return mover.isSprinting() ? Locomotion.SPRINT : Locomotion.WALK;
+        if (mover.isSprinting()) {
+            return Locomotion.SPRINT;
+        }
+        if (!mover.onGround() && !mover.isInWater() && current != Locomotion.IDLE) {
+            return current;
+        }
+        return Locomotion.WALK;
     }
 
     private static Locomotion settle(Locomotion target) {

@@ -37,6 +37,10 @@ public final class PowerArmorAnimations {
 
     private static final AzCommand PUNCH = sequence("punch", "idle");
 
+    private static final AzCommand PUNCH_LEFT = sequence("punch_left", "idle");
+
+    private static final AzCommand PUNCH_FINISHER = sequence("punch_finisher", "idle");
+
     private PowerArmorAnimations() {}
 
     private static AzCommand sequence(String action, String loopAfter) {
@@ -92,7 +96,12 @@ public final class PowerArmorAnimations {
         LAND_SOFT.sendForEntity(entity);
     }
 
-    public static void punch(Entity entity) {
-        PUNCH.sendForEntity(entity);
+    public static void punch(Entity entity, int step) {
+        var command = switch (step) {
+            case 1 -> PUNCH_LEFT;
+            case 2 -> PUNCH_FINISHER;
+            default -> PUNCH;
+        };
+        command.sendForEntity(entity);
     }
 }
